@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: rental-ks }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: rental-config, namespace: rental-ks }
+data:
+  NODE_ENV: production
+  PORT: "4000"
+  CORS_ORIGIN: http://rental.local
+  DB_HOST: mysql
+  DB_PORT: "3306"
+  DB_NAME: rental_ks
+  KAFKA_ENABLED: "true"
+  KAFKA_BROKERS: kafka:9092
+  KAFKA_TOPIC: rental.events

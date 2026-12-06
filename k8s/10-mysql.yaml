@@ -1,0 +1,38 @@
+# Requires: kubectl -n rental-ks create configmap mysql-init --from-file=database/schema.sql --from-file=database/seed.sql
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: mysql, namespace: rental-ks }
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector: { matchLabels: { app: mysql } }
+  template:
+    metadata: { labels: { app: mysql } }
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          args: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+          ports: [{ containerPort: 3306 }]
+          env:
+            - { name: MYSQL_ROOT_PASSWORD, valueFrom: { secretKeyRef: { name: rental-secrets, key: MYSQL_ROOT_PASSWORD } } }
+            - { name: MYSQL_USER, valueFrom: { secretKeyRef: { name: rental-secrets, key: DB_USER } } }
+            - { name: MYSQL_PASSWORD, valueFrom: { secretKeyRef: { name: rental-secrets, key: DB_PASSWORD } } }
+          readinessProbe: { exec: { command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 -uroot -p$MYSQL_ROOT_PASSWORD"] }, initialDelaySeconds: 20, periodSeconds: 5 }
+          resources: { requests: { cpu: 250m, memory: 512Mi }, limits: { memory: 1Gi } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/mysql }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - name: init
+          configMap: { name: mysql-init }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: ["ReadWriteOnce"], resources: { requests: { storage: 5Gi } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: mysql, namespace: rental-ks }
+spec:
+  selector: { app: mysql }
+  ports: [{ port: 3306, targetPort: 3306 }]

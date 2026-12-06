@@ -1,0 +1,14 @@
+node_modules/
+.env
+*.env.local
+.tools/
+dist/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/tests/.uploads/
+spark/jars/
+__pycache__/
+.pytest_cache/
+*.pyc
+frontend/e2e/screenshots/
+*.log

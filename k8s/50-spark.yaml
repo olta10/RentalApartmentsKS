@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: spark-processor, namespace: rental-ks }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: spark-processor } }
+  template:
+    metadata: { labels: { app: spark-processor } }
+    spec:
+      containers:
+        - name: spark
+          image: rental-ks/spark:latest   # docker build -f spark/Dockerfile -t <registry>/rental-ks/spark .
+          imagePullPolicy: IfNotPresent
+          args: ["--loop", "60"]
+          envFrom: [{ configMapRef: { name: rental-config } }, { secretRef: { name: rental-secrets } }]
+          resources: { requests: { cpu: 500m, memory: 1Gi }, limits: { memory: 2Gi } }
+---
+# One-off: publish existing apartments/reservations to Kafka (kubectl apply -f this file after backend is ready)
+apiVersion: batch/v1
+kind: Job
+metadata: { name: kafka-backfill, namespace: rental-ks }
+spec:
+  backoffLimit: 4
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: backfill
+          image: rental-ks/backend:latest
+          imagePullPolicy: IfNotPresent
+          command: ["node", "scripts/backfill-events.js"]
+          envFrom: [{ configMapRef: { name: rental-config } }, { secretRef: { name: rental-secrets } }]
