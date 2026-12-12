@@ -52,7 +52,7 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 - Several test-suite mistakes (assumptions about seed data / overlapping dates) were corrected; none were application bugs.
 
 ## Not tested
-Compose, Kubernetes and the GitHub Actions workflow were run for real (CI green on 2026-12-12). Load/stress testing and automated accessibility audits were not performed.
+Compose, Kubernetes and the GitHub Actions workflow were run for real (CI green on 2026-12-12). Automated accessibility audits and long-duration / multi-endpoint load tests were not performed (see the load test below for what was measured).
 
 ## ML price model (Spark MLlib), measured 2026-12-12
 Trained by the Spark job on the 45 approved apartments of the seed data (80/20 split, seed 42): 35 train / 10 test.
@@ -66,3 +66,18 @@ Trained by the Spark job on the 45 approved apartments of the seed data (80/20 s
 Checked through the Docker Compose stack: `/api/analytics/price-estimate` returns an estimate for an owner (2-bedroom, 80 m2, Prishtina -> 573 EUR, range 505-641), 403 for a renter, 401 without a token, 400 for an invalid type. Unit tests (`spark/tests/test_ml.py`) train on synthetic data with a known rule (price = 50 + 5*area + 30*bedrooms + 100 for Prishtina) and verify that R2 > 0.99 and the area coefficient is about 5.
 
 **Limitations (be ready to explain):** the seed data is synthetic and small, so the model is only moderately accurate and the test score is noisy; the `bedrooms` coefficient comes out negative because it is strongly correlated with area (multicollinearity); the model ignores floor, view and condition. It is a price *suggestion*, not a valuation.
+
+## Browser E2E re-run on Kubernetes (2026-12-12)
+After the ML changes both browser suites were re-run against the Kubernetes deployment (`E2E_URL=http://localhost:8081`, 2 backend + 2 frontend replicas, Spark + Kafka + MySQL in the cluster): `smoke.mjs` **14 / 14 passed**, `pages.mjs` **21 / 21 passed** (including the admin buttons that publish to Kafka and the responsive sweep).
+
+## Load test inside Kubernetes (2026-12-12)
+Tool: `autocannon` run from a temporary pod in the cluster (so traffic goes through the `backend` Service, not through `kubectl port-forward`). Endpoint `GET /api/apartments?city=Prishtina` (database query with the `idx_apt_city_price` index), 20 concurrent connections, 20 seconds, one run per configuration, on the development laptop (Docker Desktop). Screenshots: `docs/screenshots/stres-1-replike.png`, `stres-2-replika.png`.
+
+| Backend replicas | Requests / sec (avg) | Latency 50% | 97.5% | 99% | Max | Total requests |
+|---|---|---|---|---|---|---|
+| 1 | 1 655 | 10 ms | 20 ms | 25 ms | 64 ms | about 33 000 |
+| 2 | 2 353 | 8 ms | 18 ms | 21 ms | 80 ms | about 47 000 |
+
+Reading: a second replica raised throughput by about 42 % (not 100 %) and lowered the typical latency; no errors were reported by the tool. **Why not 2x:** both replicas share one MySQL instance and the same machine (the load generator, MySQL, Kafka and Spark also run on it), so the database and the laptop's CPU become the limit.
+
+**Limits of this measurement:** a single run per configuration (no repeats, so the +42 % is indicative, not a precise figure); one read-only endpoint (writes, login with bcrypt and image upload were not load-tested); everything on one machine; the test data set is small (about 50 listings), so the 100 000-row index measurement above remains the evidence for query scaling.

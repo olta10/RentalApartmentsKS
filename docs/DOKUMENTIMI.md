@@ -255,7 +255,7 @@ Indekse të tjera të justifikuara nga pyetjet: `(status, is_available, created_
 ### Shkallëzimi
 - **Backend dhe frontend** janë pa gjendje (JWT) → shkallëzohen horizontalisht me replika (2 në Kubernetes; `kubectl scale`).
 - Spark mund të shkallëzohet me më shumë ekzekutues dhe partitions në Kafka.
-- **Kufiri aktual:** një bazë MySQL dhe një broker Kafka; sistemi nuk është testuar nën ngarkesë (nuk është bërë test stresi), prandaj nuk pretendohet shkallëzueshmëri përtej asaj që tregon matja e indeksit dhe arkitektura pa gjendje.
+- **Kufiri aktual:** një bazë MySQL dhe një broker Kafka; shkallëzimi u mat me një test ngarkese brenda Kubernetes (`autocannon`, 20 lidhje, 20 s, `GET /api/apartments?city=Prishtina`): **1 replikë = 1 655 kërkesa/s, 2 replika = 2 353 kërkesa/s (+42%)**, latenca mediane 10 ms → 8 ms, pa gabime. Dy replika nuk japin dyfishin sepse të dyja ndajnë të njëjtën MySQL dhe të njëjtin laptop (ku punojnë edhe gjeneratori i ngarkesës, Kafka dhe Spark). Është një ekzekutim për konfigurim dhe vetëm një endpoint leximi, prandaj rezultati është orientues; detajet te [TESTING.md](TESTING.md).
 
 ### Besueshmëria
 Dështimi i Kafka-s nuk prish API-n (ngjarja humbet, por operacioni i biznesit kryhet; testuar); rezultatet e Spark shkruhen atomikisht; `/api/health` kontrollon bazën dhe kthen 503 nëse bie; Kubernetes rinis podet e dështuara; të dhënat e MySQL/Kafka ruhen në volume të përhershme.
@@ -310,7 +310,7 @@ Backend 71 kaluan + 1 i anashkaluar pa Kafka (72 gjithsej; 69/69 me Kafka para s
 Lista e plotë është në [TESTING.md](TESTING.md#defects-found-by-testing-and-fixed). Shembuj: telefoni i pronarit i ekspozuar vizitorëve (u rregullua + test regresioni); Spark 4 prishej nga një datë e keqe (u zëvendësua me `try_to_timestamp`); faqja e adminit dilte jashtë ekranit në telefon (u rregullua me grid `minmax(0,1fr)`); backend-i nuk lidhej me MySQL 8 në Docker (u rregullua me `mysql_native_password`, dhe health check u bë që të kontrollojë bazën).
 
 ### Çfarë nuk është testuar
-Testet e ngarkesës/stresit; auditimi automatik i aksesueshmërisë.
+Testet e ngarkesës për shkrime, hyrje (bcrypt) dhe ngarkim fotosh; ngarkesë me kohëzgjatje të gjatë ose me ekzekutime të përsëritura; auditimi automatik i aksesueshmërisë.
 
 ---
 
