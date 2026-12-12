@@ -7,7 +7,7 @@ CREATE DATABASE IF NOT EXISTS rental_ks CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE rental_ks;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
+DROP TABLE IF EXISTS analytics_ml_ranges, analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
   analytics_reservation_stats, analytics_monthly_listings, analytics_city_stats,
   messages, reservations, favorites, apartment_images, apartments, cities, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -198,6 +198,15 @@ CREATE TABLE analytics_ml_model (
 CREATE TABLE analytics_ml_coefficients (
   feature     VARCHAR(120) NOT NULL PRIMARY KEY,
   coefficient DOUBLE NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE analytics_ml_ranges (
+  type      VARCHAR(30) NOT NULL PRIMARY KEY,
+  n         INT UNSIGNED NOT NULL,
+  area_min  INT UNSIGNED NOT NULL,
+  area_max  INT UNSIGNED NOT NULL,
+  price_min DECIMAL(10,2) NOT NULL,
+  price_max DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE analytics_ml_predictions (

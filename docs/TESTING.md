@@ -52,7 +52,7 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 - Several test-suite mistakes (assumptions about seed data / overlapping dates) were corrected; none were application bugs.
 
 ## Not tested
-The GitHub Actions workflow has not been executed yet (needs a push to GitHub); Kubernetes and Compose were run for real. Load/stress testing and automated accessibility audits were not performed.
+Compose, Kubernetes and the GitHub Actions workflow were run for real (CI green on 2026-12-12). Load/stress testing and automated accessibility audits were not performed.
 
 ## ML price model (Spark MLlib), measured 2026-12-12
 Trained by the Spark job on the 45 approved apartments of the seed data (80/20 split, seed 42): 35 train / 10 test.

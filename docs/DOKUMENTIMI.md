@@ -310,7 +310,7 @@ Backend 71 kaluan + 1 i anashkaluar pa Kafka (72 gjithsej; 69/69 me Kafka para s
 Lista e plotë është në [TESTING.md](TESTING.md#defects-found-by-testing-and-fixed). Shembuj: telefoni i pronarit i ekspozuar vizitorëve (u rregullua + test regresioni); Spark 4 prishej nga një datë e keqe (u zëvendësua me `try_to_timestamp`); faqja e adminit dilte jashtë ekranit në telefon (u rregullua me grid `minmax(0,1fr)`); backend-i nuk lidhej me MySQL 8 në Docker (u rregullua me `mysql_native_password`, dhe health check u bë që të kontrollojë bazën).
 
 ### Çfarë nuk është testuar
-Ekzekutimi real i GitHub Actions (kërkon push); testet e ngarkesës/stresit; auditimi automatik i aksesueshmërisë.
+Testet e ngarkesës/stresit; auditimi automatik i aksesueshmërisë.
 
 ---
 
@@ -342,5 +342,5 @@ Ekzekutimi real i GitHub Actions (kërkon push); testet e ngarkesës/stresit; au
 
 - **Struktura:** `backend/`, `frontend/`, `spark/`, `database/`, `docker/`, `k8s/`, `docs/`, `.github/workflows/`.
 - **Mjedisi:** zhvillim lokal (README), Docker Compose (`docker compose up --build` → http://localhost:8080), Kubernetes (hapat në README; i verifikuar: të gjitha podet Ready, backfill i përfunduar, Spark përpunoi 96/96 ngjarje).
-- **CI/CD:** GitHub Actions ekzekuton testet dhe build-et në çdo push; workflow-i nuk është ekzekutuar ende sepse projekti nuk është dërguar në GitHub.
+- **CI/CD:** GitHub Actions ekzekuton testet dhe build-et në çdo push; workflow-i u ekzekutua në GitHub dhe përfundoi me sukses (✅).
 - **Git:** përdoret për versionim; konfigurimet sekrete nuk futen në repo.

@@ -27,7 +27,7 @@ docker compose up --build
 - App: http://localhost:8080 · API: http://localhost:4000/api/health
 - MySQL loads `schema.sql` + `seed.sql` on first start; `kafka-backfill` publishes the seeded data to Kafka; the `spark` service reprocesses the topic every 60 s and writes to the `analytics_*` tables.
 
-> **Verified:** `docker compose up --build` was run on Docker Desktop 29 (WSL2): all 5 services start, the seeded data is published to Kafka, Spark processes it (96 events) and the dashboard shows the results at http://localhost:8080. Stop with `docker compose down` (add `-v` to also wipe the database and Kafka volumes). Kubernetes was verified separately (see below); the GitHub Actions workflow has **not** been executed yet.
+> **Verified:** `docker compose up --build` was run on Docker Desktop 29 (WSL2): all 5 services start, the seeded data is published to Kafka, Spark processes it (96 events) and the dashboard shows the results at http://localhost:8080. Stop with `docker compose down` (add `-v` to also wipe the database and Kafka volumes). Kubernetes was verified separately (see below) and the GitHub Actions workflow ran green.
 
 ## Running locally without Docker
 
@@ -104,7 +104,7 @@ kubectl delete namespace rental-ks                           # remove everything
 Manifests: StatefulSets (MySQL, Kafka), Deployments (backend x2, frontend x2, spark), Services, Ingress (`rental.local`, needs an ingress controller), ConfigMap, Secret template, backfill Job. The uploads PVC is ReadWriteMany so both backend replicas share it (in a real cluster use object storage).
 
 ## Known limitations
-- The GitHub Actions workflow has not been executed yet (needs a push to GitHub). Compose and Kubernetes have both been run.
+- Compose, Kubernetes and the GitHub Actions workflow have all been run successfully.
 - Spark runs as a periodic batch over the whole topic (simple and exact for this data size), not a streaming job with checkpoints.
 - Listing photos in seed data are hot-linked from Unsplash; uploaded photos live on local disk.
 - Kafka on **Windows**: deleting a topic crashes the broker (known upstream issue with log-file renames). Do not delete topics there; use Docker/Linux, or wipe the broker's data directory and re-format if it happens.

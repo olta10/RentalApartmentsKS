@@ -28,6 +28,8 @@ def test_model_learns_a_known_pricing_rule(spark):
     c = dict(r["coefficients"])
     assert 4.5 < c["area_m2"] < 5.5  # true value: 5 EUR per m2
     assert len(r["predictions"]) == 60
+    rng = {x[0]: x for x in r["ranges"]}["apartment"]
+    assert rng[1] == 60 and rng[2] == 41 and rng[3] == 127  # n, area_min, area_max of the training data
     assert sum(p[4] for p in r["predictions"]) == r["summary"]["n_test"]
 
 

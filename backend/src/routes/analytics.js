@@ -28,10 +28,17 @@ router.get('/price-estimate', authenticate, requireRole('owner', 'admin'), valid
   const [[model]] = await pool.query('SELECT n_train, n_test, rmse, r2 FROM analytics_ml_model WHERE id = 1');
   const c = Object.fromEntries(coefRows.map((r) => [r.feature, Number(r.coefficient)]));
   const { city, type, bedrooms, areaM2 } = req.query;
+  // A linear model is only trustworthy inside the range of the data it was trained on, so refuse to extrapolate.
+  const [[range]] = await pool.query('SELECT n, area_min, area_max FROM analytics_ml_ranges WHERE type = ?', [type]).catch(() => [[]]);
+  if (!range) return res.json({ available: true, reliable: false, reason: 'Nuk ka mjaftueshëm të dhëna trajnimi për këtë lloj banese.' });
+  const lo = Math.floor(range.area_min * 0.9), hi = Math.ceil(range.area_max * 1.1);
+  if (areaM2 < lo || areaM2 > hi) {
+    return res.json({ available: true, reliable: false, reason: `Sipërfaqja ${areaM2} m² është jashtë diapazonit të të dhënave të trajnimit për këtë lloj (${range.area_min}–${range.area_max} m²), prandaj nuk jepet sugjerim.` });
+  }
   const raw = c.intercept + c.area_m2 * areaM2 + c.bedrooms * bedrooms + (c[`city=${city}`] || 0) + (c[`type=${type}`] || 0);
   const estimate = Math.max(Math.round(raw), 0);
   const margin = Math.round(Number(model.rmse));
-  res.json({ available: true, estimate, low: Math.max(estimate - margin, 0), high: estimate + margin, rmse: model.rmse, r2: model.r2, trainedOn: model.n_train });
+  res.json({ available: true, reliable: true, estimate, low: Math.max(estimate - margin, 0), high: estimate + margin, rmse: model.rmse, r2: model.r2, trainedOn: model.n_train });
 }));
 
 router.use(authenticate, requireRole('admin'));

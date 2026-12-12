@@ -152,3 +152,23 @@ describe('ML price estimate (/analytics/price-estimate)', () => {
     }
   });
 });
+
+describe('ML estimate refuses to extrapolate', () => {
+  const url = (area) => `/api/analytics/price-estimate?city=Prishtina&type=apartment&bedrooms=2&areaM2=${area}`;
+  beforeAll(async () => {
+    await pool.query("INSERT INTO analytics_ml_model VALUES (1, NOW(), 'test', 35, 10, 68, 60, 0.7, 138, 90)");
+    await pool.query("INSERT INTO analytics_ml_coefficients VALUES ('intercept', 90), ('area_m2', 4.5), ('bedrooms', 10), ('city=Prishtina', 200), ('type=apartment', 45)");
+    await pool.query("INSERT INTO analytics_ml_ranges VALUES ('apartment', 21, 45, 98, 190, 710)");
+  });
+  afterAll(async () => { for (const t of ['analytics_ml_ranges', 'analytics_ml_coefficients', 'analytics_ml_model']) await pool.query(`DELETE FROM ${t}`); });
+  test('inside the training range -> estimate; far outside -> no estimate and a reason', async () => {
+    const h = await as(ACCOUNTS.owner);
+    const ok = (await request(app).get(url(80)).set(h)).body;
+    expect(ok).toMatchObject({ available: true, reliable: true });
+    expect(ok.estimate).toBe(Math.round(90 + 4.5 * 80 + 10 * 2 + 200 + 45));
+    const far = (await request(app).get(url(300)).set(h)).body;
+    expect(far.reliable).toBe(false);
+    expect(far.estimate).toBeUndefined();
+    expect(far.reason).toMatch(/45.98/);
+  });
+});

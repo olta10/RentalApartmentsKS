@@ -72,6 +72,12 @@ def train_price_model(apts):
         diff = round((actual - pred) / pred * 100, 2) if pred > 0 else 0.0
         predictions.append((int(r["apartment_id"]), round(actual, 2), round(pred, 2), diff, 1 if r["apartment_id"] in test_ids else 0))
 
+    # Range of the training data per apartment type: a linear model extrapolates badly outside it,
+    # so the backend refuses to give an estimate for inputs outside these ranges.
+    ranges = [(r["type"], int(r["n"]), int(r["amin"]), int(r["amax"]), float(r["pmin"]), float(r["pmax"])) for r in apts.groupBy("type").agg(
+        F.count("*").alias("n"), F.min("area_m2").alias("amin"), F.max("area_m2").alias("amax"),
+        F.min("price_monthly").alias("pmin"), F.max("price_monthly").alias("pmax")).collect()]
+
     coefficients = [("intercept", float(model.intercept))] + [(nm, float(c)) for nm, c in zip(names, model.coefficients.toArray())]
     return {
         "trained": True,
@@ -84,6 +90,7 @@ def train_price_model(apts):
         },
         "coefficients": coefficients,
         "predictions": predictions,
+        "ranges": ranges,
     }
 
 

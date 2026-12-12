@@ -63,7 +63,8 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>💡 Sugjero çmimin (model ML)</button>
             {est?.error && <p className="small muted">{est.error}</p>}
             {est && !est.error && !est.available && <p className="small muted">Modeli ende nuk është trajnuar (ekzekutoni punën Spark).</p>}
-            {est?.available && <p className="small">Çmimi i sugjeruar: <strong>{est.estimate} €</strong> (diapazoni tipik {est.low}–{est.high} €, modeli u trajnua me {est.trainedOn} njoftime, R² = {Number(est.r2).toFixed(2)}). Është vetëm sugjerim, ju vendosni çmimin.</p>}
+            {est?.available && est.reliable === false && <p className="small muted">⚠️ {est.reason}</p>}
+            {est?.available && est.reliable !== false && <p className="small">Çmimi i sugjeruar: <strong>{est.estimate} €</strong> (diapazoni tipik {est.low}–{est.high} €, modeli u trajnua me {est.trainedOn} njoftime, R² = {Number(est.r2).toFixed(2)}). Është vetëm sugjerim, ju vendosni çmimin.</p>}
           </div>
           <div><label htmlFor="m2">Sipërfaqja (m²)</label><input id="m2" className="input" type="number" min="1" required value={f.areaM2} onChange={set('areaM2')} /></div>
           <div><label htmlFor="b">Dhoma gjumi (0 = studio)</label><input id="b" className="input" type="number" min="0" max="20" required value={f.bedrooms} onChange={set('bedrooms')} /></div>

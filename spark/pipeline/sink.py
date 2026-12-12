@@ -29,13 +29,16 @@ ML_DDL = [
     """CREATE TABLE IF NOT EXISTS analytics_ml_predictions (
       apartment_id INT UNSIGNED NOT NULL PRIMARY KEY, actual_price DECIMAL(10,2) NOT NULL,
       predicted_price DECIMAL(10,2) NOT NULL, diff_pct DECIMAL(8,2) NOT NULL, is_test TINYINT(1) NOT NULL) ENGINE=InnoDB""",
+    """CREATE TABLE IF NOT EXISTS analytics_ml_ranges (
+      type VARCHAR(30) NOT NULL PRIMARY KEY, n INT UNSIGNED NOT NULL, area_min INT UNSIGNED NOT NULL, area_max INT UNSIGNED NOT NULL,
+      price_min DECIMAL(10,2) NOT NULL, price_max DECIMAL(10,2) NOT NULL) ENGINE=InnoDB""",
 ]
 
 
 def _write_ml(cur, ml):
     for ddl in ML_DDL:
         cur.execute(ddl)
-    for t in ("analytics_ml_model", "analytics_ml_coefficients", "analytics_ml_predictions"):
+    for t in ("analytics_ml_model", "analytics_ml_coefficients", "analytics_ml_predictions", "analytics_ml_ranges"):
         cur.execute(f"DELETE FROM {t}")
     if not ml or not ml.get("trained"):
         return 0
@@ -46,6 +49,7 @@ def _write_ml(cur, ml):
     )
     cur.executemany("INSERT INTO analytics_ml_coefficients (feature, coefficient) VALUES (%s,%s)", ml["coefficients"])
     cur.executemany("INSERT INTO analytics_ml_predictions (apartment_id, actual_price, predicted_price, diff_pct, is_test) VALUES (%s,%s,%s,%s,%s)", ml["predictions"])
+    cur.executemany("INSERT INTO analytics_ml_ranges (type, n, area_min, area_max, price_min, price_max) VALUES (%s,%s,%s,%s,%s,%s)", ml["ranges"])
     return len(ml["predictions"])
 
 
