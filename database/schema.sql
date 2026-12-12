@@ -7,7 +7,7 @@ CREATE DATABASE IF NOT EXISTS rental_ks CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE rental_ks;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS processing_runs, analytics_price_comparison, analytics_popular_locations,
+DROP TABLE IF EXISTS analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
   analytics_reservation_stats, analytics_monthly_listings, analytics_city_stats,
   messages, reservations, favorites, apartment_images, apartments, cities, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -179,6 +179,33 @@ CREATE TABLE analytics_price_comparison (
   vs_national_pct DECIMAL(7,2) NOT NULL,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (city, bedrooms)
+) ENGINE=InnoDB;
+
+-- ML price model (written by Spark MLlib; read by the backend for price suggestions and the admin dashboard)
+CREATE TABLE analytics_ml_model (
+  id            TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  trained_at    DATETIME NOT NULL,
+  algorithm     VARCHAR(80) NOT NULL,
+  n_train       INT UNSIGNED NOT NULL,
+  n_test        INT UNSIGNED NOT NULL,
+  rmse          DOUBLE NOT NULL,
+  mae           DOUBLE NOT NULL,
+  r2            DOUBLE NOT NULL,
+  baseline_rmse DOUBLE NOT NULL,
+  intercept     DOUBLE NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE analytics_ml_coefficients (
+  feature     VARCHAR(120) NOT NULL PRIMARY KEY,
+  coefficient DOUBLE NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE analytics_ml_predictions (
+  apartment_id    INT UNSIGNED NOT NULL PRIMARY KEY,
+  actual_price    DECIMAL(10,2) NOT NULL,
+  predicted_price DECIMAL(10,2) NOT NULL,
+  diff_pct        DECIMAL(8,2) NOT NULL,
+  is_test         TINYINT(1) NOT NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE processing_runs (

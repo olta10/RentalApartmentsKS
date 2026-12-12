@@ -81,6 +81,11 @@ Normalised schema with PK/FK, `NOT NULL`, `UNIQUE`, `CHECK` and secondary indexe
 ## Tests
 `cd backend && npm test` · `cd spark && python -m pytest tests` · `cd frontend && node e2e/smoke.mjs` (needs the stack running). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
 
+**Technical documentation (Albanian, follows requirements 2.1-2.10):** [docs/DOKUMENTIMI.md](docs/DOKUMENTIMI.md)
+
+## Machine learning (price prediction)
+`spark/pipeline/ml.py` trains a Spark MLlib linear regression (area, bedrooms, city, type -> monthly rent) on every Spark run and stores the metrics, coefficients and per-listing predictions in `analytics_ml_*` tables. The admin dashboard shows the model quality and the listings priced furthest from the prediction; the owner's listing form has a "Sugjero çmimin" button (`GET /api/analytics/price-estimate`).
+
 ## Kubernetes
 Verified on the Docker Desktop cluster (context `docker-desktop`): all pods Ready, backfill Job completes, Spark processes 96/96 events, login and analytics work through the frontend Service. Run **either** Compose **or** Kubernetes, not both (ports and RAM).
 ```bash

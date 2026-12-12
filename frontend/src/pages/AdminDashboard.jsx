@@ -96,6 +96,21 @@ function Analytics() {
           <div className="panel"><div className="row spread"><h3>Krahasimi i çmimeve: qytet × dhoma vs. mesatarja kombëtare ({money(natAvg)})</h3><Src kind="spark" /></div>
             <div className="table-wrap" style={{ maxHeight: 360 }}><table><thead><tr><th>Qyteti</th><th className="num">Dhoma</th><th className="num">Njoftime</th><th className="num">Çmimi mesatar</th><th className="num">Kundrejt mesatares</th></tr></thead>
               <tbody>{spark.comparison.map((c) => <tr key={c.city + c.bedrooms}><td>{c.city}</td><td className="num">{c.bedrooms === 0 ? 'Studio' : c.bedrooms}</td><td className="num">{c.listings_count}</td><td className="num">{money(c.avg_price)}</td><td className={`num ${c.vs_national_pct > 0 ? 'pos' : 'neg'}`}>{c.vs_national_pct > 0 ? '+' : ''}{c.vs_national_pct}%</td></tr>)}</tbody></table></div></div>
+          {spark.ml && (
+            <div className="panel"><div className="row spread"><h3>🤖 Modeli i parashikimit të çmimit (Spark MLlib)</h3><Src kind="spark" /></div>
+              <p className="small muted">Regresion linear shumëfish që parashikon qiranë mujore nga sipërfaqja, numri i dhomave, qyteti dhe lloji. Vlerësohet në {spark.ml.model.n_test} njoftime që nuk u përdorën gjatë trajnimit ({spark.ml.model.n_train} për trajnim).</p>
+              <div className="kpis">
+                <div className="kpi"><span>R² (test)</span><strong>{Number(spark.ml.model.r2).toFixed(2)}</strong></div>
+                <div className="kpi"><span>Gabimi mesatar (RMSE)</span><strong>{money(spark.ml.model.rmse)}</strong></div>
+                <div className="kpi"><span>Gabimi mesatar absolut</span><strong>{money(spark.ml.model.mae)}</strong></div>
+                <div className="kpi"><span>Krahasim: duke marrë mesataren</span><strong>{money(spark.ml.model.baseline_rmse)}</strong></div>
+              </div>
+              <p className="small muted">Kufizim: me pak njoftime, vlerësimi në test është i paqëndrueshëm; modeli nuk njeh veçori si kati, pamja apo gjendja e banesës.</p>
+              <h4>Njoftimet me çmimin më larg vlerës së pritur</h4>
+              <div className="table-wrap"><table><thead><tr><th>Njoftimi</th><th className="num">Çmimi real</th><th className="num">Parashikimi</th><th className="num">Dallimi</th></tr></thead>
+                <tbody>{spark.ml.outliers.map((o) => <tr key={o.apartment_id}><td>{o.title || `#${o.apartment_id}`}</td><td className="num">{money(o.actual_price)}</td><td className="num">{money(o.predicted_price)}</td><td className={`num ${o.diff_pct > 0 ? 'neg' : 'pos'}`}>{o.diff_pct > 0 ? '+' : ''}{o.diff_pct}%</td></tr>)}</tbody></table></div>
+            </div>
+          )}
           <div className="panel"><h3>Historiku i përpunimeve & verifikimi i pipeline-it</h3>
             <div className="table-wrap"><table><thead><tr><th>#</th><th>Përfundoi</th><th className="num">Lexuar</th><th className="num">Të vlefshme</th><th className="num">Dublikatë</th><th className="num">Të pavlefshme</th></tr></thead>
               <tbody>{spark.runs.map((r) => <tr key={r.id}><td>{r.id}</td><td>{dateFmt(r.finished_at)} {String(r.finished_at).slice(11, 19)}</td><td className="num">{r.events_read}</td><td className="num">{r.events_valid}</td><td className="num">{r.events_duplicate}</td><td className="num">{r.events_invalid}</td></tr>)}</tbody></table></div>

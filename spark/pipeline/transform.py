@@ -7,6 +7,8 @@ from pyspark.sql import DataFrame, Window
 from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
+from . import ml
+
 APARTMENT_EVENTS = ["apartment.created", "apartment.updated", "apartment.deleted"]
 RESERVATION_EVENTS = ["reservation.created", "reservation.status_changed"]
 APARTMENT_TYPES = ["apartment", "studio", "penthouse", "duplex", "house"]
@@ -198,4 +200,7 @@ def process(raw: DataFrame):
     deduped = deduped.cache()
     counters = {"events_read": total, "events_invalid": n_invalid, "events_duplicate": n_dup, "events_valid": total - n_invalid - n_dup}
     reasons = {r["invalid_reason"]: r["count"] for r in invalid.groupBy("invalid_reason").count().collect()}
-    return compute_statistics(deduped), counters, reasons
+    stats = compute_statistics(deduped)
+    approved = latest_apartments(deduped).filter(F.col("status") == "approved")
+    stats["ml"] = ml.train_price_model(approved)  # price-prediction model (plain Python dict, not a DataFrame)
+    return stats, counters, reasons

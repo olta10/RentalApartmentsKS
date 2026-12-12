@@ -4,8 +4,8 @@ Results below were produced on the development machine (Windows 11, Node 22, Mar
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend API (real MariaDB test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **69 / 69 passed** with `KAFKA_INTEGRATION=true` and a live broker (68 passed + 1 skipped without) |
-| Spark transformations (local SparkSession) | `cd spark && python -m pytest tests` | **8 / 8 passed** |
+| Backend API (real MariaDB test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **72 tests**: 71 pass + 1 Kafka-integration test skipped (run 2026-12-12 without a broker; 69/69 with `KAFKA_INTEGRATION=true` and a live broker before the 3 ML endpoint tests were added) |
+| Spark transformations (local SparkSession) | `cd spark && python -m pytest tests` | **12 / 12 passed** (8 pipeline + 4 ML) |
 | Frontend unit tests (vitest) + production build | `cd frontend && npm test && npm run build` | **4 / 4 passed**, build OK |
 | Browser E2E suite 1 – main journeys across all roles | `cd frontend && node e2e/smoke.mjs` | **14 / 14 passed** |
 | Browser E2E suite 2 – registration, guards, CRUD, messages, 404, responsive sweep (5 public routes × 3 viewports + 4 dashboards on mobile) | `cd frontend && node e2e/pages.mjs` | **21 / 21 passed** |
@@ -52,4 +52,17 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 - Several test-suite mistakes (assumptions about seed data / overlapping dates) were corrected; none were application bugs.
 
 ## Not tested
-Kubernetes manifests and the GitHub Actions workflow have not been executed yet (only YAML syntax validated). Load/stress testing and automated accessibility audits were not performed.
+The GitHub Actions workflow has not been executed yet (needs a push to GitHub); Kubernetes and Compose were run for real. Load/stress testing and automated accessibility audits were not performed.
+
+## ML price model (Spark MLlib), measured 2026-12-12
+Trained by the Spark job on the 45 approved apartments of the seed data (80/20 split, seed 42): 35 train / 10 test.
+
+| Metric (on the 10 unseen test listings) | Model | Baseline (always predict the average price) |
+|---|---|---|
+| RMSE | **68.45 EUR** | 138.18 EUR |
+| MAE | 59.95 EUR | - |
+| R2 | **0.69** | 0 |
+
+Checked through the Docker Compose stack: `/api/analytics/price-estimate` returns an estimate for an owner (2-bedroom, 80 m2, Prishtina -> 573 EUR, range 505-641), 403 for a renter, 401 without a token, 400 for an invalid type. Unit tests (`spark/tests/test_ml.py`) train on synthetic data with a known rule (price = 50 + 5*area + 30*bedrooms + 100 for Prishtina) and verify that R2 > 0.99 and the area coefficient is about 5.
+
+**Limitations (be ready to explain):** the seed data is synthetic and small, so the model is only moderately accurate and the test score is noisy; the `bedrooms` coefficient comes out negative because it is strongly correlated with area (multicollinearity); the model ignores floor, view and condition. It is a price *suggestion*, not a valuation.

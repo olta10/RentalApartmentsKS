@@ -15,6 +15,25 @@ router.get('/public', asyncHandler(async (_req, res) => {
   res.json({ ...t, owners: u.owners });
 }));
 
+// Suggested monthly rent for the owner's listing form. The model is trained by Spark (MLlib linear regression);
+// its coefficients are stored in MySQL, so the estimate is plain arithmetic here and needs no Spark at request time.
+router.get('/price-estimate', authenticate, requireRole('owner', 'admin'), validate({ query: z.object({
+  city: z.string().trim().min(1).max(80),
+  type: z.enum(['apartment', 'studio', 'penthouse', 'duplex', 'house']),
+  bedrooms: z.coerce.number().int().min(0).max(20),
+  areaM2: z.coerce.number().int().min(1).max(2000),
+}) }), asyncHandler(async (req, res) => {
+  const [coefRows] = await pool.query('SELECT feature, coefficient FROM analytics_ml_coefficients').catch(() => [[]]);
+  if (!coefRows.length) return res.json({ available: false });
+  const [[model]] = await pool.query('SELECT n_train, n_test, rmse, r2 FROM analytics_ml_model WHERE id = 1');
+  const c = Object.fromEntries(coefRows.map((r) => [r.feature, Number(r.coefficient)]));
+  const { city, type, bedrooms, areaM2 } = req.query;
+  const raw = c.intercept + c.area_m2 * areaM2 + c.bedrooms * bedrooms + (c[`city=${city}`] || 0) + (c[`type=${type}`] || 0);
+  const estimate = Math.max(Math.round(raw), 0);
+  const margin = Math.round(Number(model.rmse));
+  res.json({ available: true, estimate, low: Math.max(estimate - margin, 0), high: estimate + margin, rmse: model.rmse, r2: model.r2, trainedOn: model.n_train });
+}));
+
 router.use(authenticate, requireRole('admin'));
 
 // Live statistics computed directly from MySQL
@@ -45,7 +64,12 @@ router.get('/processed', asyncHandler(async (_req, res) => {
   const [popular] = await pool.query('SELECT city, neighborhood, listings_count, reservations_count, popularity_score FROM analytics_popular_locations ORDER BY popularity_score DESC LIMIT 10');
   const [comparison] = await pool.query('SELECT city, bedrooms, listings_count, avg_price, vs_national_pct FROM analytics_price_comparison ORDER BY city, bedrooms');
   const [runs] = await pool.query('SELECT id, started_at, finished_at, events_read, events_valid, events_invalid, events_duplicate FROM processing_runs ORDER BY id DESC LIMIT 5');
-  res.json({ cityStats, monthly, reservations, popular, comparison, runs, lastRun: runs[0] || null });
+  const [[mlModel]] = await pool.query('SELECT trained_at, algorithm, n_train, n_test, rmse, mae, r2, baseline_rmse FROM analytics_ml_model WHERE id = 1').catch(() => [[]]);
+  const [mlCoefficients] = await pool.query('SELECT feature, coefficient FROM analytics_ml_coefficients ORDER BY feature').catch(() => [[]]);
+  // listings priced furthest from what the model expects (|difference| largest)
+  const [mlOutliers] = await pool.query(`SELECT p.apartment_id, a.title, p.actual_price, p.predicted_price, p.diff_pct, p.is_test
+    FROM analytics_ml_predictions p LEFT JOIN apartments a ON a.id = p.apartment_id ORDER BY ABS(p.diff_pct) DESC LIMIT 8`).catch(() => [[]]);
+  res.json({ cityStats, monthly, reservations, popular, comparison, runs, lastRun: runs[0] || null, ml: mlModel ? { model: mlModel, coefficients: mlCoefficients, outliers: mlOutliers } : null });
 }));
 
 router.post('/backfill', asyncHandler(async (_req, res) => {

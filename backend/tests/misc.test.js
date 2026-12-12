@@ -128,3 +128,27 @@ describe('Edge cases and integrity', () => {
     expect((await request(app).get('/api/admin/stats').set('Authorization', `Bearer ${none}`)).status).toBe(401);
   });
 });
+
+describe('ML price estimate (/analytics/price-estimate)', () => {
+  const q = '?city=Prishtina&type=apartment&bedrooms=2&areaM2=80';
+  test('needs auth and an owner/admin role', async () => {
+    expect((await request(app).get(`/api/analytics/price-estimate${q}`)).status).toBe(401);
+    expect((await request(app).get(`/api/analytics/price-estimate${q}`).set(await as(ACCOUNTS.renter))).status).toBe(403);
+  });
+  test('validates the input', async () => {
+    const h = await as(ACCOUNTS.owner);
+    expect((await request(app).get('/api/analytics/price-estimate?city=Prishtina&type=castle&bedrooms=2&areaM2=80').set(h)).status).toBe(400);
+    expect((await request(app).get('/api/analytics/price-estimate?city=Prishtina&type=apartment&bedrooms=-1&areaM2=80').set(h)).status).toBe(400);
+  });
+  test('returns a sane estimate once Spark trained a model, otherwise available=false', async () => {
+    const r = await request(app).get(`/api/analytics/price-estimate${q}`).set(await as(ACCOUNTS.owner));
+    expect(r.status).toBe(200);
+    if (r.body.available) {
+      expect(r.body.estimate).toBeGreaterThan(0);
+      expect(r.body.low).toBeLessThanOrEqual(r.body.estimate);
+      expect(r.body.high).toBeGreaterThanOrEqual(r.body.estimate);
+    } else {
+      expect(r.body).toEqual({ available: false });
+    }
+  });
+});

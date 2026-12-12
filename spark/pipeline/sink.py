@@ -19,6 +19,36 @@ TABLES = {
 }
 
 
+ML_DDL = [
+    """CREATE TABLE IF NOT EXISTS analytics_ml_model (
+      id TINYINT UNSIGNED NOT NULL PRIMARY KEY, trained_at DATETIME NOT NULL, algorithm VARCHAR(80) NOT NULL,
+      n_train INT UNSIGNED NOT NULL, n_test INT UNSIGNED NOT NULL, rmse DOUBLE NOT NULL, mae DOUBLE NOT NULL,
+      r2 DOUBLE NOT NULL, baseline_rmse DOUBLE NOT NULL, intercept DOUBLE NOT NULL) ENGINE=InnoDB""",
+    """CREATE TABLE IF NOT EXISTS analytics_ml_coefficients (
+      feature VARCHAR(120) NOT NULL PRIMARY KEY, coefficient DOUBLE NOT NULL) ENGINE=InnoDB""",
+    """CREATE TABLE IF NOT EXISTS analytics_ml_predictions (
+      apartment_id INT UNSIGNED NOT NULL PRIMARY KEY, actual_price DECIMAL(10,2) NOT NULL,
+      predicted_price DECIMAL(10,2) NOT NULL, diff_pct DECIMAL(8,2) NOT NULL, is_test TINYINT(1) NOT NULL) ENGINE=InnoDB""",
+]
+
+
+def _write_ml(cur, ml):
+    for ddl in ML_DDL:
+        cur.execute(ddl)
+    for t in ("analytics_ml_model", "analytics_ml_coefficients", "analytics_ml_predictions"):
+        cur.execute(f"DELETE FROM {t}")
+    if not ml or not ml.get("trained"):
+        return 0
+    s = ml["summary"]
+    cur.execute(
+        "INSERT INTO analytics_ml_model (id, trained_at, algorithm, n_train, n_test, rmse, mae, r2, baseline_rmse, intercept) VALUES (1,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+        (datetime.now(), s["algorithm"], s["n_train"], s["n_test"], s["rmse"], s["mae"], s["r2"], s["baseline_rmse"], s["intercept"]),
+    )
+    cur.executemany("INSERT INTO analytics_ml_coefficients (feature, coefficient) VALUES (%s,%s)", ml["coefficients"])
+    cur.executemany("INSERT INTO analytics_ml_predictions (apartment_id, actual_price, predicted_price, diff_pct, is_test) VALUES (%s,%s,%s,%s,%s)", ml["predictions"])
+    return len(ml["predictions"])
+
+
 def write_results(stats: dict, counters: dict, started: datetime, db_config: dict | None = None) -> dict:
     conn = pymysql.connect(**(db_config or config.DB), autocommit=False)
     written = {}
@@ -30,6 +60,7 @@ def write_results(stats: dict, counters: dict, started: datetime, db_config: dic
                 if rows:
                     cur.executemany(f"INSERT INTO {table} ({', '.join(cols)}) VALUES ({', '.join(['%s'] * len(cols))})", rows)
                 written[table] = len(rows)
+            written["analytics_ml_predictions"] = _write_ml(cur, stats.get("ml"))
             cur.execute(
                 "INSERT INTO processing_runs (started_at, finished_at, events_read, events_invalid, events_duplicate, events_valid) VALUES (%s,%s,%s,%s,%s,%s)",
                 (started, datetime.now(), counters["events_read"], counters["events_invalid"], counters["events_duplicate"], counters["events_valid"]),
