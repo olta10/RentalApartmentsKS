@@ -27,7 +27,7 @@ docker compose up --build
 - App: http://localhost:8080 · API: http://localhost:4000/api/health
 - MySQL loads `schema.sql` + `seed.sql` on first start; `kafka-backfill` publishes the seeded data to Kafka; the `spark` service reprocesses the topic every 60 s and writes to the `analytics_*` tables.
 
-> The Compose / Kubernetes / Dockerfile files were written and syntax-checked, but **could not be executed in the development environment** (Docker Desktop's engine would not start there). Everything else below was run and tested natively on Windows. Expect to troubleshoot small container issues on first run.
+> **Verified:** `docker compose up --build` was run on Docker Desktop 29 (WSL2): all 5 services start, the seeded data is published to Kafka, Spark processes it (96 events) and the dashboard shows the results at http://localhost:8080. Stop with `docker compose down` (add `-v` to also wipe the database and Kafka volumes). Kubernetes was verified separately (see below); the GitHub Actions workflow has **not** been executed yet.
 
 ## Running locally without Docker
 
@@ -82,18 +82,24 @@ Normalised schema with PK/FK, `NOT NULL`, `UNIQUE`, `CHECK` and secondary indexe
 `cd backend && npm test` · `cd spark && python -m pytest tests` · `cd frontend && node e2e/smoke.mjs` (needs the stack running). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
 
 ## Kubernetes
+Verified on the Docker Desktop cluster (context `docker-desktop`): all pods Ready, backfill Job completes, Spark processes 96/96 events, login and analytics work through the frontend Service. Run **either** Compose **or** Kubernetes, not both (ports and RAM).
 ```bash
+docker compose down                                   # stop Compose first
+docker tag rental-ks-backend:latest  rental-ks/backend:latest   # or: docker build -t rental-ks/backend:latest backend
+docker build -t rental-ks/frontend:latest frontend
+docker build -t rental-ks/spark:latest spark
 kubectl apply -f k8s/00-namespace-config.yaml
 kubectl -n rental-ks create secret generic rental-secrets --from-literal=DB_USER=rental_app --from-literal=DB_PASSWORD=... --from-literal=MYSQL_ROOT_PASSWORD=... --from-literal=JWT_SECRET=...
-kubectl -n rental-ks create configmap mysql-init --from-file=database/schema.sql --from-file=database/seed.sql
-# build + push the three images, update image names in k8s/30,40,50, then:
-kubectl apply -f k8s/10-mysql.yaml -f k8s/20-kafka.yaml
+kubectl -n rental-ks create configmap mysql-init --from-file=database/schema.sql --from-file=database/seed.sql --from-file=grants.sql=docker/mysql-grants.sql
+kubectl apply -f k8s/10-mysql.yaml -f k8s/20-kafka.yaml     # wait: kubectl -n rental-ks get pods
 kubectl apply -f k8s/30-backend.yaml -f k8s/40-frontend.yaml -f k8s/50-spark.yaml
+kubectl -n rental-ks port-forward svc/frontend 8081:80      # open http://localhost:8081
+kubectl delete namespace rental-ks                           # remove everything
 ```
-Manifests: Deployments/StatefulSets, Services, Ingress (`rental.local`), ConfigMap, Secret template, backfill Job. They are unverified against a live cluster. The uploads PVC needs a ReadWriteMany storage class when running >1 backend replica (or move uploads to object storage).
+Manifests: StatefulSets (MySQL, Kafka), Deployments (backend x2, frontend x2, spark), Services, Ingress (`rental.local`, needs an ingress controller), ConfigMap, Secret template, backfill Job. The uploads PVC is ReadWriteMany so both backend replicas share it (in a real cluster use object storage).
 
 ## Known limitations
-- Docker / Kubernetes / GitHub Actions configs were not executed here (no container runtime; the workflow runs on first push).
+- The GitHub Actions workflow has not been executed yet (needs a push to GitHub). Compose and Kubernetes have both been run.
 - Spark runs as a periodic batch over the whole topic (simple and exact for this data size), not a streaming job with checkpoints.
 - Listing photos in seed data are hot-linked from Unsplash; uploaded photos live on local disk.
 - Kafka on **Windows**: deleting a topic crashes the broker (known upstream issue with log-file renames). Do not delete topics there; use Docker/Linux, or wipe the broker's data directory and re-format if it happens.

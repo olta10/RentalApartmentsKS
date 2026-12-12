@@ -12,7 +12,14 @@ app.use(cors({ origin: config.corsOrigin }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/uploads', express.static(config.uploadDir, { maxAge: '7d', setHeaders: (res) => res.setHeader('X-Content-Type-Options', 'nosniff') }));
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', time: new Date().toISOString() }));
+app.get('/api/health', async (_req, res) => {
+  try {
+    await require('./config/db').query('SELECT 1');
+    res.json({ status: 'ok', db: 'up', time: new Date().toISOString() });
+  } catch {
+    res.status(503).json({ status: 'degraded', db: 'down' });
+  }
+});
 
 const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: config.env === 'test' ? 10000 : config.authRateLimit, standardHeaders: true, legacyHeaders: false, message: { error: 'Shumë tentativa. Provoni përsëri më vonë.' } });
 app.use('/api/auth', authLimiter, require('./routes/auth'));

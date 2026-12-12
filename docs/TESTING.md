@@ -13,6 +13,7 @@ Results below were produced on the development machine (Windows 11, Node 22, Mar
 | Rate limiter (55 login attempts) | manual | 50 × 401 then 5 × 429 |
 | Pipeline end-to-end (real Kafka → Spark → MySQL) | see below | **passed**, Spark = SQL for all 14 cities on clean data |
 | `npm audit` (backend prod deps, frontend) | | 0 vulnerabilities |
+| Docker Compose full stack (mysql, kafka, backend, frontend, backfill, spark) | `docker compose up --build` | **all services up**; via nginx :8080 login 200, Spark processed 96/96 valid events, 14 cities in `analytics_city_stats` |
 
 Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwise the auth rate limiter will — correctly — return 429 after ~50 logins) and a local Edge/Chrome. No linter is configured in the repo; all JS was syntax-checked (`node --check`, Vite build) and Python byte-compiled.
 
@@ -39,6 +40,7 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 4. Cross-check: Spark `Gjilan` = 5 apartments / €352.00 average, identical to the SQL result (Prishtina differs only because test events add Prishtina apartments).
 
 ## Defects found by testing (and fixed)
+- Docker: Node `mysql2` cannot authenticate to MySQL 8 (`caching_sha2_password`) over plain TCP → backfill failed, and the backend would have too while its health check still said "healthy". Fixed with `--default-authentication-plugin=mysql_native_password` (compose + k8s) and a health endpoint that really pings the DB (503 if down).
 - Admin dashboard overflowed the page by 170 px on a 375 px phone (grid children could not shrink; one long nowrap button) → `minmax(0,1fr)` grids, wrapping buttons (found by the responsive sweep).
 - Expected 503 responses (Kafka disabled/unreachable) were logged as full error stack traces → only unexpected errors are logged now.
 - Auth rate limit was hard-coded → configurable via `AUTH_RATE_LIMIT`.
@@ -50,4 +52,4 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 - Several test-suite mistakes (assumptions about seed data / overlapping dates) were corrected; none were application bugs.
 
 ## Not tested
-Docker Compose, Kubernetes manifests and the GitHub Actions workflow have not been executed (no container runtime / remote available in the dev environment); only their YAML syntax was validated. Load/stress testing and automated accessibility audits were not performed.
+Kubernetes manifests and the GitHub Actions workflow have not been executed yet (only YAML syntax validated). Load/stress testing and automated accessibility audits were not performed.
