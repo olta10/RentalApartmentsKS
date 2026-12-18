@@ -201,6 +201,7 @@ def process(raw: DataFrame):
     counters = {"events_read": total, "events_invalid": n_invalid, "events_duplicate": n_dup, "events_valid": total - n_invalid - n_dup}
     reasons = {r["invalid_reason"]: r["count"] for r in invalid.groupBy("invalid_reason").count().collect()}
     stats = compute_statistics(deduped)
-    approved = latest_apartments(deduped).filter(F.col("status") == "approved")
+    # synthetic test events (admin "Gjenero ngjarje test", ids >= 900000) must not skew the model
+    approved = latest_apartments(deduped).filter((F.col("status") == "approved") & (F.col("apartment_id") < ml.TEST_ID_START))
     stats["ml"] = ml.train_price_model(approved)  # price-prediction model (plain Python dict, not a DataFrame)
     return stats, counters, reasons

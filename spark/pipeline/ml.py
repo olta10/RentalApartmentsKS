@@ -15,6 +15,7 @@ from pyspark.ml.feature import VectorAssembler
 from pyspark.ml.regression import LinearRegression
 from pyspark.sql import functions as F
 
+TEST_ID_START = 900000  # ids from the synthetic test-event generator; excluded from training
 MIN_ROWS = 10  # below this a train/test split is meaningless
 SEED = 42
 

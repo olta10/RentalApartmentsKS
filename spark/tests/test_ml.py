@@ -55,3 +55,16 @@ def test_process_includes_ml_result(spark):
     stats, counters, _ = transform.process(raw)
     assert counters["events_valid"] == 30
     assert stats["ml"]["trained"] is True and stats["ml"]["summary"]["r2"] > 0.9
+
+
+def test_synthetic_test_events_are_excluded_from_training(spark):
+    lines = []
+    for i in list(range(1, 31)) + list(range(900001, 900021)):
+        price = 200 + 4 * (40 + i * 3) if i < 900000 else 5000 - (i % 7) * 600  # test events carry random prices
+        d = dict(apartment_id=i, owner_id=2, city="Prishtina" if i % 2 else "Prizren", neighborhood="Qendra", price_monthly=price,
+                 bedrooms=i % 3 + 1, type="apartment", area_m2=40 + (i % 100) * 3, status="approved")
+        lines.append(json.dumps({"event_id": f"e{i}", "type": "apartment.created", "occurred_at": "2026-03-10T10:00:00.000Z", "version": 1, "data": d}))
+    raw = spark.range(1).select(F.explode(F.array(*[F.lit(l) for l in lines])).alias("value"))
+    stats, _, _ = transform.process(raw)
+    assert stats["ml"]["trained"] is True
+    assert len(stats["ml"]["predictions"]) == 30  # only the 30 real apartments
