@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
 import { api } from '../api';
@@ -67,8 +67,28 @@ export function Footer() {
   );
 }
 
+// Below 640px tables render as stacked cards (see styles.css). Each cell needs its column title as a
+// data-label; derive it from the <th> so pages keep plain <table> markup. Re-runs when the page changes.
+function useTableLabels(ref) {
+  useEffect(() => {
+    const root = ref.current; if (!root) return undefined;
+    const label = () => root.querySelectorAll('table').forEach((t) => {
+      const heads = [...t.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      t.querySelectorAll('tbody tr').forEach((tr) => [...tr.children].forEach((td, i) => {
+        if (td.getAttribute('data-label') !== (heads[i] ?? '')) td.setAttribute('data-label', heads[i] ?? '');
+      }));
+    });
+    label();
+    const mo = new MutationObserver(label);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, [ref]);
+}
+
 export function AppLayout() {
-  return (<><Navbar /><main><Outlet /></main><Footer /></>);
+  const main = useRef(null);
+  useTableLabels(main);
+  return (<><Navbar /><main ref={main}><Outlet /></main><Footer /></>);
 }
 
 // Route guard by role

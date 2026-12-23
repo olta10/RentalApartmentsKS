@@ -42,7 +42,7 @@ export default function Messages() {
       {!convs ? <Spinner /> : !convs.length ? (
         <div className="empty"><h3>Nuk keni biseda</h3><p className="muted">{user.role === 'renter' ? 'Hapni një banesë dhe shtypni "Dërgo mesazhin" për të kontaktuar pronarin.' : 'Mesazhet nga qiramarrësit do të shfaqen këtu.'}</p>{user.role === 'renter' && <Link to="/banesat" className="btn btn-dark">Shfleto banesat</Link>}</div>
       ) : (
-        <div className="chat">
+        <div className={`chat ${sel ? 'has-sel' : ''}`}>
           <div className="conv-list">
             {convs.map((c) => (
               <button key={`${c.other_id}-${c.apartment_id}`} className={`conv ${sel?.other_id === c.other_id && sel?.apartment_id === c.apartment_id ? 'on' : ''}`} onClick={() => openThread(c)}>
@@ -56,6 +56,7 @@ export default function Messages() {
             {!sel ? <div className="empty" style={{ border: 0, margin: 'auto' }}><p className="muted">Zgjidhni një bisedë nga lista.</p></div> : (
               <>
                 <div className="thread-head">
+                  <button type="button" className="btn btn-ghost btn-sm back-btn" onClick={() => setSel(null)} aria-label="Kthehu te bisedat">← Bisedat</button>
                   <strong>{sel.other_name}</strong>{sel.apartment_id && <Link className="small link-accent" to={`/banesat/${sel.apartment_id}`}>{sel.apartment_title?.slice(0, 40)} →</Link>}
                 </div>
                 <div className="thread-body" ref={bodyRef}>
