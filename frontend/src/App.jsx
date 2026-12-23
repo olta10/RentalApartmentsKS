@@ -12,7 +12,7 @@ import OwnerDashboard from './pages/OwnerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 
 const NotFound = () => (
-  <div className="container center section"><h1>404</h1><p className="muted">Faqja që kërkoni nuk ekziston.</p><Link className="btn btn-dark" to="/">Kthehu në ballinë</Link></div>
+  <div className="container center section" style={{ minHeight: '50vh' }}><h1>404</h1><p className="muted">Faqja që kërkoni nuk ekziston.</p><Link className="btn btn-primary" to="/">Kthehu në ballinë</Link></div>
 );
 
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [pathname]); return null; }

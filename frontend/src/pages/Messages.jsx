@@ -37,8 +37,8 @@ export default function Messages() {
   };
 
   return (
-    <div className="container section" style={{ paddingTop: '2rem' }}>
-      <h1 style={{ fontSize: '2.2rem' }}>Mesazhet</h1>
+    <div className="container dash">
+      <div className="dash-head"><div><h1>Mesazhet</h1><p className="muted">Bisedat me pronarët dhe qiramarrësit.</p></div></div>
       {!convs ? <Spinner /> : !convs.length ? (
         <div className="empty"><h3>Nuk keni biseda</h3><p className="muted">{user.role === 'renter' ? 'Hapni një banesë dhe shtypni "Dërgo mesazhin" për të kontaktuar pronarin.' : 'Mesazhet nga qiramarrësit do të shfaqen këtu.'}</p>{user.role === 'renter' && <Link to="/banesat" className="btn btn-dark">Shfleto banesat</Link>}</div>
       ) : (
@@ -47,7 +47,7 @@ export default function Messages() {
             {convs.map((c) => (
               <button key={`${c.other_id}-${c.apartment_id}`} className={`conv ${sel?.other_id === c.other_id && sel?.apartment_id === c.apartment_id ? 'on' : ''}`} onClick={() => openThread(c)}>
                 <div className="row spread"><strong>{c.other_name}</strong>{c.unread > 0 && <span className="badge-dot">{c.unread}</span>}</div>
-                {c.apartment_title && <div className="small" style={{ color: 'var(--teal)' }}>{c.apartment_title.slice(0, 40)}</div>}
+                {c.apartment_title && <div className="small apt-ref">{c.apartment_title.slice(0, 40)}</div>}
                 <p>{c.body}</p>
               </button>
             ))}
@@ -55,8 +55,8 @@ export default function Messages() {
           <div className="thread">
             {!sel ? <div className="empty" style={{ border: 0, margin: 'auto' }}><p className="muted">Zgjidhni një bisedë nga lista.</p></div> : (
               <>
-                <div className="row spread" style={{ padding: '.9rem 1rem', borderBottom: '1px solid var(--line)' }}>
-                  <strong>{sel.other_name}</strong>{sel.apartment_id && <Link className="small" style={{ color: 'var(--teal)' }} to={`/banesat/${sel.apartment_id}`}>{sel.apartment_title?.slice(0, 40)} →</Link>}
+                <div className="thread-head">
+                  <strong>{sel.other_name}</strong>{sel.apartment_id && <Link className="small link-accent" to={`/banesat/${sel.apartment_id}`}>{sel.apartment_title?.slice(0, 40)} →</Link>}
                 </div>
                 <div className="thread-body" ref={bodyRef}>
                   {thread.map((m) => <div key={m.id} className={`bubble ${m.sender_id === user.id ? 'me' : ''}`}>{m.body}<time>{when(m.created_at)}</time></div>)}

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
 import { api } from '../api';
-import { Spinner } from './ui';
+import { MenuIcon, Spinner } from './ui';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -10,6 +10,13 @@ export function Navbar() {
   const [unread, setUnread] = useState(0);
   const loc = useLocation();
   useEffect(() => { setOpen(false); }, [loc.pathname]);
+  useEffect(() => {
+    // Lock page scroll while the mobile menu is open (the menu is a full-screen sheet below 900px)
+    document.body.style.overflow = open && window.innerWidth < 900 ? 'hidden' : '';
+    const onKey = (e) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [open]);
   useEffect(() => {
     if (!user) { setUnread(0); return; }
     api('/messages/unread-count').then((r) => setUnread(r.unread)).catch(() => {});
@@ -19,11 +26,11 @@ export function Navbar() {
     <header className="nav">
       <div className="container nav-inner">
         <Link to="/" className="logo" aria-label="Qira.ks - Ballina">
-          <span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="#f2b45c" /></svg></span>
+          <span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="#d3e0d2" /></svg></span>
           <span>Qira<b>.ks</b></span>
         </Link>
-        <button className="burger" onClick={() => setOpen(!open)} aria-label="Menyja" aria-expanded={open}>☰</button>
-        <nav className={`nav-links ${open ? 'open' : ''}`}>
+        <button className="burger" onClick={() => setOpen(!open)} aria-label="Menyja" aria-expanded={open} aria-controls="main-nav"><MenuIcon open={open} /></button>
+        <nav id="main-nav" className={`nav-links ${open ? 'open' : ''}`} aria-label="Navigimi kryesor">
           <NavLink to="/banesat" className="link">Banesat</NavLink>
           {user?.role === 'renter' && <NavLink to="/te-preferuarat" className="link">Të preferuarat</NavLink>}
           {user && <NavLink to="/mesazhet" className="link">Mesazhet{unread > 0 && <span className="badge-dot">{unread}</span>}</NavLink>}
@@ -35,7 +42,7 @@ export function Navbar() {
           ) : (
             <>
               <NavLink to="/kycu" className="link">Kyçu</NavLink>
-              <Link to="/regjistrohu" className="btn btn-dark btn-sm">Regjistrohu</Link>
+              <Link to="/regjistrohu" className="btn btn-primary btn-sm">Regjistrohu</Link>
             </>
           )}
         </nav>
@@ -48,11 +55,14 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-grid">
-        <div><div className="logo" style={{ color: '#fff' }}><span>Qira<b>.ks</b></span></div><p>Platforma për qiranë e banesave në Kosovë — Prishtinë, Prizren, Pejë, Gjakovë, Ferizaj, Mitrovicë dhe më shumë.</p></div>
-        <div><h4>Platforma</h4><ul><li><Link to="/banesat">Të gjitha banesat</Link></li><li><Link to="/regjistrohu">Posto banesën tënde</Link></li><li><Link to="/kycu">Kyçu</Link></li></ul></div>
+        <div>
+          <Link to="/" className="logo" aria-label="Qira.ks - Ballina"><span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="#d3e0d2" /></svg></span><span>Qira<b>.ks</b></span></Link>
+          <p style={{ maxWidth: '38ch' }}>Platforma për qiranë e banesave në Kosovë — Prishtinë, Prizren, Pejë, Gjakovë, Ferizaj, Mitrovicë dhe më shumë.</p>
+        </div>
+        <div><h4>Platforma</h4><ul><li><Link to="/banesat">Të gjitha banesat</Link></li><li><Link to="/regjistrohu?role=owner">Posto banesën tënde</Link></li><li><Link to="/kycu">Kyçu</Link></li><li><Link to="/regjistrohu">Krijo llogari</Link></li></ul></div>
         <div><h4>Qytetet</h4><ul>{['Prishtina', 'Prizren', 'Peja', 'Gjakova'].map((c) => <li key={c}><Link to={`/banesat?city=${c}`}>{c}</Link></li>)}</ul></div>
       </div>
-      <div className="container small" style={{ marginTop: '2rem', borderTop: '1px solid rgba(255,255,255,.12)', paddingTop: '1rem' }}>© {new Date().getFullYear()} Qira.ks. Çmimet janë në Euro (€) në muaj.</div>
+      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Qira.ks. Të gjitha të drejtat e rezervuara.</span><span>Çmimet janë në Euro (€) në muaj.</span></div>
     </footer>
   );
 }

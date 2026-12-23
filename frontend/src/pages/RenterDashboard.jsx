@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { api, imgUrl } from '../api';
 import { useAuth } from '../auth';
 import { dateFmt, money, money2 } from '../format';
@@ -22,8 +22,16 @@ export default function RenterDashboard() {
   const shown = rows?.filter((r) => filter === 'all' || r.status === filter);
 
   return (
-    <div className="container section" style={{ paddingTop: '2rem' }}>
-      <div className="dash-head" style={{ paddingTop: 0 }}><h1 style={{ fontSize: '2.2rem' }}>Përshëndetje, {user.fullName.split(' ')[0]} 👋</h1><p className="muted">Historiku i rezervimeve dhe kërkesave tuaja.</p></div>
+    <div className="container dash">
+      <div className="dash-head"><div><h1>Përshëndetje, {user.fullName.split(' ')[0]}</h1><p className="muted">Historiku i rezervimeve dhe kërkesave tuaja.</p></div><Link className="btn btn-primary" to="/banesat">Gjej një banesë</Link></div>
+      <div className="dash-shell has-side">
+      <aside className="dash-side"><span className="side-title">Llogaria ime</span>
+        <nav className="tabs" aria-label="Paneli">
+          <NavLink to="/paneli" end className="side-link">Rezervimet</NavLink>
+          <NavLink to="/te-preferuarat" className="side-link">Të preferuarat</NavLink>
+          <NavLink to="/mesazhet" className="side-link">Mesazhet</NavLink>
+        </nav></aside>
+      <div className="dash-main">
       <div className="kpis">
         <div className="kpi"><span>Kërkesa gjithsej</span><strong>{rows?.length ?? '…'}</strong></div>
         <div className="kpi"><span>Në pritje</span><strong>{rows ? count('pending') : '…'}</strong></div>
@@ -34,7 +42,7 @@ export default function RenterDashboard() {
       <div className="panel">
         <div className="row spread" style={{ marginBottom: '1rem' }}>
           <h3 style={{ margin: 0 }}>Rezervimet e mia</h3>
-          <select className="input" style={{ width: 'auto' }} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtro sipas statusit">
+          <select className="input" style={{ width: 'auto', minWidth: 160 }} value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filtro sipas statusit">
             <option value="all">Të gjitha</option><option value="pending">Në pritje</option><option value="accepted">Të pranuara</option><option value="rejected">Të refuzuara</option><option value="cancelled">Të anuluara</option>
           </select>
         </div>
@@ -55,6 +63,8 @@ export default function RenterDashboard() {
             </tbody>
           </table></div>
         )}
+      </div>
+      </div>
       </div>
     </div>
   );

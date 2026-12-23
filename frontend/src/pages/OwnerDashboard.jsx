@@ -60,17 +60,17 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
           <div className="full"><label htmlFor="a">Adresa</label><input id="a" className="input" value={f.address} onChange={set('address')} /></div>
           <div><label htmlFor="p">Çmimi mujor (€)</label><input id="p" className="input" type="number" min="1" step="1" required value={f.priceMonthly} onChange={set('priceMonthly')} /></div>
           <div className="full">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>💡 Sugjero çmimin (model ML)</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>Sugjero çmimin (model ML)</button>
             {est?.error && <p className="small muted">{est.error}</p>}
             {est && !est.error && !est.available && <p className="small muted">Modeli ende nuk është trajnuar (ekzekutoni punën Spark).</p>}
-            {est?.available && est.reliable === false && <p className="small muted">⚠️ {est.reason}</p>}
+            {est?.available && est.reliable === false && <p className="small muted">Kujdes: {est.reason}</p>}
             {est?.available && est.reliable !== false && <p className="small">Çmimi i sugjeruar: <strong>{est.estimate} €</strong> (diapazoni tipik {est.low}–{est.high} €, modeli u trajnua me {est.trainedOn} njoftime, R² = {Number(est.r2).toFixed(2)}). Është vetëm sugjerim, ju vendosni çmimin.</p>}
           </div>
           <div><label htmlFor="m2">Sipërfaqja (m²)</label><input id="m2" className="input" type="number" min="1" required value={f.areaM2} onChange={set('areaM2')} /></div>
           <div><label htmlFor="b">Dhoma gjumi (0 = studio)</label><input id="b" className="input" type="number" min="0" max="20" required value={f.bedrooms} onChange={set('bedrooms')} /></div>
           <div><label htmlFor="ba">Banjo</label><input id="ba" className="input" type="number" min="0" max="10" required value={f.bathrooms} onChange={set('bathrooms')} /></div>
           <div><label htmlFor="ty">Lloji</label><select id="ty" className="input" value={f.type} onChange={set('type')}>{Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
-          <div className="row" style={{ alignItems: 'end', paddingBottom: '.6rem', gap: '1.2rem' }}>
+          <div className="row" style={{ alignItems: 'center', gap: '1.2rem', minHeight: 'var(--tap)' }}>
             <label style={{ margin: 0 }}><input type="checkbox" checked={f.furnished} onChange={set('furnished')} /> I mobiluar</label>
             {editing && <label style={{ margin: 0 }}><input type="checkbox" checked={f.isAvailable} onChange={set('isAvailable')} /> I disponueshëm</label>}
           </div>
@@ -115,21 +115,23 @@ export default function OwnerDashboard() {
   const pending = reqs?.filter((r) => r.status === 'pending').length ?? 0;
 
   return (
-    <div className="container section" style={{ paddingTop: '2rem' }}>
-      <div className="row spread dash-head" style={{ paddingTop: 0 }}>
-        <div><h1 style={{ fontSize: '2.2rem' }}>Paneli i pronarit</h1><p className="muted">Menaxhoni njoftimet dhe kërkesat për rezervim.</p></div>
+    <div className="container dash">
+      <div className="dash-head">
+        <div><h1>Paneli i pronarit</h1><p className="muted">Menaxhoni njoftimet dhe kërkesat për rezervim.</p></div>
         <button className="btn btn-primary" onClick={() => setForm('new')}>+ Njoftim i ri</button>
       </div>
+      <div className="dash-shell has-side">
+      <aside className="dash-side"><span className="side-title">Menaxhimi</span>
+      <div className="tabs" role="tablist" aria-orientation="vertical">
+        <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'on' : ''} onClick={() => setTab('listings')}>Njoftimet e mia</button>
+        <button role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>Kërkesat për rezervim {pending > 0 && <span className="badge-dot">{pending}</span>}</button>
+      </div></aside>
+      <div className="dash-main">
       <div className="kpis">
         <div className="kpi"><span>Njoftime</span><strong>{apts?.length ?? '…'}</strong></div>
         <div className="kpi"><span>Të publikuara</span><strong>{apts ? apts.filter((a) => a.status === 'approved').length : '…'}</strong></div>
         <div className="kpi"><span>Në pritje aprovimi</span><strong>{apts ? apts.filter((a) => a.status === 'pending').length : '…'}</strong></div>
         <div className="kpi"><span>Kërkesa të reja</span><strong>{reqs ? pending : '…'}</strong></div>
-      </div>
-
-      <div className="tabs" role="tablist">
-        <button role="tab" className={tab === 'listings' ? 'on' : ''} onClick={() => setTab('listings')}>Njoftimet e mia</button>
-        <button role="tab" className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>Kërkesat për rezervim {pending > 0 && <span className="badge-dot">{pending}</span>}</button>
       </div>
 
       {tab === 'listings' && (!apts ? <Spinner /> : !apts.length ? (
@@ -162,6 +164,9 @@ export default function OwnerDashboard() {
             </tr>))}</tbody>
         </table></div>
       ))}
+
+      </div>
+      </div>
 
       {form && <ListingForm apt={form === 'new' ? null : form} cities={cities} onClose={() => setForm(null)} onSaved={() => { setForm(null); load(); }} />}
     </div>

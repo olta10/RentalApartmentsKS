@@ -2,7 +2,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { imgUrl } from '../api';
 import { money, TYPE_LABEL, bedroomsLabel } from '../format';
-import { HeartIcon, useToast } from './ui';
+import { AreaIcon, BathIcon, BedIcon, HeartIcon, PinIcon, SofaIcon, useToast } from './ui';
+
+const isNew = (d) => d && Date.now() - new Date(String(d).replace(' ', 'T')).getTime() < 7 * 86400000;
 
 export default function ApartmentCard({ apt }) {
   const { user, favorites, toggleFavorite } = useAuth();
@@ -21,15 +23,19 @@ export default function ApartmentCard({ apt }) {
     <Link to={`/banesat/${apt.id}`} className="card fade-in">
       <div className="apt-img">
         <img src={imgUrl(apt.cover)} alt={apt.title} loading="lazy" />
+        {isNew(apt.created_at) && <span className="apt-badge">I ri</span>}
         <button className={`fav-btn ${on ? 'on' : ''}`} onClick={onFav} aria-label={on ? 'Hiq nga të preferuarat' : 'Shto te të preferuarat'} aria-pressed={on}><HeartIcon /></button>
         <div className="apt-price">{money(apt.price_monthly)} <small>/ muaj</small></div>
       </div>
       <div className="apt-body">
-        <div className="apt-loc">{apt.neighborhood}, {apt.city}</div>
+        <div className="apt-loc"><PinIcon /> {apt.neighborhood}, {apt.city}</div>
         <h3>{apt.title}</h3>
         <div className="apt-meta">
-          <span>🛏 {bedroomsLabel(apt.bedrooms)}</span><span>📐 {apt.area_m2} m²</span><span>{TYPE_LABEL[apt.type]}</span>
-          {apt.furnished ? <span>🛋 I mobiluar</span> : null}
+          <span><BedIcon /> {bedroomsLabel(apt.bedrooms)}</span>
+          {apt.bathrooms != null && <span><BathIcon /> {apt.bathrooms} banjo</span>}
+          <span><AreaIcon /> {apt.area_m2} m²</span>
+          <span>{TYPE_LABEL[apt.type]}</span>
+          {apt.furnished ? <span><SofaIcon /> I mobiluar</span> : null}
         </div>
       </div>
     </Link>

@@ -6,7 +6,7 @@ import { dateFmt, money, money2, monthLabel, num, ROLE_LABEL } from '../format';
 import { BarList, Chip, Columns, Spinner, useToast } from '../components/ui';
 
 const Src = ({ kind }) => (kind === 'spark'
-  ? <span className="src-tag src-spark" title="Llogaritur nga Apache Spark mbi ngjarjet e Kafka-s">⚡ Spark</span>
+  ? <span className="src-tag src-spark" title="Llogaritur nga Apache Spark mbi ngjarjet e Kafka-s">Spark</span>
   : <span className="src-tag src-sql" title="Llogaritur drejtpërdrejt nga MySQL">● MySQL</span>);
 
 function Analytics() {
@@ -65,9 +65,9 @@ function Analytics() {
         <BarList accent items={live.priceByBedrooms.map((b) => ({ label: b.bedrooms === 0 ? 'Studio' : `${b.bedrooms} dhoma`, value: b.avg_price, text: `${money(b.avg_price)} (${b.listings_count})` }))} />
       </div>
 
-      <hr style={{ border: 0, borderTop: '2px dashed var(--line)', margin: '2rem 0' }} />
+      <hr style={{ margin: '2rem 0' }} />
       <div className="row spread">
-        <div><h2 style={{ margin: 0 }}>⚡ Rezultatet e Kafka → Spark</h2>
+        <div><h2 style={{ margin: 0 }}>Rezultatet e Kafka → Spark</h2>
           <p className="muted" style={{ margin: '.3rem 0 0' }}>{spark.lastRun ? <>Përpunimi i fundit: {dateFmt(spark.lastRun.finished_at)} {String(spark.lastRun.finished_at).slice(11, 16)} · {spark.lastRun.events_read} ngjarje të lexuara, <strong>{spark.lastRun.events_valid}</strong> të vlefshme, {spark.lastRun.events_duplicate} dublikatë, {spark.lastRun.events_invalid} të pavlefshme.</> : 'Spark ende nuk ka përpunuar ngjarje.'}</p></div>
         <div className="row"><button className="btn btn-ghost btn-sm" onClick={load}>↻ Rifresko</button></div>
       </div>
@@ -97,7 +97,7 @@ function Analytics() {
             <div className="table-wrap" style={{ maxHeight: 360 }}><table><thead><tr><th>Qyteti</th><th className="num">Dhoma</th><th className="num">Njoftime</th><th className="num">Çmimi mesatar</th><th className="num">Kundrejt mesatares</th></tr></thead>
               <tbody>{spark.comparison.map((c) => <tr key={c.city + c.bedrooms}><td>{c.city}</td><td className="num">{c.bedrooms === 0 ? 'Studio' : c.bedrooms}</td><td className="num">{c.listings_count}</td><td className="num">{money(c.avg_price)}</td><td className={`num ${c.vs_national_pct > 0 ? 'pos' : 'neg'}`}>{c.vs_national_pct > 0 ? '+' : ''}{c.vs_national_pct}%</td></tr>)}</tbody></table></div></div>
           {spark.ml && (
-            <div className="panel"><div className="row spread"><h3>🤖 Modeli i parashikimit të çmimit (Spark MLlib)</h3><Src kind="spark" /></div>
+            <div className="panel"><div className="row spread"><h3>Modeli i parashikimit të çmimit (Spark MLlib)</h3><Src kind="spark" /></div>
               <p className="small muted">Regresion linear shumëfish që parashikon qiranë mujore nga sipërfaqja, numri i dhomave, qyteti dhe lloji. Vlerësohet në {spark.ml.model.n_test} njoftime që nuk u përdorën gjatë trajnimit ({spark.ml.model.n_train} për trajnim).</p>
               <div className="kpis">
                 <div className="kpi"><span>R² (test)</span><strong>{Number(spark.ml.model.r2).toFixed(2)}</strong></div>
@@ -144,8 +144,8 @@ function Users() {
   return (
     <div className="panel">
       <div className="row" style={{ marginBottom: '1rem' }}>
-        <input className="input" style={{ maxWidth: 280 }} placeholder="Kërko emër ose email..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Kërko përdorues" />
-        <select className="input" style={{ width: 'auto' }} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Roli"><option value="">Të gjithë rolet</option>{Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+        <input className="input" style={{ flex: '1 1 220px', maxWidth: 320 }} placeholder="Kërko emër ose email..." value={q} onChange={(e) => setQ(e.target.value)} aria-label="Kërko përdorues" />
+        <select className="input" style={{ width: 'auto', flex: '1 1 160px', maxWidth: 220 }} value={role} onChange={(e) => setRole(e.target.value)} aria-label="Roli"><option value="">Të gjithë rolet</option>{Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </div>
       {!users ? <Spinner /> : <div className="table-wrap"><table>
         <thead><tr><th>Emri</th><th>Email</th><th>Roli</th><th>Statusi</th><th>Regjistruar</th><th /></tr></thead>
@@ -196,7 +196,7 @@ function Reservations() {
       <tbody>{rows.map((r) => (
         <tr key={r.id}><td>{r.id}</td><td><strong>{r.apartment_title.slice(0, 38)}</strong><div className="small muted">{r.city}</div></td><td>{r.renter_name}<div className="small muted">{r.renter_email}</div></td>
           <td>{dateFmt(r.start_date)} → {dateFmt(r.end_date)}</td><td className="num">{money2(r.total_price)}</td>
-          <td><select className="input" style={{ padding: '.3rem .5rem', width: 'auto' }} value={r.status} onChange={(e) => setStatus(r, e.target.value)} aria-label="Statusi i rezervimit">{['pending', 'accepted', 'rejected', 'cancelled'].map((s) => <option key={s} value={s}>{{ pending: 'Në pritje', accepted: 'Pranuar', rejected: 'Refuzuar', cancelled: 'Anuluar' }[s]}</option>)}</select></td>
+          <td><select className="input" style={{ minHeight: 38, padding: '.3rem 2rem .3rem .6rem', width: 'auto' }} value={r.status} onChange={(e) => setStatus(r, e.target.value)} aria-label="Statusi i rezervimit">{['pending', 'accepted', 'rejected', 'cancelled'].map((s) => <option key={s} value={s}>{{ pending: 'Në pritje', accepted: 'Pranuar', rejected: 'Refuzuar', cancelled: 'Anuluar' }[s]}</option>)}</select></td>
           <td><button className="btn btn-danger btn-sm" onClick={() => del(r)}>Fshij</button></td></tr>))}</tbody>
     </table></div>}</div>
   );
@@ -209,13 +209,17 @@ export default function AdminDashboard() {
   const tabs = [['analytics', 'Analitika'], ['listings', `Njoftimet${stats?.pending_apartments ? ` (${stats.pending_apartments})` : ''}`], ['users', 'Përdoruesit'], ['reservations', 'Rezervimet']];
 
   return (
-    <div className="container section" style={{ paddingTop: '2rem' }}>
-      <div className="dash-head" style={{ paddingTop: 0 }}><h1 style={{ fontSize: '2.2rem' }}>Paneli i administratorit</h1><p className="muted">Menaxhimi i platformës, moderimi dhe analitika.</p></div>
-      <div className="tabs" role="tablist">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'analytics' && <Analytics />}
-      {tab === 'listings' && <Listings />}
-      {tab === 'users' && <Users />}
-      {tab === 'reservations' && <Reservations />}
+    <div className="container dash">
+      <div className="dash-head"><div><h1>Paneli i administratorit</h1><p className="muted">Menaxhimi i platformës, moderimi dhe analitika.</p></div></div>
+      <div className="dash-shell has-side">
+        <aside className="dash-side"><span className="side-title">Menaxhimi</span><div className="tabs" role="tablist" aria-orientation="vertical">{tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></aside>
+        <div className="dash-main">
+          {tab === 'analytics' && <Analytics />}
+          {tab === 'listings' && <Listings />}
+          {tab === 'users' && <Users />}
+          {tab === 'reservations' && <Reservations />}
+        </div>
+      </div>
     </div>
   );
 }

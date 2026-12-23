@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, imgUrl } from '../api';
 import { useAuth } from '../auth';
 import { money, money2, TYPE_LABEL, bedroomsLabel } from '../format';
-import { Chip, ErrorBox, HeartIcon, Spinner, useToast } from '../components/ui';
+import { AreaIcon, BathIcon, BedIcon, Chip, ErrorBox, HeartIcon, HomeIcon, PhoneIcon, PinIcon, SofaIcon, Spinner, useToast } from '../components/ui';
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -61,12 +61,12 @@ export default function ApartmentDetail() {
   };
 
   return (
-    <div className="container fade-in" style={{ paddingTop: '1.5rem' }}>
-      <p className="small muted"><Link to="/banesat">Banesat</Link> › <Link to={`/banesat?city=${apt.city}`}>{apt.city}</Link> › {apt.neighborhood}</p>
+    <div className="container fade-in" style={{ paddingTop: '1.2rem' }}>
+      <p className="crumbs"><Link to="/banesat">Banesat</Link> › <Link to={`/banesat?city=${apt.city}`}>{apt.city}</Link> › {apt.neighborhood}</p>
       {apt.status !== 'approved' && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>Ky njoftim nuk është publik: <Chip status={apt.status} /></div>}
 
       <div className="gallery">
-        <div className="main" onClick={() => setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} /></div>
+        <div className="main" onClick={() => setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} />{images.length > 1 && <span className="count">{active + 1} / {images.length}</span>}</div>
         <div className="thumbs">
           {images.slice(0, 4).map((im, i) => <button key={im.id} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={`Fotografia ${i + 1}`}><img src={imgUrl(im.url)} alt="" loading="lazy" /></button>)}
         </div>
@@ -75,28 +75,31 @@ export default function ApartmentDetail() {
 
       <div className="detail-layout">
         <article>
-          <div className="row spread">
-            <div><span className="apt-loc">{apt.neighborhood}, {apt.city}</span><h1 style={{ fontSize: '2rem', margin: '.2rem 0' }}>{apt.title}</h1>{apt.address && <p className="muted" style={{ margin: 0 }}>📍 {apt.address}</p>}</div>
+          <div className="row spread" style={{ alignItems: 'flex-start' }}>
+            <div style={{ minWidth: 0, flex: '1 1 320px' }}><span className="apt-loc"><PinIcon /> {apt.neighborhood}, {apt.city}</span><h1 className="detail-title">{apt.title}</h1>{apt.address && <p className="muted" style={{ margin: 0 }}>{apt.address}</p>}</div>
             <button className={`btn ${isFav ? 'btn-dark' : 'btn-ghost'}`} onClick={fav} aria-pressed={isFav}><HeartIcon /> {isFav ? 'Ruajtur' : 'Ruaj'}</button>
           </div>
           <div className="facts">
-            <div className="fact"><strong>{bedroomsLabel(apt.bedrooms)}</strong><span>Dhoma gjumi</span></div>
-            <div className="fact"><strong>{apt.bathrooms}</strong><span>Banjo</span></div>
-            <div className="fact"><strong>{apt.area_m2} m²</strong><span>Sipërfaqja</span></div>
-            <div className="fact"><strong>{TYPE_LABEL[apt.type]}</strong><span>Lloji</span></div>
-            <div className="fact"><strong>{apt.furnished ? 'Po' : 'Jo'}</strong><span>I mobiluar</span></div>
+            <div className="fact"><BedIcon /><div><strong>{bedroomsLabel(apt.bedrooms)}</strong><span>Dhoma gjumi</span></div></div>
+            <div className="fact"><BathIcon /><div><strong>{apt.bathrooms}</strong><span>Banjo</span></div></div>
+            <div className="fact"><AreaIcon /><div><strong>{apt.area_m2} m²</strong><span>Sipërfaqja</span></div></div>
+            <div className="fact"><HomeIcon /><div><strong>{TYPE_LABEL[apt.type]}</strong><span>Lloji</span></div></div>
+            <div className="fact"><SofaIcon /><div><strong>{apt.furnished ? 'Po' : 'Jo'}</strong><span>I mobiluar</span></div></div>
           </div>
           <h3>Përshkrimi</h3>
           <p style={{ whiteSpace: 'pre-line' }}>{apt.description}</p>
           <h3 style={{ marginTop: '1.5rem' }}>Pronari</h3>
-          <div className="panel row spread" style={{ padding: '1rem 1.2rem' }}>
-            <div><strong>{apt.owner_name}</strong>{user && apt.owner_phone && <div className="muted small">📞 {apt.owner_phone}</div>}{!user && <div className="muted small">Kyçuni për të parë kontaktin.</div>}</div>
+          <div className="panel owner-card">
+            <div className="row" style={{ flexWrap: 'nowrap', minWidth: 0 }}>
+              <span className="avatar" aria-hidden="true">{apt.owner_name?.[0]}</span>
+              <div style={{ minWidth: 0 }}><strong>{apt.owner_name}</strong>{user && apt.owner_phone && <div className="muted small row" style={{ gap: '.4rem' }}><PhoneIcon /> {apt.owner_phone}</div>}{!user && <div className="muted small">Kyçuni për të parë kontaktin.</div>}</div>
+            </div>
             <span className="muted small">{apt.views} shikime</span>
           </div>
         </article>
 
         <aside className="stack">
-          <div className="panel sticky">
+          <div className="panel sticky" id="reserve">
             <div className="price-big">{money(apt.price_monthly)} <small>/ muaj</small></div>
             {user && !isRenter ? (
               <p className="muted">Vetëm llogaritë e qiramarrësve mund të dërgojnë kërkesa rezervimi.</p>
@@ -112,18 +115,24 @@ export default function ApartmentDetail() {
                 <button className="btn btn-primary btn-block" disabled={busy}>{user ? 'Dërgo kërkesën për rezervim' : 'Kyçu për të rezervuar'}</button>
               </form>
             )}
-            <hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '1.3rem 0' }} />
+            <hr />
             {user?.id === apt.owner_id ? <p className="muted small">Ky është njoftimi juaj.</p> : (
               <form onSubmit={contact} className="stack">
                 <label htmlFor="cm">Kontakto pronarin</label>
                 <textarea id="cm" className="input" style={{ minHeight: 80 }} required maxLength={2000} placeholder="Përshëndetje, a është ende e lirë banesa?" value={msg} onChange={(e) => { setMsg(e.target.value); setSent(false); }} />
                 <button className="btn btn-dark btn-block" disabled={!msg.trim()}>Dërgo mesazhin</button>
-                {sent && <p className="small" style={{ color: 'var(--green)' }}>✓ Mesazhi u dërgua. <Link to="/mesazhet">Shiko bisedën</Link></p>}
+                {sent && <p className="small" style={{ color: 'var(--ok)' }}>✓ Mesazhi u dërgua. <Link to="/mesazhet">Shiko bisedën</Link></p>}
               </form>
             )}
           </div>
         </aside>
       </div>
+      {user?.id !== apt.owner_id && (!user || isRenter) && (
+        <div className="mobile-bar">
+          <div className="price-big">{money(apt.price_monthly)} <small>/ muaj</small></div>
+          <a className="btn btn-primary" href="#reserve" onClick={(e) => { e.preventDefault(); document.getElementById('reserve')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}>Rezervo</a>
+        </div>
+      )}
     </div>
   );
 }

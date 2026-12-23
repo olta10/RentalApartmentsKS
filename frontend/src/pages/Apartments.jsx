@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { TYPE_LABEL } from '../format';
 import ApartmentCard from '../components/ApartmentCard';
-import { Pagination } from '../components/ui';
+import { FilterIcon, Pagination } from '../components/ui';
 
 const EMPTY = { q: '', city: '', minPrice: '', maxPrice: '', bedrooms: '', type: '', furnished: '', sort: 'newest' };
 
@@ -13,6 +13,7 @@ export default function Apartments() {
   const [draft, setDraft] = useState({ ...EMPTY, ...Object.fromEntries(sp) });
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
   const page = Number(sp.get('page') || 1);
 
   useEffect(() => { api('/cities').then((r) => setCities(r.cities)).catch(() => {}); }, []);
@@ -23,7 +24,7 @@ export default function Apartments() {
     api('/apartments', { params: { ...Object.fromEntries(sp), limit: 9 } }).then(setData).catch((e) => setError(e.message));
   }, [sp]);
 
-  const apply = (e) => { e?.preventDefault(); setSp(new URLSearchParams(Object.entries(draft).filter(([k, v]) => v && !(k === 'sort' && v === 'newest')))); };
+  const apply = (e) => { e?.preventDefault(); setShowFilters(false); setSp(new URLSearchParams(Object.entries(draft).filter(([k, v]) => v && !(k === 'sort' && v === 'newest')))); };
   const reset = () => setSp({});
   const goPage = (p) => { const n = new URLSearchParams(sp); n.set('page', p); setSp(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const set = (k) => (e) => setDraft({ ...draft, [k]: e.target.value });
@@ -31,14 +32,15 @@ export default function Apartments() {
   return (
     <div className="container">
       <div className="page-head">
-        <h1 style={{ fontSize: '2.2rem' }}>Banesa me qira në Kosovë</h1>
+        <h1>Banesa me qira në Kosovë</h1>
         <p className="muted" aria-live="polite">{data ? `${data.pagination.total} rezultate` : 'Duke kërkuar...'}</p>
       </div>
       <div className="listing-layout">
-        <form className="filters" onSubmit={apply} aria-label="Filtrat">
+        <button type="button" className="btn btn-ghost filter-toggle" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-controls="filters"><span className="row" style={{ gap: '.5rem', flexWrap: 'nowrap' }}><FilterIcon /> Filtrat</span><span aria-hidden="true">{showFilters ? '▴' : '▾'}</span></button>
+        <form id="filters" className={`filters ${showFilters ? 'open' : ''}`} onSubmit={apply} aria-label="Filtrat">
           <div><label htmlFor="fq">Kërko</label><input id="fq" className="input" placeholder="Lagje, rrugë, titull..." value={draft.q} onChange={set('q')} /></div>
           <div><label htmlFor="fc">Qyteti</label><select id="fc" className="input" value={draft.city} onChange={set('city')}><option value="">Të gjitha</option>{cities.map((c) => <option key={c.id} value={c.name}>{c.name}</option>)}</select></div>
-          <div className="row" style={{ flexWrap: 'nowrap' }}>
+          <div className="pair">
             <div><label htmlFor="fmin">Çmimi min €</label><input id="fmin" className="input" type="number" min="0" value={draft.minPrice} onChange={set('minPrice')} /></div>
             <div><label htmlFor="fmax">Çmimi max €</label><input id="fmax" className="input" type="number" min="0" value={draft.maxPrice} onChange={set('maxPrice')} /></div>
           </div>

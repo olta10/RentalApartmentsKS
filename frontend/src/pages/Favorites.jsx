@@ -14,8 +14,8 @@ export default function Favorites() {
   const visible = items?.filter((a) => favorites.has(a.id));
 
   return (
-    <div className="container section" style={{ paddingTop: '2rem' }}>
-      <h1 style={{ fontSize: '2.2rem' }}>Të preferuarat</h1>
+    <div className="container dash">
+      <div className="dash-head"><div><h1>Të preferuarat</h1><p className="muted">Banesat që keni ruajtur për t'i parë më vonë.</p></div></div>
       {error && <div className="alert alert-error">{error}</div>}
       {!items && !error && <Spinner />}
       {visible && (visible.length
