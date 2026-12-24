@@ -10,8 +10,6 @@ let producer = null;
 let connecting = null;
 let injected = null; // test hook
 
-const EVENT_TYPES = ['apartment.created', 'apartment.updated', 'apartment.deleted', 'reservation.created', 'reservation.status_changed'];
-
 function buildEvent(type, data) {
   return { event_id: randomUUID(), type, occurred_at: new Date().toISOString(), version: 1, data };
 }
@@ -53,4 +51,4 @@ async function disconnect() {
 
 const _setProducerForTests = (p) => { injected = p; };
 
-module.exports = { publish, publishRaw, buildEvent, disconnect, EVENT_TYPES, _setProducerForTests };
+module.exports = { publish, publishRaw, buildEvent, disconnect, _setProducerForTests };

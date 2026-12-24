@@ -55,4 +55,4 @@ async function getApartment(id) {
   return { ...rows[0], images };
 }
 
-module.exports = { searchApartments, getApartment, buildFilters, LIST_COLUMNS };
+module.exports = { searchApartments, getApartment, COVER, LIST_COLUMNS };

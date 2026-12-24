@@ -11,7 +11,7 @@ export default function RenterDashboard() {
   const [rows, setRows] = useState(null);
   const [filter, setFilter] = useState('all');
   const load = () => api('/reservations/mine').then((r) => setRows(r.reservations)).catch((e) => toast(e.message, true));
-  useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, []);
 
   const cancel = async (id) => {
     if (!window.confirm('Jeni të sigurt që doni ta anuloni këtë rezervim?')) return;

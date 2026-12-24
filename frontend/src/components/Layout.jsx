@@ -91,7 +91,6 @@ export function AppLayout() {
   return (<><Navbar /><main ref={main}><Outlet /></main><Footer /></>);
 }
 
-// Route guard by role
 export function RequireRole({ roles, children }) {
   const { user, loading } = useAuth();
   const loc = useLocation();

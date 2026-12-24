@@ -60,7 +60,10 @@ def train_price_model(apts):
     model = lr.fit(train)
 
     pred_test = model.transform(test)
-    ev = lambda metric: RegressionEvaluator(labelCol="price_monthly", predictionCol="prediction", metricName=metric).evaluate(pred_test)
+
+    def ev(metric):
+        return RegressionEvaluator(labelCol="price_monthly", predictionCol="prediction", metricName=metric).evaluate(pred_test)
+
     # Baseline = always predict the average training price; the model must beat it to be useful.
     mean_price = train.agg(F.avg("price_monthly")).first()[0]
     baseline_rmse = pred_test.agg(F.sqrt(F.avg((F.col("price_monthly") - F.lit(mean_price)) ** 2))).first()[0]

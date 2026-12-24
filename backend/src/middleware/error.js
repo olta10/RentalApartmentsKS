@@ -1,6 +1,6 @@
 const config = require('../config');
 
-// eslint-disable-next-line no-unused-vars
+// Express recognises error handlers by their four-argument signature, so `_next` must stay.
 module.exports = (err, req, res, _next) => {
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Fotografia është shumë e madhe (maks. 5 MB).' });
   if (err.name === 'MulterError') return res.status(400).json({ error: err.message });
@@ -10,7 +10,7 @@ module.exports = (err, req, res, _next) => {
   if (err.code === 'ER_CHECK_CONSTRAINT_VIOLATED' || err.errno === 4025) return res.status(400).json({ error: 'Të dhënat shkelin kufizimet e bazës së të dhënave.' });
 
   const status = err.status || 500;
-  // log only unexpected errors; deliberate HttpError 5xx (e.g. 503) are not noise
+  // Log only unexpected errors; deliberate HttpError 5xx (e.g. 503) are not noise
   if (status >= 500 && !err.status) console.error(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl}`, err);
   res.status(status).json({
     error: status >= 500 && config.env === 'production' ? 'Gabim i brendshëm i serverit.' : err.message,

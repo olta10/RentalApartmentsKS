@@ -95,10 +95,6 @@ def validate_events(parsed: DataFrame) -> DataFrame:
         .when(is_apt_event & ~is_deleted & ~apt_ok, F.lit("bad_apartment_payload"))
         .when(is_res_event & ~res_ok, F.lit("bad_reservation_payload"))
     )
-    return validated_with(parsed, reason)
-
-
-def validated_with(parsed: DataFrame, reason) -> DataFrame:
     return parsed.withColumn("invalid_reason", reason).withColumn("is_valid", F.col("invalid_reason").isNull())
 
 
@@ -190,7 +186,11 @@ def compute_statistics(events: DataFrame) -> dict:
 
 
 def process(raw: DataFrame):
-    """Full pipeline on a DataFrame with a string `value` column. Returns (stats_dict, counters_dict)."""
+    """Full pipeline on a DataFrame with a string `value` column.
+
+    Returns (stats, counters, invalid_reasons): the result DataFrames (plus the `ml` dict), the event
+    counters, and a count of invalid events per reason.
+    """
     parsed = validate_events(parse_events(raw)).cache()
     total = parsed.count()
     invalid = parsed.filter(~F.col("is_valid"))

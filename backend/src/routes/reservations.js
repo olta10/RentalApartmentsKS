@@ -7,6 +7,7 @@ const asyncHandler = require('../utils/async');
 const { notFound, forbidden, badRequest, conflict } = require('../utils/errors');
 const { reservationSnapshot } = require('../services/snapshots');
 const events = require('../services/events');
+const { COVER } = require('../services/apartmentQueries');
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data duhet të jetë në formatin YYYY-MM-DD.').refine((d) => !Number.isNaN(Date.parse(d)), 'Datë e pavlefshme.');
 const createSchema = z.object({
@@ -19,7 +20,7 @@ const statusSchema = z.object({ status: z.enum(['accepted', 'rejected', 'cancell
 
 const SELECT = `SELECT r.id, r.apartment_id, r.renter_id, r.start_date, r.end_date, r.total_price, r.note, r.status, r.created_at,
     a.title AS apartment_title, a.owner_id, a.neighborhood, c.name AS city, a.price_monthly,
-    (SELECT url FROM apartment_images i WHERE i.apartment_id = a.id ORDER BY i.is_primary DESC, i.position LIMIT 1) AS cover,
+    ${COVER} AS cover,
     u.full_name AS renter_name, u.email AS renter_email, u.phone AS renter_phone
   FROM reservations r JOIN apartments a ON a.id = r.apartment_id JOIN cities c ON c.id = a.city_id JOIN users u ON u.id = r.renter_id`;
 

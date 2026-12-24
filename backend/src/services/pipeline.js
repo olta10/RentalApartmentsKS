@@ -1,7 +1,6 @@
 /** Helpers to feed the Kafka -> Spark pipeline: backfill of existing data and synthetic test events. */
 const pool = require('../config/db');
 const events = require('./events');
-const { randomUUID } = require('crypto');
 
 const iso = (d) => new Date(String(d).replace(' ', 'T') + (String(d).includes('Z') ? '' : 'Z')).toISOString();
 
@@ -44,7 +43,7 @@ async function sendTestEvents({ valid = 20, duplicates = 5, invalid = 5 } = {}) 
     validEvents.push(ev);
     out.push(ev);
   }
-  for (let i = 0; i < Math.min(duplicates, validEvents.length); i++) out.push(validEvents[i]); // exact duplicates
+  for (let i = 0; i < Math.min(duplicates, validEvents.length); i++) out.push(validEvents[i]);
   const base = validEvents[0].data;
   const bad = [
     events.buildEvent('apartment.created', { ...base, apartment_id: 910001, price_monthly: -50 }),
@@ -64,4 +63,4 @@ async function sendTestEvents({ valid = 20, duplicates = 5, invalid = 5 } = {}) 
   return { sent: out.length, valid: valid + Math.min(5, valid), duplicates: Math.min(duplicates, validEvents.length), invalid: Math.min(invalid, bad.length) };
 }
 
-module.exports = { backfill, sendTestEvents, randomUUID };
+module.exports = { backfill, sendTestEvents };

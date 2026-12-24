@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, imgUrl } from '../api';
 import { useAuth } from '../auth';
+import { useFavorite } from '../useFavorite';
 import { money, money2, TYPE_LABEL, bedroomsLabel } from '../format';
 import { AreaIcon, BathIcon, BedIcon, Chip, ErrorBox, HeartIcon, HomeIcon, PhoneIcon, PinIcon, SofaIcon, Spinner, useToast } from '../components/ui';
 
@@ -9,7 +10,8 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 export default function ApartmentDetail() {
   const { id } = useParams();
-  const { user, favorites, toggleFavorite } = useAuth();
+  const { user } = useAuth();
+  const { on: isFav, toggle: fav } = useFavorite(Number(id));
   const nav = useNavigate();
   const toast = useToast();
   const [apt, setApt] = useState(null);
@@ -28,17 +30,10 @@ export default function ApartmentDetail() {
   if (!apt) return <Spinner />;
 
   const isRenter = user?.role === 'renter';
-  const isFav = favorites.has(apt.id);
   const images = apt.images.length ? apt.images : [{ id: 0, url: null }];
   const nights = res.startDate && res.endDate ? Math.round((Date.parse(res.endDate) - Date.parse(res.startDate)) / 86400000) : 0;
   const total = nights > 0 ? (apt.price_monthly * nights) / 30 : 0;
   const needLogin = () => nav('/kycu', { state: { from: `/banesat/${apt.id}` } });
-
-  const fav = async () => {
-    if (!user) return needLogin();
-    if (!isRenter) return toast('Vetëm qiramarrësit mund të ruajnë të preferuara.', true);
-    try { await toggleFavorite(apt.id); toast(isFav ? 'U hoq nga të preferuarat' : 'U ruajt te të preferuarat'); } catch (e) { toast(e.message, true); }
-  };
 
   const reserve = async (e) => {
     e.preventDefault(); setResErr('');

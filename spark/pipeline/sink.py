@@ -19,6 +19,8 @@ TABLES = {
 }
 
 
+# Same definitions as database/schema.sql; created here if missing so the job also runs against a
+# database that was initialised without the ML tables.
 ML_DDL = [
     """CREATE TABLE IF NOT EXISTS analytics_ml_model (
       id TINYINT UNSIGNED NOT NULL PRIMARY KEY, trained_at DATETIME NOT NULL, algorithm VARCHAR(80) NOT NULL,

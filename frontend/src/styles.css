@@ -79,7 +79,6 @@ code { background: var(--sage-100); padding: .1em .4em; border-radius: 6px; font
 .row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; } .spread { justify-content: space-between; }
 .stack > * + * { margin-top: 1rem; }
 .num { font-variant-numeric: tabular-nums; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .icon { width: 1.1em; height: 1.1em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---------- Buttons ---------- */
@@ -193,7 +192,7 @@ input[type=file].input { padding: .5rem; font-size: .9rem; }
 /* ---------- Apartment cards ---------- */
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
 .card { display: block; background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); overflow: hidden; border: 1px solid var(--line); transition: transform .3s var(--ease), box-shadow .3s, border-color .3s; min-width: 0; }
-a.card:hover, .card.hover:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
+a.card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
 a.card:focus-visible { outline: 2px solid var(--forest-600); outline-offset: 3px; }
 .apt-img { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--sage-100); }
 .apt-img img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s var(--ease); }
@@ -274,6 +273,7 @@ a.card:focus-visible { outline: 2px solid var(--forest-600); outline-offset: 3px
 .dash-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.2rem; align-items: start; }
 .dash-main { min-width: 0; }
 .dash-side { min-width: 0; }
+.side-title { display: none; }   /* shown in the desktop sidebar only */
 .side-link { display: flex; align-items: center; gap: .6rem; min-height: var(--tap); padding: .55rem .9rem; border-radius: var(--r); font-weight: 500; color: var(--ink-2); white-space: nowrap; }
 .side-link:hover { background: var(--sage-50); color: var(--forest-900); }
 .tabs { display: flex; flex-wrap: wrap; gap: .5rem; padding: .15rem 0 .5rem; }
@@ -401,14 +401,12 @@ td .small, td .muted { white-space: normal; } .mini-apt img { width: 64px; heigh
   .listing-layout .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .detail-layout { grid-template-columns: minmax(0, 1fr) 390px; gap: 2.4rem; }
   .panel.sticky { position: sticky; top: calc(var(--nav-h) + 16px); }
-  .gallery { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
-  .gallery { height: clamp(440px, 40vw, 600px); grid-template-rows: minmax(0, 1fr); }
+  /* Main photo + a column of thumbnails sharing a fixed height */
+  .gallery { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); height: clamp(440px, 40vw, 600px); gap: .5rem; }
   .gallery .main { aspect-ratio: auto; height: 100%; }
-  .gallery .thumbs { height: 100%; display: flex; flex-direction: column; }
-  .gallery .thumbs { min-height: 0; overflow: hidden; }
+  .gallery .thumbs { display: flex; flex-direction: column; gap: .5rem; height: 100%; min-height: 0; overflow: hidden; }
   .gallery .thumbs button { aspect-ratio: auto; border-radius: 0; flex: 1 1 0; min-height: 0; position: relative; }
   .gallery .thumbs button img { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .gallery { gap: .5rem; } .gallery .thumbs { gap: .5rem; }
   .dash-shell.has-side { grid-template-columns: 240px minmax(0, 1fr); gap: 2rem; }
   .dash-shell.has-side .dash-side { position: sticky; top: calc(var(--nav-h) + 16px); background: #fff; border: 1px solid var(--line); border-radius: var(--r-lg); padding: .8rem; box-shadow: var(--shadow-sm); }
   .dash-side .tabs { flex-direction: column; flex-wrap: nowrap; gap: .2rem; padding: 0; }
@@ -428,10 +426,6 @@ td .small, td .muted { white-space: normal; } .mini-apt img { width: 64px; heigh
   .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .grid.feature { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-
-/* Side-nav titles only exist in the desktop sidebar */
-.side-title { display: none; }
-@media (min-width: 1200px) { .side-title { display: block; } }
 
 /* Messages below 900px: one pane at a time (list → thread, with a back button) */
 @media (max-width: 899px) {

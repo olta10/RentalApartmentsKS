@@ -101,7 +101,7 @@ export default function OwnerDashboard() {
     api('/apartments/mine').then((r) => setApts(r.apartments)).catch((e) => toast(e.message, true));
     api('/reservations/owner').then((r) => setReqs(r.reservations)).catch((e) => toast(e.message, true));
   };
-  useEffect(() => { load(); api('/cities').then((r) => setCities(r.cities)); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); api('/cities').then((r) => setCities(r.cities)); }, []);
 
   const edit = async (a) => { const r = await api(`/apartments/${a.id}`); setForm(r.apartment); };
   const remove = async (a) => {
