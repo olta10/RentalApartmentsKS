@@ -1,0 +1,506 @@
+{
+  "checkedOn": "2026-12-24",
+  "purpose": "Burime të verifikuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar.",
+  "source": {
+    "name": "Domino Real Estate",
+    "site": "https://domino-ks.com"
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e agjencisë (© 2026 Domino Real Estate. All rights reserved.); faqja nuk shënon licencë ripërdorimi dhe nuk ka leje të marrë. Ripërdorimi kërkon leje me shkrim."
+  },
+  "listings": [
+    {
+      "importable": true,
+      "sourceReference": "DOM-960",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-960",
+      "transactionOnSource": "rent",
+      "title": "Shtëpi me 3 dhoma gjumi në Qendresa Home, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Qendresa Home",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "house",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "areaM2": 200,
+      "priceMonthlyEur": 1500,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "2 ballkone",
+        "parking",
+        "depo",
+        "oborr privat (sipas përshkrimit)"
+      ],
+      "description": "Shtëpi 200 m² me 3 dhoma gjumi dhe 2 banjo, e mobiluar. Ka 2 ballkone, vend parkimi, dhomë ndenjeje, kuzhinë, depo dhe oborr privat.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 9,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor",
+        "heating"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën e pronës, katin, ngrohjen, disponueshmërinë apo datën e njoftimit. Oborri privat (3.5 ari) përmendet vetëm në përshkrimin e burimit.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-959",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-959",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 1 dhomë gjumi në Ulpianë, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Ulpianë",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "areaM2": 68,
+      "priceMonthlyEur": 800,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "Termokos",
+        "1 ballkon",
+        "parking"
+      ],
+      "description": "Apartament 68 m² me 1 dhomë gjumi dhe 1 banjo, i mobiluar. Ngrohje Termokos, 1 ballkon dhe vend parkimi.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën, katin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-958",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-958",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 3 dhoma gjumi në Prishtina e Re, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Prishtina e Re",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 3,
+      "areaM2": 130,
+      "priceMonthlyEur": 800,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "ngrohje elektrike",
+        "2 ballkone"
+      ],
+      "description": "Apartament 130 m² me 3 dhoma gjumi dhe 3 banjo, i mobiluar. Ngrohje elektrike dhe 2 ballkone.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor",
+        "parking"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën, katin, parkimin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-955",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-955",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 3 dhoma gjumi në Lakrishtë, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Lakrishtë",
+      "building": "Prime Residence 3",
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "areaM2": 119,
+      "priceMonthlyEur": 1000,
+      "furnished": null,
+      "amenitiesOnSource": [
+        "ngrohje elektrike",
+        "1 ballkon",
+        "depo",
+        "WC"
+      ],
+      "description": "Apartament 119 m² me 3 dhoma gjumi dhe 1 banjo, në ndërtesën Prime Residence 3. Ngrohje elektrike, 1 ballkon dhe depo.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 8,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "furnished",
+        "floor",
+        "parking"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat dhe banjot lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon nëse banesa është e mobiluar; në bazën e të dhënave ruhet si e pamobiluar vetëm sepse fusha nuk lejon vlerë të panjohur. Ndërtesa: Prime Residence 3 (sipas përshkrimit).",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-954",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-954",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 3 dhoma gjumi në Aktash, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Aktash",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "areaM2": 110,
+      "priceMonthlyEur": 1050,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "ngrohje elektrike",
+        "1 ballkon"
+      ],
+      "description": "Apartament 110 m² me 3 dhoma gjumi dhe 2 banjo, i mobiluar. Ngrohje elektrike dhe 1 ballkon.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor",
+        "parking"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën, katin, parkimin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-951",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-951",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 2 dhoma gjumi në Arbëri, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Arbëri",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 85,
+      "priceMonthlyEur": 800,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "pompë ngrohjeje",
+        "1 ballkon",
+        "viti i ndërtimit 2020"
+      ],
+      "description": "Apartament 85 m² me 2 dhoma gjumi dhe 1 banjo, i mobiluar, ndërtuar në vitin 2020. Ngrohje me pompë ngrohjeje dhe 1 ballkon.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor",
+        "parking"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot, viti i ndërtimit dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën, katin, parkimin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-320",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-320",
+      "transactionOnSource": "rent and sale",
+      "title": "Apartament me 2 dhoma gjumi në Dardania, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Dardania",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 2,
+      "areaM2": 61,
+      "priceMonthlyEur": 400,
+      "furnished": null,
+      "amenitiesOnSource": [
+        "Termokos",
+        "1 ballkon"
+      ],
+      "description": "Apartament 61 m² me 2 dhoma gjumi dhe 2 banjo. Ngrohje qendrore Termokos dhe 1 ballkon.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "furnished",
+        "floor",
+        "parking"
+      ],
+      "verificationNotes": "Faqja e njoftimit (2026-12-24) e shënon pronën si 'për shitje / me qira': qiraja është 400 €/muaj dhe çmimi i shitjes 2,400 €/m². Titulli shënon 61.08 m², lista e karakteristikave 61 m²; ruhet 61. Faqja nuk shënon nëse është e mobiluar; ruhet si e pamobiluar vetëm sepse fusha nuk lejon vlerë të panjohur.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-556",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-556",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 2 dhoma gjumi në Emshir, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Emshir",
+      "building": null,
+      "streetAddress": null,
+      "floor": "2",
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 85,
+      "priceMonthlyEur": 400,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "1 ballkon",
+        "WC"
+      ],
+      "description": "Apartament 85 m² me 2 dhoma gjumi dhe 1 banjo, i mobiluar, në katin e dytë. Ka 1 ballkon dhe WC shtesë.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 4,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot, kati dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Faqja nuk shënon adresën, ngrohjen, parkimin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-445",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-445",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 2 dhoma gjumi në Dragodan, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Dragodan",
+      "building": null,
+      "streetAddress": null,
+      "floor": "2",
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 95,
+      "priceMonthlyEur": 400,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "Termokos",
+        "2 ballkone",
+        "depo",
+        "parking",
+        "viti i ndërtimit 2018"
+      ],
+      "description": "Apartament 95 m² me 2 dhoma gjumi dhe 1 banjo, i mobiluar, në katin e dytë, ndërtuar në vitin 2018. Ngrohje Termokos, 2 ballkone, depo dhe vend parkimi.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot, kati, viti i ndërtimit dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Burimi e quan një ambient 'dhomë lavanderie' në përshkrim dhe 'dhomë ndihmëse' në listën e karakteristikave; ky ambient nuk përfshihet.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-567",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-567",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 3 dhoma gjumi në Lakrishtë, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Lakrishtë",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "areaM2": 92,
+      "priceMonthlyEur": 700,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "Termokos",
+        "ngrohje elektrike",
+        "2 ballkone",
+        "garazh"
+      ],
+      "description": "Apartament 92 m² me 3 dhoma gjumi dhe 1 banjo, i mobiluar. Ngrohje Termokos dhe elektrike, 2 ballkone dhe garazh.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 8,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24 (faqja shënon 700 €/muaj pa fjalën 'negociueshëm'). Faqja nuk shënon adresën, katin, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "DOM-485",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-485",
+      "transactionOnSource": "rent",
+      "title": "Apartament me 2 dhoma gjumi në Lakrishtë, Prishtinë",
+      "city": "Prishtina",
+      "neighborhood": "Lakrishtë",
+      "building": "Dukagjini Residence",
+      "streetAddress": null,
+      "floor": null,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 98,
+      "priceMonthlyEur": 750,
+      "furnished": true,
+      "amenitiesOnSource": [
+        "1 ballkon",
+        "depo",
+        "garazh"
+      ],
+      "description": "Apartament 98 m² me 2 dhoma gjumi dhe 1 banjo, i mobiluar, në kompleksin Dukagjini Residence. Ka 1 ballkon, depo dhe garazh.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "not stated",
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "listedOrUpdatedDate",
+        "floor",
+        "heating"
+      ],
+      "verificationNotes": "Çmimi, sipërfaqja, dhomat, banjot dhe pajisjet lexuar nga faqja e njoftimit më 2026-12-24. Kompleksi Dukagjini Residence përmendet vetëm në përshkrim. Faqja nuk shënon adresën, katin, ngrohjen, disponueshmërinë apo datën.",
+      "source": {
+        "name": "Domino Real Estate",
+        "site": "https://domino-ks.com"
+      }
+    }
+  ],
+  "referenceOnly": [
+    {
+      "importable": false,
+      "sourceReference": "DOM-639",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-639",
+      "reason": "Faqja nuk shënon sipërfaqen (m²); fusha është e detyrueshme në bazën e të dhënave dhe nuk plotësohet me vlerë të supozuar.",
+      "verifiedOnSource": {
+        "neighborhood": "Qafa",
+        "bedrooms": 3,
+        "bathrooms": 2,
+        "priceMonthlyEur": 600,
+        "furnished": true
+      },
+      "sourcePhotoCount": 6
+    },
+    {
+      "importable": false,
+      "sourceReference": "DOM-497",
+      "sourceUrl": "https://domino-ks.com/en/properties/DOM-497",
+      "reason": "Faqja nuk shënon sipërfaqen (m²); fusha është e detyrueshme në bazën e të dhënave dhe nuk plotësohet me vlerë të supozuar.",
+      "verifiedOnSource": {
+        "neighborhood": "Aktash",
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "priceMonthlyEur": 450,
+        "furnished": true,
+        "floor": "1"
+      },
+      "sourcePhotoCount": 5
+    }
+  ],
+  "excluded": [
+    {
+      "source": "Domino Real Estate",
+      "references": [
+        "DOM-957",
+        "DOM-956",
+        "DOM-949",
+        "DOM-948"
+      ],
+      "reason": "Zyra dhe hapësira tregtare, jo banesa."
+    },
+    {
+      "source": "MerrJep (merrjep.com)",
+      "reason": "robots.txt shpall të ndaluar mbledhjen e përmbajtjes për 'dataset, price or listing aggregation'; kushtet ndalojnë marrjen e fotografive pa lejen e shpallësit dhe përmbajtja shpallet pronë e MERRJEP.COM LLC. Asnjë njoftim nuk u mblodh."
+    },
+    {
+      "source": "Dodona Apartments (dodonaapartments.com)",
+      "reason": "Faqet e qëndrimit afatgjatë shënojnë çmimin si 'negociueshëm'; çmimi është i detyrueshëm në bazën e të dhënave. Nuk u importua asnjë njoftim."
+    },
+    {
+      "source": "Airbnb, Booking.com, Flatio",
+      "reason": "Platforma qëndrimesh afatshkurtra, me kushte përdorimi të tyre; nuk janë njoftime qiraje afatgjatë."
+    }
+  ]
+}

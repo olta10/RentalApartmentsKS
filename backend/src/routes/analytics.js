@@ -7,12 +7,14 @@ const { authenticate, requireRole } = require('../middleware/auth');
 const asyncHandler = require('../utils/async');
 const { HttpError } = require('../utils/errors');
 const pipeline = require('../services/pipeline');
+const { visibleSql } = require('../services/apartmentQueries');
 
-// Public, lightweight numbers for the homepage
 router.get('/public', asyncHandler(async (_req, res) => {
-  const [[t]] = await pool.query(`SELECT COUNT(*) AS apartments, COUNT(DISTINCT city_id) AS cities, ROUND(AVG(price_monthly),0) AS avg_price FROM apartments WHERE status='approved' AND is_available=1`);
-  const [[u]] = await pool.query(`SELECT COUNT(*) AS owners FROM users WHERE role='owner' AND is_active=1`);
-  res.json({ ...t, owners: u.owners });
+  const [[t]] = await pool.query(`SELECT COUNT(*) AS apartments, COUNT(DISTINCT city_id) AS cities, ROUND(AVG(price_monthly),0) AS avg_price FROM apartments WHERE ${visibleSql()}`);
+  const [[u]] = await pool.query(`SELECT COUNT(DISTINCT owner_id) AS owners FROM apartments WHERE ${visibleSql()}`);
+  const [bedrooms] = await pool.query(`SELECT bedrooms, COUNT(*) AS count FROM apartments WHERE ${visibleSql()} GROUP BY bedrooms ORDER BY bedrooms`);
+  const [types] = await pool.query(`SELECT type, COUNT(*) AS count FROM apartments WHERE ${visibleSql()} GROUP BY type ORDER BY count DESC`);
+  res.json({ ...t, owners: u.owners, bedrooms, types });
 }));
 
 // Suggested monthly rent for the owner's listing form. The model is trained by Spark (MLlib linear regression);

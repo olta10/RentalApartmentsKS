@@ -1,0 +1,69 @@
+{
+  "checkedOn": "2026-12-25",
+  "purpose": "Burime të lexuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar. Disponueshmëria nuk është konfirmuar me agjencinë.",
+  "source": {
+    "name": "038 Real Estate",
+    "site": "https://038.info"
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e 038 Real Estate; faqja nuk shënon licencë ripërdorimi dhe nuk ka leje me shkrim. Asnjë fotografi nuk u kopjua; regjistrohet vetëm numri i fotove në burim."
+  },
+  "robots": "038.info: Content-Signal search=yes, ai-train=no; përdoret vetëm për referencë.",
+  "listings": [
+    {
+      "importable": false,
+      "sourceReference": "038-1180",
+      "sourceUrl": "https://038.info/en/property/12392/penthouse-me-qira-123m2-ne-prishtinen-e-re-id1180.html",
+      "reason": "Çmimi: \"Price upon request\".",
+      "summaryOnSource": "Penthouse 123 m², 3 dhoma gjumi, 2 banjo, Prishtina e Re",
+      "sourcePhotoCount": 10,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "038-1176",
+      "sourceUrl": "https://038.info/en/property/12367/banese-me-qira-110m2-ne-dragodan-id1176.html",
+      "reason": "Çmimi: \"Price upon request\".",
+      "summaryOnSource": "Banesë 110 m², 3 dhoma gjumi, 2 banjo, Dragodan",
+      "sourcePhotoCount": 8,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "038-1175",
+      "sourceUrl": "https://038.info/en/property/12362/banese-me-qira-80m2-te-parku-i-qytetit-id1175.html",
+      "reason": "Çmimi: \"Price upon request\".",
+      "summaryOnSource": "Banesë 80 m², 2 dhoma gjumi, 1 banjo, Parku i Qytetit",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 -- =====================================================================
--- Qira.ks - pyetje SQL për demonstrim (mbrojtje)
+-- SYSTEM REAL ESTATE - pyetje SQL për demonstrim (mbrojtje)
 -- Baza: rental_ks. Ekzekutohet pjesë-pjesë; çdo bllok ka komentin e vet.
 --
 -- SI HYJ NË BAZË (PowerShell, nga folderi i projektit):

@@ -26,6 +26,17 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
 
+const created = { listing: null, reservation: null, favorite: null };
+page.on('response', async (r) => {
+  const { pathname } = new URL(r.url());
+  if (r.request().method() !== 'POST' || r.status() !== 201) return;
+  try {
+    if (pathname === '/api/apartments') created.listing = (await r.json()).apartment.id;
+    else if (pathname === '/api/reservations') created.reservation = (await r.json()).reservation.id;
+    else if (/^\/api\/favorites\/\d+$/.test(pathname)) created.favorite = Number(pathname.split('/').pop());
+  } catch { /* body not readable: nothing to track */ }
+});
+
 const login = async (email) => {
   await page.goto(`${BASE}/kycu`);
   await page.fill('#email', email); await page.fill('#pw', 'Password123!');
@@ -33,6 +44,47 @@ const login = async (email) => {
   await page.waitForURL((u) => !u.pathname.includes('/kycu'));
 };
 const logout = async () => { await page.click('button:has-text("Dil")'); await page.waitForSelector('a:has-text("Kyçu")'); };
+
+const call = async (method, route, token, body) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(`${BASE}/api${route}`, { method, headers: { 'Content-Type': 'application/json', ...(token && { Authorization: `Bearer ${token}` }) }, body: body && JSON.stringify(body) });
+      return { status: res.status, data: res.status === 204 ? null : await res.json().catch(() => null) };
+    } catch (e) { if (attempt >= 2) throw e; }
+  }
+};
+const apiLogin = async (email) => {
+  const r = await call('POST', '/auth/login', null, { email, password: 'Password123!' });
+  if (r.status !== 200) throw new Error(`login ${email} -> ${r.status}`);
+  return r.data.token;
+};
+
+async function cleanup() {
+  const left = [];
+  const attempt = async (what, fn) => { try { await fn(); } catch (e) { left.push(`${what} (${e.message})`); } };
+  const expect = (r, ...codes) => { if (!codes.includes(r.status)) throw new Error(`HTTP ${r.status}`); };
+
+  if (created.listing || created.reservation) {
+    await attempt('admin login', async () => {
+      const admin = await apiLogin('admin@rental-ks.example');
+      if (created.reservation) await attempt(`reservation #${created.reservation}`, async () => expect(await call('DELETE', `/admin/reservations/${created.reservation}`, admin), 204, 404));
+      if (created.listing) await attempt(`listing #${created.listing}`, async () => {
+        const got = await call('GET', `/apartments/${created.listing}`, admin);
+        if (got.status === 404) return;
+        for (const img of got.data.apartment.images) expect(await call('DELETE', `/apartments/${created.listing}/images/${img.id}`, admin), 200);
+        expect(await call('DELETE', `/apartments/${created.listing}`, admin), 204);
+      });
+    });
+  }
+  if (created.favorite) {
+    await attempt(`favourite on apartment #${created.favorite}`, async () => {
+      const renter = await apiLogin('blerta.morina@example.com');
+      expect(await call('DELETE', `/favorites/${created.favorite}`, renter), 204);
+    });
+  }
+  if (left.length) console.error(`cleanup INCOMPLETE, remove manually: ${left.join('; ')}`);
+  else if (created.listing || created.reservation || created.favorite) console.log('cleanup: removed the E2E listing (and photo), reservation and favourite created by this run');
+}
 
 try {
   console.log('UI smoke test');
@@ -179,5 +231,6 @@ try {
   await page.screenshot({ path: path.join(SHOTS, 'failure.png'), fullPage: true }).catch(() => {});
   console.error('page errors:', errors);
 } finally {
+  await cleanup();
   await browser.close();
 }

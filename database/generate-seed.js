@@ -35,13 +35,6 @@ const hoods = {
 const basePrice = { Prishtina: 420, Prizren: 300, Peja: 280, Gjakova: 260, Ferizaj: 270, Mitrovica: 240, Gjilan: 250, 'Fushë Kosovë': 290 };
 const hoodBoost = { Dardania: 1.2, 'Bregu i Diellit': 1.25, Ulpiana: 1.15, Arbëria: 1.3, Qendra: 1.1, 'Sunny Hill': 1.3, Dodona: 1.1 };
 
-// Real, openly licensed interior/exterior photographs (Unsplash CDN).
-const photos = [
-  '1522708323590-d24dbb6b0267', '1502672260266-1c1ef2d93688', '1560448204-e02f11c3d0e2', '1493809842364-78817add7ffb',
-  '1484154218962-a197022b5858', '1505693416388-ac5ce068fe85', '1512917774080-9991f1c4c750', '1556909114-f6e7ad7d3136',
-  '1536376072261-38c75010e6c9', '1522771739844-6a9f6d5f14af', '1554995207-c18c203602cb', '1560185007-cde436f6a4d0',
-].map((id) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1200&q=80`);
-
 const owners = [
   ['Arben Krasniqi', 'arben.krasniqi@example.com', '+383 44 111 222'], ['Drita Gashi', 'drita.gashi@example.com', '+383 45 222 333'],
   ['Besnik Hoxha', 'besnik.hoxha@example.com', '+383 49 333 444'], ['Valbona Berisha', 'valbona.berisha@example.com', '+383 44 444 555'],
@@ -90,16 +83,10 @@ for (let i = 1; i <= N; i++) {
       `${rnd() > 0.45 ? 'I mobiluar plotësisht' : 'I pamobiluar, gati për t\'u banuar'}, me ngrohje qendrore, internet të shpejtë dhe parkim afër. Ideal për ${bedrooms >= 3 ? 'familje' : 'çifte ose profesionistë'}. Kontakti i drejtpërdrejtë me pronarin.`,
   });
 }
-out.push('INSERT INTO apartments (id,owner_id,city_id,title,description,neighborhood,address,price_monthly,bedrooms,bathrooms,area_m2,type,furnished,status,is_available,views,created_at) VALUES');
-out.push(apts.map((a) => `(${a.id},${a.owner},${a.cityId},${q(a.title)},${q(a.desc)},${q(a.hood)},${q('Rr. ' + pick(['Nëna Terezë', 'Fehmi Agani', 'Mbretëresha Teutë', 'Ukshin Hoti', 'Adem Jashari', 'Bill Clinton', 'UÇK', 'Rexhep Luci']) + ' ' + int(1, 120))},${a.price},${a.bedrooms},${a.bath},${a.area},${q(a.type)},${a.furnished},${q(a.status)},${a.available},${int(5, 600)},${q(a.created)})`).join(',\n') + ';');
+out.push('INSERT INTO apartments (id,owner_id,city_id,title,description,neighborhood,address,price_monthly,bedrooms,bathrooms,area_m2,type,furnished,status,is_available,is_demo,views,created_at) VALUES');
+out.push(apts.map((a) => `(${a.id},${a.owner},${a.cityId},${q(a.title)},${q(a.desc)},${q(a.hood)},${q('Rr. ' + pick(['Nëna Terezë', 'Fehmi Agani', 'Mbretëresha Teutë', 'Ukshin Hoti', 'Adem Jashari', 'Bill Clinton', 'UÇK', 'Rexhep Luci']) + ' ' + int(1, 120))},${a.price},${a.bedrooms},${a.bath},${a.area},${q(a.type)},${a.furnished},${q(a.status)},${a.available},1,${int(5, 600)},${q(a.created)})`).join(',\n') + ';');
 
-const imgs = [];
-apts.forEach((a) => {
-  const n = int(3, 5);
-  for (let k = 0; k < n; k++) imgs.push(`(${a.id},${q(photos[(a.id * 3 + k * 5) % photos.length])},${k === 0 ? 1 : 0},${k})`);
-});
-out.push('INSERT INTO apartment_images (apartment_id,url,is_primary,position) VALUES');
-out.push(imgs.join(',\n') + ';');
+apts.forEach(() => int(3, 5));
 
 // Reservations: non-overlapping per apartment.
 const res = [];

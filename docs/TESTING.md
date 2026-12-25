@@ -4,11 +4,13 @@ Results below were produced on the development machine (Windows 11, Node 22, Mar
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend API (real MariaDB test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **72 tests**: 71 pass + 1 Kafka-integration test skipped (run 2026-12-12 without a broker; 69/69 with `KAFKA_INTEGRATION=true` and a live broker before the 3 ML endpoint tests were added) |
+| Backend API (real MariaDB test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **96 tests**: 95 pass + 1 Kafka-integration test skipped (needs a live broker; run with `KAFKA_INTEGRATION=true`). Includes exact-bedroom filtering, coordinate validation, per-account favourites, demo-listing visibility, the external-source approval guard, the research import and photo isolation between apartments |
 | Spark transformations (local SparkSession) | `cd spark && python -m pytest tests` | **12 / 12 passed** (8 pipeline + 4 ML) |
 | Frontend unit tests (vitest) + production build | `cd frontend && npm test && npm run build` | **4 / 4 passed**, build OK |
 | Browser E2E suite 1 – main journeys across all roles | `cd frontend && node e2e/smoke.mjs` | **14 / 14 passed** |
 | Browser E2E suite 2 – registration, guards, CRUD, messages, 404, responsive sweep (5 public routes × 3 viewports + 4 dashboards on mobile) | `cd frontend && node e2e/pages.mjs` | **21 / 21 passed** |
+| Browser E2E suite 3 – homepage sections and their order, hero text and minimal footer, admin source controls, room / city / type filters (tile counts cross-checked with results), branding, photo integrity (no stock or shared photos), favourites (heart, navbar count, persistence, privacy, empty state), maps (exact pin, popup, approximate city view, owner location picker) | `cd frontend && node e2e/features.mjs` | **48 / 48 passed** (creates one temporary listing with coordinates and deletes it) |
+| Browser E2E suite 4 – default launch state with demo data hidden: no public listings, honest empty states, researched listings unpublished, footer | `cd frontend && node e2e/launch-state.mjs` (backend started with `SHOW_DEMO_LISTINGS=false`, which is not the default) | **13 / 13 passed** |
 | Direct SQL constraint checks (10 invalid inserts must fail; CRUD + cascade in a rolled-back transaction) | manual, see below | **10 / 10 rejected, CRUD OK** |
 | Rate limiter (55 login attempts) | manual | 50 × 401 then 5 × 429 |
 | Pipeline end-to-end (real Kafka → Spark → MySQL) | see below | **passed**, Spark = SQL for all 14 cities on clean data |

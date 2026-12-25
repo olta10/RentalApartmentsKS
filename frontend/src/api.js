@@ -1,5 +1,5 @@
 const BASE = import.meta.env.VITE_API_URL || '';
-const TOKEN_KEY = 'qira_token';
+const TOKEN_KEY = 'sre_token';
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
 export const setToken = (t) => (t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY));
@@ -33,5 +33,12 @@ export async function api(path, { method = 'GET', body, form, params } = {}) {
   return data;
 }
 
+const PLACEHOLDER = '/placeholder.svg';
+
 // Image urls are either absolute (https://...) or relative uploads served by the API
-export const imgUrl = (u) => (!u ? '/placeholder.svg' : u.startsWith('http') ? u : `${BASE}${u}`);
+export const imgUrl = (u) => (!u ? PLACEHOLDER : u.startsWith('http') ? u : `${BASE}${u}`);
+
+export const onImgError = (e) => {
+  const img = e.currentTarget;
+  if (!img.src.endsWith(PLACEHOLDER)) img.src = PLACEHOLDER;
+};

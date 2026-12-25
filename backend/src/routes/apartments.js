@@ -10,7 +10,7 @@ const validate = require('../middleware/validate');
 const { authenticate, optionalAuth, requireRole } = require('../middleware/auth');
 const asyncHandler = require('../utils/async');
 const { notFound, forbidden, badRequest } = require('../utils/errors');
-const { searchApartments, getApartment } = require('../services/apartmentQueries');
+const { searchApartments, getApartment, isVisible } = require('../services/apartmentQueries');
 const { apartmentSnapshot } = require('../services/snapshots');
 const events = require('../services/events');
 
@@ -25,6 +25,7 @@ const searchSchema = z.object({
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
   bedrooms: z.coerce.number().int().min(0).max(20).optional(),
+  bedroomsMax: z.coerce.number().int().min(0).max(20).optional(),
   type: z.enum(TYPES).optional(),
   furnished: bool.optional(),
   status: z.enum(['pending', 'approved', 'rejected']).optional(),
@@ -33,12 +34,19 @@ const searchSchema = z.object({
   limit: z.coerce.number().int().min(1).max(48).optional(),
 });
 
-const bodySchema = z.object({
+const latitude = z.number().min(41.8).max(43.35);
+const longitude = z.number().min(19.9).max(21.9);
+const coordinatesTogether = (b) => (b.latitude == null) === (b.longitude == null);
+const COORDS_MESSAGE = 'Gjerësia dhe gjatësia gjeografike duhet të jepen së bashku, brenda Kosovës.';
+
+const bodyShape = z.object({
   title: z.string().trim().min(5, 'Titulli duhet të ketë të paktën 5 karaktere.').max(160),
   description: z.string().trim().min(20, 'Përshkrimi duhet të ketë të paktën 20 karaktere.').max(5000),
   cityId: z.coerce.number().int().positive(),
   neighborhood: z.string().trim().min(2).max(100),
   address: z.string().trim().max(200).optional().nullable(),
+  latitude: latitude.nullable().optional(),
+  longitude: longitude.nullable().optional(),
   priceMonthly: z.coerce.number().positive('Çmimi duhet të jetë pozitiv.').max(100000),
   bedrooms: z.coerce.number().int().min(0).max(20),
   bathrooms: z.coerce.number().int().min(0).max(10).default(1),
@@ -48,6 +56,8 @@ const bodySchema = z.object({
   isAvailable: z.boolean().optional(),
   imageUrls: z.array(z.string().url().max(500).refine((u) => /^https?:\/\//.test(u))).max(10).optional(),
 });
+const bodySchema = bodyShape.refine(coordinatesTogether, { message: COORDS_MESSAGE, path: ['latitude'] });
+const updateSchema = bodyShape.omit({ imageUrls: true }).refine(coordinatesTogether, { message: COORDS_MESSAGE, path: ['latitude'] });
 
 // ---------- Image upload (disk storage, type + size restricted, magic-byte verified) ----------
 fs.mkdirSync(config.uploadDir, { recursive: true });
@@ -70,7 +80,7 @@ const looksLikeImage = (file) => {
 
 // ---------- Helpers ----------
 async function loadOwned(req) {
-  const [rows] = await pool.execute('SELECT id, owner_id, status FROM apartments WHERE id = ?', [req.params.id]);
+  const [rows] = await pool.execute('SELECT id, owner_id, status, latitude, longitude FROM apartments WHERE id = ?', [req.params.id]);
   if (!rows.length) throw notFound('Apartamenti nuk u gjet.');
   if (req.user.role !== 'admin' && rows[0].owner_id !== req.user.id) throw forbidden('Mund të modifikoni vetëm njoftimet tuaja.');
   return rows[0];
@@ -91,7 +101,7 @@ router.get('/:id', optionalAuth, validate({ params: idParam }), asyncHandler(asy
   const apt = await getApartment(req.params.id);
   if (!apt) throw notFound('Apartamenti nuk u gjet.');
   const canSeeAll = req.user && (req.user.role === 'admin' || req.user.id === apt.owner_id);
-  if (!canSeeAll && (apt.status !== 'approved' || !apt.is_available)) throw notFound('Apartamenti nuk u gjet.');
+  if (!canSeeAll && !isVisible(apt)) throw notFound('Apartamenti nuk u gjet.');
   if (!canSeeAll) await pool.execute('UPDATE apartments SET views = views + 1 WHERE id = ?', [apt.id]);
   const [[fav]] = req.user ? await pool.execute('SELECT COUNT(*) AS n FROM favorites WHERE user_id = ? AND apartment_id = ?', [req.user.id, apt.id]) : [[{ n: 0 }]];
   const { owner_phone: ownerPhone, ...rest } = apt;
@@ -108,9 +118,9 @@ router.post('/', authenticate, requireRole('owner', 'admin'), validate({ body: b
   try {
     await conn.beginTransaction();
     const [r] = await conn.execute(
-      `INSERT INTO apartments (owner_id, city_id, title, description, neighborhood, address, price_monthly, bedrooms, bathrooms, area_m2, type, furnished, status)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [req.user.id, b.cityId, b.title, b.description, b.neighborhood, b.address ?? null, b.priceMonthly, b.bedrooms, b.bathrooms, b.areaM2, b.type, b.furnished ? 1 : 0, status]);
+      `INSERT INTO apartments (owner_id, city_id, title, description, neighborhood, address, latitude, longitude, price_monthly, bedrooms, bathrooms, area_m2, type, furnished, status)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [req.user.id, b.cityId, b.title, b.description, b.neighborhood, b.address ?? null, b.latitude ?? null, b.longitude ?? null, b.priceMonthly, b.bedrooms, b.bathrooms, b.areaM2, b.type, b.furnished ? 1 : 0, status]);
     id = r.insertId;
     for (const [i, url] of (b.imageUrls || []).entries()) {
       await conn.execute('INSERT INTO apartment_images (apartment_id, url, is_primary, position) VALUES (?,?,?,?)', [id, url, i === 0 ? 1 : 0, i]);
@@ -121,15 +131,16 @@ router.post('/', authenticate, requireRole('owner', 'admin'), validate({ body: b
   res.status(201).json({ apartment: await getApartment(id) });
 }));
 
-router.put('/:id', authenticate, requireRole('owner', 'admin'), validate({ params: idParam, body: bodySchema.omit({ imageUrls: true }) }), asyncHandler(async (req, res) => {
+router.put('/:id', authenticate, requireRole('owner', 'admin'), validate({ params: idParam, body: updateSchema }), asyncHandler(async (req, res) => {
   const current = await loadOwned(req);
   const b = req.body;
   // A rejected listing that gets edited is re-submitted for moderation
   const status = current.status === 'rejected' && req.user.role !== 'admin' ? 'pending' : current.status;
+  const [lat, lng] = b.latitude === undefined && b.longitude === undefined ? [current.latitude, current.longitude] : [b.latitude ?? null, b.longitude ?? null];
   await pool.execute(
-    `UPDATE apartments SET city_id=?, title=?, description=?, neighborhood=?, address=?, price_monthly=?, bedrooms=?, bathrooms=?, area_m2=?, type=?, furnished=?,
+    `UPDATE apartments SET city_id=?, title=?, description=?, neighborhood=?, address=?, latitude=?, longitude=?, price_monthly=?, bedrooms=?, bathrooms=?, area_m2=?, type=?, furnished=?,
             is_available=COALESCE(?, is_available), status=? WHERE id=?`,
-    [b.cityId, b.title, b.description, b.neighborhood, b.address ?? null, b.priceMonthly, b.bedrooms, b.bathrooms, b.areaM2, b.type, b.furnished ? 1 : 0,
+    [b.cityId, b.title, b.description, b.neighborhood, b.address ?? null, lat, lng, b.priceMonthly, b.bedrooms, b.bathrooms, b.areaM2, b.type, b.furnished ? 1 : 0,
       b.isAvailable === undefined ? null : (b.isAvailable ? 1 : 0), status, req.params.id]);
   await emit('apartment.updated', req.params.id);
   res.json({ apartment: await getApartment(req.params.id) });

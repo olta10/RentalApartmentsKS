@@ -1,0 +1,68 @@
+{
+  "checkedOn": "2026-12-25",
+  "purpose": "Burime të lexuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar. Disponueshmëria nuk është konfirmuar me agjencinë.",
+  "source": {
+    "name": "B-LUX Real Estate",
+    "site": "https://blux-ks.com"
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e B-LUX Real Estate; faqja nuk shënon licencë ripërdorimi dhe nuk ka leje me shkrim. Asnjë fotografi nuk u kopjua; regjistrohet vetëm numri i fotove në burim."
+  },
+  "listings": [
+    {
+      "importable": false,
+      "sourceReference": "BLUX-2145",
+      "sourceUrl": "https://blux-ks.com/pronat/banesa-me-qera-15/",
+      "reason": "Faqja nuk shënon çmim.",
+      "summaryOnSource": "Prizren, 90 m², 2 dhoma gjumi, kati 1",
+      "sourcePhotoCount": null,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "BLUX-2122",
+      "sourceUrl": "https://blux-ks.com/pronat/banesa-me-qera-12/",
+      "reason": "Faqja nuk shënon çmim.",
+      "summaryOnSource": "Prizren, Infinit Plaza, 76 m², 2 dhoma gjumi, kati 6",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "BLUX-2146",
+      "sourceUrl": "https://blux-ks.com/pronat/shtepia-me-qera-2/",
+      "reason": "Faqja nuk shënon çmim as sipërfaqe.",
+      "summaryOnSource": "Prizren, Ortakoll, shtëpi me 9 dhoma gjumi",
+      "sourcePhotoCount": 4,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    }
+  ]
+}

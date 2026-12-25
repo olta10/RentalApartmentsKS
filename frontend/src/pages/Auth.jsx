@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
-import { ErrorBox } from '../components/ui';
+import { ErrorBox, SkylineArt } from '../components/ui';
+import { useTitle } from '../useTitle';
 
 function Shell({ title, subtitle, children }) {
   return (
     <div className="auth-wrap">
-      <div className="auth-art"><h2>Shtëpia juaj e radhës fillon këtu.</h2></div>
+      <div className="auth-art"><SkylineArt /><h2>Shtëpia juaj e radhës fillon këtu.</h2></div>
       <div className="auth-form"><div className="fade-in"><h1 style={{ fontSize: 'clamp(1.8rem, 1.3rem + 1.6vw, 2.3rem)' }}>{title}</h1><p className="muted">{subtitle}</p>{children}</div></div>
     </div>
   );
 }
 
 export function Login() {
+  useTitle('Kyçu');
   const { user, login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
@@ -43,6 +45,7 @@ export function Login() {
 }
 
 export function Register() {
+  useTitle('Krijo llogari');
   const { user, register } = useAuth();
   const nav = useNavigate();
   const [sp] = useSearchParams();

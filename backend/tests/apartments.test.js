@@ -25,6 +25,25 @@ describe('Apartment search and filtering', () => {
       expect(a.type).toBe('apartment');
     }
   });
+  test('exact room counts: bedrooms + bedroomsMax; the buckets partition all visible listings', async () => {
+    const list = async (qs) => (await request(app).get(`/api/apartments?${qs}&limit=48`)).body;
+    const studios = await list('bedrooms=0&bedroomsMax=0');
+    expect(studios.apartments.length).toBeGreaterThan(0);
+    expect(studios.apartments.every((a) => a.bedrooms === 0)).toBe(true);
+    const two = await list('bedrooms=2&bedroomsMax=2');
+    expect(two.apartments.length).toBeGreaterThan(0);
+    expect(two.apartments.every((a) => a.bedrooms === 2)).toBe(true);
+    const fourPlus = await list('bedrooms=4');
+    expect(fourPlus.apartments.every((a) => a.bedrooms >= 4)).toBe(true);
+    const buckets = [await list('bedrooms=0&bedroomsMax=0'), await list('bedrooms=1&bedroomsMax=1'), two, await list('bedrooms=3&bedroomsMax=3'), fourPlus];
+    const all = await list('');
+    expect(buckets.reduce((sum, b) => sum + b.pagination.total, 0)).toBe(all.pagination.total);
+    expect((await request(app).get('/api/apartments?bedroomsMax=abc')).status).toBe(400);
+  });
+  test('list items carry address and coordinates (null when the owner gave none)', async () => {
+    const r = await request(app).get('/api/apartments?limit=5');
+    for (const a of r.body.apartments) expect(a).toEqual(expect.objectContaining({ address: expect.anything(), latitude: null, longitude: null }));
+  });
   test('sorts by price ascending', async () => {
     const r = await request(app).get('/api/apartments?sort=price_asc&limit=48');
     const prices = r.body.apartments.map((a) => a.price_monthly);
@@ -53,7 +72,7 @@ describe('Apartment search and filtering', () => {
     const [[ok]] = await pool.query("SELECT id FROM apartments WHERE status='approved' AND is_available=1 LIMIT 1");
     const r = await request(app).get(`/api/apartments/${ok.id}`);
     expect(r.status).toBe(200);
-    expect(r.body.apartment.images.length).toBeGreaterThan(0);
+    expect(Array.isArray(r.body.apartment.images)).toBe(true);
     expect(r.body.apartment.owner_name).toBeTruthy();
   });
   test('non-existent apartment returns 404, malformed id 400', async () => {
@@ -69,7 +88,7 @@ describe('Apartment CRUD with ownership rules', () => {
   });
 
   test('owner creates a listing: starts as pending, stored in DB', async () => {
-    const r = await request(app).post('/api/apartments').set(ownerH).send(validApartment({ imageUrls: ['https://images.unsplash.com/photo-1522708323590-d24dbb6b0267'] }));
+    const r = await request(app).post('/api/apartments').set(ownerH).send(validApartment({ imageUrls: ['https://example.com/foto-e-testit.jpg'] }));
     expect(r.status).toBe(201);
     id = r.body.apartment.id;
     expect(r.body.apartment).toMatchObject({ status: 'pending', city: 'Prishtina', price_monthly: 450 });
@@ -97,6 +116,23 @@ describe('Apartment CRUD with ownership rules', () => {
   test('renters and anonymous users cannot create listings', async () => {
     expect((await request(app).post('/api/apartments').set(renterH).send(validApartment())).status).toBe(403);
     expect((await request(app).post('/api/apartments').send(validApartment())).status).toBe(401);
+  });
+  test('exact location: stored when valid, rejected outside Kosovo or when only one value is given, kept on update, clearable', async () => {
+    const pin = { latitude: 42.6629, longitude: 21.1655 };
+    const c = await request(app).post('/api/apartments').set(ownerH).send(validApartment(pin));
+    expect(c.status).toBe(201);
+    expect(c.body.apartment).toMatchObject(pin);
+    const cid = c.body.apartment.id;
+    for (const bad of [{ latitude: 48.85, longitude: 2.35 }, { latitude: 42.66 }, { longitude: 21.16 }, { latitude: 'north', longitude: 21.1 }]) {
+      expect((await request(app).post('/api/apartments').set(ownerH).send(validApartment(bad))).status).toBe(400);
+    }
+    const kept = await request(app).put(`/api/apartments/${cid}`).set(ownerH).send(validApartment({ title: 'Titull tjetër' }));
+    expect(kept.body.apartment).toMatchObject(pin);
+    const moved = await request(app).put(`/api/apartments/${cid}`).set(ownerH).send(validApartment({ latitude: 42.2139, longitude: 20.7397 }));
+    expect(moved.body.apartment).toMatchObject({ latitude: 42.2139, longitude: 20.7397 });
+    const cleared = await request(app).put(`/api/apartments/${cid}`).set(ownerH).send(validApartment({ latitude: null, longitude: null }));
+    expect(cleared.body.apartment).toMatchObject({ latitude: null, longitude: null });
+    await request(app).delete(`/api/apartments/${cid}`).set(ownerH);
   });
   test('owner updates own listing', async () => {
     const r = await request(app).put(`/api/apartments/${id}`).set(ownerH).send(validApartment({ priceMonthly: 480, title: 'Titull i përditësuar' }));

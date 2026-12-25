@@ -10,7 +10,8 @@
     "db:init": "node scripts/init-db.js",
     "kafka:backfill": "node scripts/backfill-events.js",
     "kafka:test-events": "node scripts/send-test-events.js",
-    "perf": "node scripts/perf-query.js"
+    "perf": "node scripts/perf-query.js",
+    "import:research": "node scripts/import-research.js"
   },
   "license": "MIT",
   "dependencies": {

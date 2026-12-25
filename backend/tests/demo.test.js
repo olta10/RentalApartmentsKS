@@ -1,0 +1,74 @@
+const { request, app, pool, as, ACCOUNTS } = require('./helpers');
+const config = require('../src/config');
+
+afterAll(() => {
+  config.showDemoListings = true;
+  return pool.end();
+});
+
+const visibleNonDemo = async () => {
+  const [[{ n }]] = await pool.query("SELECT COUNT(*) n FROM apartments WHERE status = 'approved' AND is_available = 1 AND is_demo = 0");
+  return n;
+};
+
+describe('Demo listing setting', () => {
+  const loadConfig = (value) => {
+    const previous = process.env.SHOW_DEMO_LISTINGS;
+    if (value === undefined) delete process.env.SHOW_DEMO_LISTINGS; else process.env.SHOW_DEMO_LISTINGS = value;
+    let loaded;
+    jest.isolateModules(() => { loaded = require('../src/config'); });
+    process.env.SHOW_DEMO_LISTINGS = previous;
+    return loaded.showDemoListings;
+  };
+
+  test('demo listings are shown unless the setting is explicitly false', () => {
+    expect(loadConfig(undefined)).toBe(true);
+    expect(loadConfig('true')).toBe(true);
+    expect(loadConfig('false')).toBe(false);
+  });
+});
+
+describe('Demo listings are never presented as real', () => {
+  let demoId;
+  beforeAll(async () => {
+    const [[row]] = await pool.query("SELECT id FROM apartments WHERE is_demo = 1 AND status = 'approved' AND is_available = 1 LIMIT 1");
+    demoId = row.id;
+  });
+
+  test('with demos switched off they disappear from search, cities, public numbers and details', async () => {
+    config.showDemoListings = false;
+    const expected = await visibleNonDemo();
+    const list = await request(app).get('/api/apartments?limit=48');
+    expect(list.body.pagination.total).toBe(expected);
+    expect(list.body.apartments.every((a) => a.is_demo === 0)).toBe(true);
+    const cities = await request(app).get('/api/cities');
+    expect(cities.body.cities.reduce((sum, c) => sum + c.apartment_count, 0)).toBe(expected);
+    const pub = await request(app).get('/api/analytics/public');
+    expect(pub.body.apartments).toBe(expected);
+    expect(pub.body.bedrooms.reduce((sum, b) => sum + b.count, 0)).toBe(expected);
+    expect((await request(app).get(`/api/apartments/${demoId}`)).status).toBe(404);
+  });
+
+  test('a hidden demo listing cannot be favourited or reserved, but its owner and the admin can still open it', async () => {
+    config.showDemoListings = false;
+    const renter = await as(ACCOUNTS.renter);
+    expect((await request(app).post(`/api/favorites/${demoId}`).set(renter)).status).toBe(404);
+    const day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    expect((await request(app).post('/api/reservations').set(renter).send({ apartmentId: demoId, startDate: day(40), endDate: day(70) })).status).toBe(404);
+    expect((await request(app).get(`/api/apartments/${demoId}`).set(await as(ACCOUNTS.admin))).status).toBe(200);
+  });
+
+  test('with demos switched on they are visible and flagged so the interface can label them', async () => {
+    config.showDemoListings = true;
+    const r = await request(app).get(`/api/apartments/${demoId}`);
+    expect(r.status).toBe(200);
+    expect(r.body.apartment.is_demo).toBe(1);
+    const list = await request(app).get('/api/apartments?limit=48');
+    expect(list.body.apartments.some((a) => a.is_demo === 1)).toBe(true);
+  });
+
+  test('every seeded listing is marked as demo', async () => {
+    const [[{ n }]] = await pool.query("SELECT COUNT(*) n FROM apartments WHERE id <= 52 AND is_demo = 0");
+    expect(n).toBe(0);
+  });
+});

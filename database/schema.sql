@@ -7,7 +7,7 @@ CREATE DATABASE IF NOT EXISTS rental_ks CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE rental_ks;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS analytics_ml_ranges, analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
+DROP TABLE IF EXISTS listing_sources, analytics_ml_ranges, analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
   analytics_reservation_stats, analytics_monthly_listings, analytics_city_stats,
   messages, reservations, favorites, apartment_images, apartments, cities, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -46,14 +46,17 @@ CREATE TABLE apartments (
   description   TEXT NOT NULL,
   neighborhood  VARCHAR(100) NOT NULL,
   address       VARCHAR(200) NULL,
+  latitude      DECIMAL(9,6) NULL,
+  longitude     DECIMAL(9,6) NULL,
   price_monthly DECIMAL(10,2) NOT NULL,
   bedrooms      TINYINT UNSIGNED NOT NULL,
   bathrooms     TINYINT UNSIGNED NOT NULL DEFAULT 1,
   area_m2       SMALLINT UNSIGNED NOT NULL,
   type          ENUM('apartment','studio','penthouse','duplex','house') NOT NULL DEFAULT 'apartment',
-  furnished     TINYINT(1) NOT NULL DEFAULT 0,
+  furnished     TINYINT(1) NULL DEFAULT NULL,
   status        ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
   is_available  TINYINT(1) NOT NULL DEFAULT 1,
+  is_demo       TINYINT(1) NOT NULL DEFAULT 0,
   views         INT UNSIGNED NOT NULL DEFAULT 0,
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -68,7 +71,9 @@ CREATE TABLE apartments (
   CONSTRAINT fk_apt_city  FOREIGN KEY (city_id)  REFERENCES cities(id) ON DELETE RESTRICT,
   CONSTRAINT chk_apt_price CHECK (price_monthly > 0),
   CONSTRAINT chk_apt_area CHECK (area_m2 > 0),
-  CONSTRAINT chk_apt_bed CHECK (bedrooms <= 20)
+  CONSTRAINT chk_apt_bed CHECK (bedrooms <= 20),
+  CONSTRAINT chk_apt_coords CHECK ((latitude IS NULL AND longitude IS NULL)
+    OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
 ) ENGINE=InnoDB;
 
 CREATE TABLE apartment_images (
@@ -79,7 +84,26 @@ CREATE TABLE apartment_images (
   position     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   KEY idx_img_apt (apartment_id, position),
+  UNIQUE KEY uq_img_url (url),
   CONSTRAINT fk_img_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE listing_sources (
+  apartment_id           INT UNSIGNED NOT NULL,
+  source_name            VARCHAR(80) NOT NULL,
+  source_url             VARCHAR(500) NOT NULL,
+  source_reference       VARCHAR(60) NULL,
+  checked_on             DATE NOT NULL,
+  listing_permission     ENUM('none','requested','granted') NOT NULL DEFAULT 'none',
+  photos_permission      ENUM('none','requested','granted') NOT NULL DEFAULT 'none',
+  details_verified       TINYINT(1) NOT NULL DEFAULT 0,
+  availability_confirmed TINYINT(1) NOT NULL DEFAULT 0,
+  source_photo_count     SMALLINT UNSIGNED NULL,
+  unverified_fields      VARCHAR(255) NULL,
+  verification_notes     TEXT NULL,
+  PRIMARY KEY (apartment_id),
+  UNIQUE KEY uq_source_url (source_url),
+  CONSTRAINT fk_source_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE favorites (

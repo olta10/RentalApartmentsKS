@@ -16,11 +16,11 @@ Base URL `/api` · JSON · `Authorization: Bearer <JWT>` where marked 🔒. Erro
 ## Apartments
 | Method | Path | Access |
 |---|---|---|
-| GET | `/apartments?q&city&cityId&minPrice&maxPrice&bedrooms&type&furnished&sort=newest\|price_asc\|price_desc\|popular&page&limit(≤48)` | public — approved & available only |
+| GET | `/apartments?q&city&cityId&minPrice&maxPrice&bedrooms&bedroomsMax&type&furnished&sort=newest\|price_asc\|price_desc\|popular&page&limit(≤48)` | public — approved & available only. `bedrooms` = minimum; add `bedroomsMax` for a range (`bedrooms=2&bedroomsMax=2` = exactly 2, `0/0` = studios). Items include `address`, `latitude`, `longitude` (null when not provided) |
 | GET | `/apartments/mine` 🔒 owner/admin | own listings, any status |
 | GET | `/apartments/:id` | public if approved; owner/admin see any. Owner phone only when signed in |
-| POST | `/apartments` 🔒 owner/admin | `{title, description, cityId, neighborhood, address?, priceMonthly, bedrooms, bathrooms, areaM2, type, furnished, imageUrls?[]}`; owner → `pending`, admin → `approved` |
-| PUT | `/apartments/:id` 🔒 | own listing (or admin); same body (+`isAvailable`) |
+| POST | `/apartments` 🔒 owner/admin | `{title, description, cityId, neighborhood, address?, latitude?, longitude?, priceMonthly, bedrooms, bathrooms, areaM2, type, furnished, imageUrls?[]}`; owner → `pending`, admin → `approved`. `latitude`/`longitude`: both or neither, inside Kosovo |
+| PUT | `/apartments/:id` 🔒 | own listing (or admin); same body (+`isAvailable`); omitted coordinates are kept, `null` clears them |
 | DELETE | `/apartments/:id` 🔒 | own listing (or admin) → 204 |
 | POST | `/apartments/:id/images` 🔒 | multipart field `images` (≤8 files, JPG/PNG/WEBP, ≤5 MB) |
 | DELETE | `/apartments/:id/images/:imageId` 🔒 | |
@@ -42,10 +42,13 @@ Base URL `/api` · JSON · `Authorization: Bearer <JWT>` where marked 🔒. Erro
 ## Admin 🔒 (role admin)
 `GET /admin/stats` · `GET /admin/users?q&role` · `PATCH /admin/users/:id {isActive?, role?}` · `DELETE /admin/users/:id` · `GET /admin/apartments?status` · `PATCH /admin/apartments/:id/status {status}` · `GET /admin/reservations` · `PATCH /admin/reservations/:id/status` · `DELETE /admin/reservations/:id`. Admins cannot modify or delete their own account.
 
+## Admin: listing sources 🔒 (role admin)
+`GET /admin/sources` · `PATCH /admin/sources/:apartmentId {listingPermission?, photosPermission?, availabilityConfirmed?}` where permissions are `none|requested|granted`. A listing that has a source record cannot be approved (`PATCH /admin/apartments/:id/status` → 409) until `listingPermission = granted` and `availabilityConfirmed = true`. Source data is never returned by public endpoints.
+
 ## Analytics
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/analytics/public` | homepage numbers |
+| GET | `/analytics/public` | homepage numbers: `apartments, cities, avg_price, owners` plus `bedrooms: [{bedrooms, count}]` and `types: [{type, count}]` (real counts of visible listings) |
 | GET | `/analytics/overview` 🔒 admin | live SQL aggregates |
 | GET | `/analytics/processed` 🔒 admin | tables written by Spark + run history |
 | POST | `/analytics/backfill` 🔒 admin | publish existing data to Kafka (503 if Kafka disabled/unreachable) |

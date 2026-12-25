@@ -1,0 +1,285 @@
+{
+  "checkedOn": "2026-12-25",
+  "purpose": "Burime të lexuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar. Disponueshmëria nuk është konfirmuar me agjencinë.",
+  "source": {
+    "name": "ASR Real Estate",
+    "site": "https://asr-ks.com"
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e ASR Real Estate; faqja nuk shënon licencë ripërdorimi dhe nuk ka leje me shkrim. Asnjë fotografi nuk u kopjua; regjistrohet vetëm numri i fotove në burim."
+  },
+  "listings": [
+    {
+      "importable": true,
+      "sourceReference": "ASR-145",
+      "sourceUrl": "https://asr-ks.com/prona/leshohet-banesa-me-qera-ne-lagjen-emshir-3/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 2 dhoma gjumi në Kalabria (Emshir), Prishtina",
+      "city": "Prishtina",
+      "neighborhood": "Kalabria (Emshir)",
+      "building": null,
+      "streetAddress": null,
+      "floor": 6,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 68,
+      "priceMonthlyEur": 400,
+      "pricePeriodOnSource": "per month",
+      "furnished": true,
+      "heating": "Termokos",
+      "amenitiesOnSource": [
+        "ashensor",
+        "ballkone"
+      ],
+      "description": "Banesë 68 m² me 2 dhoma gjumi dhe 1 banjo në katin 6, e mobiluar, ngrohje: Termokos, ashensor, ballkone.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "përditësuar 2026-12-23",
+      "sourcePhotoCount": 20,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "photoPermission"
+      ],
+      "verificationNotes": "Të dhënat lexuar nga faqja e njoftimit më 2026-12-25. Faqja nuk shënon disponueshmërinë e konfirmuar; leja për fotografi nuk ekziston.",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": true,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": true,
+      "sourceReference": "ASR-3528",
+      "sourceUrl": "https://asr-ks.com/prona/id3528-banese-me-qira-ne-lagjen-prishtina-e-re/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 1 dhomë gjumi në Prishtina e Re, Prishtina",
+      "city": "Prishtina",
+      "neighborhood": "Prishtina e Re",
+      "building": null,
+      "streetAddress": "Rr. Holger Petersen",
+      "floor": 3,
+      "type": "apartment",
+      "bedrooms": 1,
+      "bathrooms": 1,
+      "areaM2": 65,
+      "priceMonthlyEur": 350,
+      "pricePeriodOnSource": "not printed on the listing page",
+      "furnished": true,
+      "heating": null,
+      "amenitiesOnSource": [
+        "ashensor",
+        "ballkon",
+        "vend parkimi në ndërtesë"
+      ],
+      "description": "Banesë 65 m² me 1 dhomë gjumi dhe 1 banjo në katin 3, e mobiluar, ashensor, ballkon, vend parkimi në ndërtesë.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "përditësuar 2026-12-21",
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "photoPermission",
+        "heating",
+        "pricePeriod"
+      ],
+      "verificationNotes": "Të dhënat lexuar nga faqja e njoftimit më 2026-12-25. Faqja nuk shënon disponueshmërinë e konfirmuar; leja për fotografi nuk ekziston.",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": true,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4599",
+      "sourceUrl": "https://asr-ks.com/prona/banese-me-qira-ne-lagjen-bregu-i-diellit-4/",
+      "reason": "Numri i banjove nuk shënohet.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 14,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4622",
+      "sourceUrl": "https://asr-ks.com/prona/ofrohet-banesa-96m2-me-qira-ne-fillim-te-rruges-muharrem-fejza/",
+      "reason": "Lagjja dhe kati nuk shënohen; sipërfaqja vetëm në titull.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 13,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-429",
+      "sourceUrl": "https://asr-ks.com/prona/leshohet-banesa-me-qera-ne-lagjen-e-spitalit-24/",
+      "reason": "Çmimi \"me marrëveshje\"; dhomat e gjumit kundërshtohen (3 kundrejt 2).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4635",
+      "sourceUrl": "https://asr-ks.com/prona/banese-me-qira/",
+      "reason": "Sipërfaqja dhe numri i banjove nuk shënohen.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 11,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4653",
+      "sourceUrl": "https://asr-ks.com/prona/ofrohet-me-qira-banesa-84-m2-ne-lagjen-e-spitalit-afer-rruges-a/",
+      "reason": "Numri i banjove nuk shënohet; ka të ngjarë i njëjti njoftim me ASR-3567 (çmim tjetër).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 5,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4652",
+      "sourceUrl": "https://asr-ks.com/prona/banese-me-qira-ne-rrugen-c/",
+      "reason": "Sipërfaqja dhe banjot nuk shënohen; lagjja nuk shënohet.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 11,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-3701",
+      "sourceUrl": "https://asr-ks.com/prona/id3701-banese-53m2-me-qira-ne-pika-prestige-ne-lagjen-e-muhaxhereve/",
+      "reason": "Sipërfaqja kundërshtohet (53/54 m²) dhe mobilimi kundërshtohet (etiketa e pamobiluar, përshkrimi i mobiluar).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 10,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4534",
+      "sourceUrl": "https://asr-ks.com/prona/banese-me-qira-ne-lakrishte-ne-prime-residence-3/",
+      "reason": "Çmimi \"me marrëveshje\"; dhomat e gjumit nuk shënohen (vetëm \"njësi pune\"); lloji përfshin zyra; ka të ngjarë i njëjti ndërtesë me DOM-955.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 5,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-3567",
+      "sourceUrl": "https://asr-ks.com/prona/id3567-banese-84m2-me-qira-ne-lagjen-e-spitalit/",
+      "reason": "Përditësuar së fundi më 2025-04-14; sipërfaqja nuk shënohet në tekst.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 20,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-1201",
+      "sourceUrl": "https://asr-ks.com/prona/leshohet-banesa-me-qira-ne-lagjen-rr-c/",
+      "reason": "Lagjja nuk shënohet (vetëm objekti Rukolli).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 9,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    }
+  ]
+}

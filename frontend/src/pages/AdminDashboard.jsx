@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, imgUrl } from '../api';
+import { api, imgUrl, onImgError } from '../api';
 import { useAuth } from '../auth';
 import { dateFmt, money, money2, monthLabel, num, ROLE_LABEL } from '../format';
 import { BarList, Chip, Columns, Spinner, useToast } from '../components/ui';
+import { useTitle } from '../useTitle';
 
 const Src = ({ kind }) => (kind === 'spark'
   ? <span className="src-tag src-spark" title="Llogaritur nga Apache Spark mbi ngjarjet e Kafka-s">Spark</span>
@@ -160,8 +161,34 @@ function Users() {
   );
 }
 
+const PERMISSION_LABEL = { none: 'Asnjë kërkesë', requested: 'E kërkuar', granted: 'E dhënë' };
+
+function SourceLine({ source: s, onChange }) {
+  return (
+    <div className="source-line">
+      <a href={s.source_url} target="_blank" rel="noopener noreferrer">{s.source_name} · {s.source_reference}</a>
+      <span>kontrolluar më {dateFmt(s.checked_on)}</span>
+      <label>Leja për publikim
+        <select className="input" value={s.listing_permission} onChange={(e) => onChange({ listingPermission: e.target.value })}>{Object.entries(PERMISSION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      </label>
+      <label>Leja për fotografi
+        <select className="input" value={s.photos_permission} onChange={(e) => onChange({ photosPermission: e.target.value })}>{Object.entries(PERMISSION_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      </label>
+      <label><input type="checkbox" checked={!!s.details_verified} onChange={(e) => onChange({ detailsVerified: e.target.checked })} /> Detajet e verifikuara</label>
+      <label><input type="checkbox" checked={!!s.availability_confirmed} onChange={(e) => onChange({ availabilityConfirmed: e.target.checked })} /> Disponueshmëria e konfirmuar</label>
+      {s.unverified_fields && <span>Pa verifikuar: {s.unverified_fields}</span>}
+    </div>
+  );
+}
+
 function Listings() {
   const toast = useToast();
+  const [sources, setSources] = useState({});
+  const loadSources = useCallback(() => api('/admin/sources').then((r) => setSources(Object.fromEntries(r.sources.map((x) => [x.apartment_id, x])))).catch((e) => toast(e.message, true)), [toast]);
+  useEffect(() => { loadSources(); }, [loadSources]);
+  const updateSource = async (id, body) => {
+    try { await api(`/admin/sources/${id}`, { method: 'PATCH', body }); await loadSources(); toast('Burimi u përditësua.'); } catch (e) { toast(e.message, true); }
+  };
   const [status, setStatus] = useState('pending');
   const [data, setData] = useState(null);
   const load = useCallback(() => { setData(null); api('/admin/apartments', { params: { status, limit: 100 } }).then(setData).catch((e) => toast(e.message, true)); }, [status, toast]);
@@ -174,8 +201,8 @@ function Listings() {
       {!data ? <Spinner /> : !data.apartments.length ? <p className="muted">Nuk ka njoftime me këtë status.</p> : <div className="table-wrap"><table>
         <thead><tr><th>Njoftimi</th><th className="num">Çmimi</th><th>Statusi</th><th /></tr></thead>
         <tbody>{data.apartments.map((a) => (
-          <tr key={a.id}><td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {a.city} · #{a.id}</div></div></Link></td>
-            <td className="num">{money(a.price_monthly)}</td><td><Chip status={a.status} /></td>
+          <tr key={a.id}><td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" onError={onImgError} /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {a.city} · #{a.id}</div></div></Link>{sources[a.id] && <SourceLine source={sources[a.id]} onChange={(body) => updateSource(a.id, body)} />}</td>
+            <td className="num">{money(a.price_monthly)}</td><td><Chip status={a.status} />{a.is_demo ? <span className="chip demo" style={{ marginLeft: 6 }}>Demo</span> : null}</td>
             <td><div className="row" style={{ flexWrap: 'nowrap' }}>{a.status !== 'approved' && <button className="btn btn-success btn-sm" onClick={() => decide(a, 'approved')}>Apovo</button>}{a.status !== 'rejected' && <button className="btn btn-danger btn-sm" onClick={() => decide(a, 'rejected')}>Refuzo</button>}</div></td></tr>))}</tbody>
       </table></div>}
     </div>
@@ -203,6 +230,7 @@ function Reservations() {
 }
 
 export default function AdminDashboard() {
+  useTitle('Paneli i administratorit');
   const [tab, setTab] = useState('analytics');
   const [stats, setStats] = useState(null);
   useEffect(() => { api('/admin/stats').then((r) => setStats(r.stats)).catch(() => {}); }, [tab]);

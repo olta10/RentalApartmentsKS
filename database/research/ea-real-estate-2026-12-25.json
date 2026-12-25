@@ -1,0 +1,260 @@
+{
+  "checkedOn": "2026-12-25",
+  "purpose": "Burime të lexuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar. Disponueshmëria nuk është konfirmuar me agjencinë.",
+  "source": {
+    "name": "EA Real Estate",
+    "site": "https://ea-rks.com",
+    "note": "Agjenci e ndryshme nga \"Etta\"; \"Etta Real Estate\" nuk u gjet."
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e EA Real Estate; faqja nuk shënon licencë ripërdorimi dhe nuk ka leje me shkrim. Asnjë fotografi nuk u kopjua; regjistrohet vetëm numri i fotove në burim."
+  },
+  "listings": [
+    {
+      "importable": true,
+      "sourceReference": "EA-18452",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-qafa-prishtine/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 3 dhoma gjumi në Qafa, Prishtina",
+      "city": "Prishtina",
+      "neighborhood": "Qafa",
+      "building": null,
+      "streetAddress": "Rr. Josip Rela",
+      "floor": 2,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 1,
+      "areaM2": 120,
+      "priceMonthlyEur": 500,
+      "pricePeriodOnSource": "per month",
+      "furnished": null,
+      "heating": "ngrohje me energji elektrike",
+      "amenitiesOnSource": [
+        "ashensor",
+        "3 ballkone",
+        "depo",
+        "garazh me +50 €"
+      ],
+      "description": "Banesë 120 m² me 3 dhoma gjumi dhe 1 banjo në katin 2, ngrohje: ngrohje me energji elektrike, ashensor, 3 ballkone, depo, garazh me +50 €.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": "përditësuar 2026-12-10",
+      "sourcePhotoCount": 17,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "photoPermission",
+        "furnished"
+      ],
+      "verificationNotes": "Mobilimi nuk shënohet si fjalë, megjithëse lista e pajisjeve përmend frigorifer, TV, perde. Garazhi është +50 € sipas përshkrimit. Depozita është e detyrueshme.",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": true,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-9029",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-prishtina-e-re-2/",
+      "reason": "Përditësuar së fundi më 2025-02-10 (mbi 12 muaj); disponueshmëri e dyshimtë; periudha e çmimit nuk shënohet.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 15,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-22052",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-ne-muharrem-fejz-2/",
+      "reason": "Përditësuar së fundi më 2025-07-09 (mbi 12 muaj); periudha e çmimit dhe mobilimi nuk shënohen.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 14,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-E013",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-prishtina-e-re-10/",
+      "reason": "Përditësuar së fundi më 2025-10-17 (mbi 12 muaj); kati dhe mobilimi nuk shënohen.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 13,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-22044",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-tek-prishtina-e-re-4/",
+      "reason": "Përditësuar së fundi më 2025-05-01 (mbi 12 muaj).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-2034",
+      "sourceUrl": "https://ea-rks.com/property/shtepi-me-qira-matiqan/",
+      "reason": "Përditësuar së fundi më 2025-11-04 (mbi 12 muaj).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 25,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-9015",
+      "sourceUrl": "https://ea-rks.com/property/banes-me-qira-ne-fushe-kosove/",
+      "reason": "Përditësuar së fundi më 2025-06-18 (mbi 12 muaj); periudha e çmimit nuk shënohet.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 7,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-22039",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-ne-fushe-kosove-2/",
+      "reason": "Faqja ka etiketën \"E lëshuar me qira\" (e dhënë tashmë) dhe është përditësuar së fundi më 2025-06-18.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-D008",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-bregu-diellit/",
+      "reason": "Përditësuar së fundi më 2025-10-15 (mbi 12 muaj).",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 12,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-9003",
+      "sourceUrl": "https://ea-rks.com/property/shtepi-luksoze-me-qira/",
+      "reason": "Qyteti kundërshtohet (Prishtinë/Prizren), çmimi është i diskutueshëm pa periudhë, përditësuar së fundi më 2024-11-14.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 34,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-9008",
+      "sourceUrl": "https://ea-rks.com/property/banes-me-qira-ditore-prizren/",
+      "reason": "Qira ditore afatshkurtër (65 € në natë), jo qira mujore.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 22,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-5028",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-emshir-2/",
+      "reason": "Lagja kundërshtohet (Emshir/Kalabria 2) dhe përditësuar së fundi më 2025-11-05.",
+      "summaryOnSource": null,
+      "sourcePhotoCount": 12,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    }
+  ]
+}

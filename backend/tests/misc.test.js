@@ -10,6 +10,9 @@ describe('Public endpoints', () => {
     const p = await request(app).get('/api/analytics/public');
     expect(p.body).toMatchObject({ apartments: expect.any(Number), cities: expect.any(Number) });
     expect(p.body.avg_price).toBeGreaterThan(0);
+    const sum = (rows) => rows.reduce((s, r) => s + r.count, 0);
+    expect(sum(p.body.bedrooms)).toBe(p.body.apartments);
+    expect(sum(p.body.types)).toBe(p.body.apartments);
   });
   test('security headers are set and x-powered-by is hidden', async () => {
     const r = await request(app).get('/api/health');

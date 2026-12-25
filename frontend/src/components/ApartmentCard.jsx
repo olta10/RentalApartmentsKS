@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { imgUrl } from '../api';
+import { imgUrl, onImgError } from '../api';
 import { money, TYPE_LABEL, bedroomsLabel } from '../format';
 import { useFavorite } from '../useFavorite';
 import { AreaIcon, BathIcon, BedIcon, HeartIcon, PinIcon, SofaIcon } from './ui';
@@ -13,8 +13,8 @@ export default function ApartmentCard({ apt }) {
   return (
     <Link to={`/banesat/${apt.id}`} className="card fade-in">
       <div className="apt-img">
-        <img src={imgUrl(apt.cover)} alt={apt.title} loading="lazy" />
-        {isNew(apt.created_at) && <span className="apt-badge">I ri</span>}
+        <img src={imgUrl(apt.cover)} alt={apt.title} loading="lazy" onError={onImgError} />
+        {apt.is_demo ? <span className="apt-badge demo">Demo</span> : isNew(apt.created_at) && <span className="apt-badge">I ri</span>}
         <button className={`fav-btn ${on ? 'on' : ''}`} onClick={onFav} aria-label={on ? 'Hiq nga të preferuarat' : 'Shto te të preferuarat'} aria-pressed={on}><HeartIcon /></button>
         <div className="apt-price">{money(apt.price_monthly)} <small>/ muaj</small></div>
       </div>

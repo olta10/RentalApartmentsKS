@@ -7,7 +7,7 @@ const asyncHandler = require('../utils/async');
 const { notFound, forbidden, badRequest, conflict } = require('../utils/errors');
 const { reservationSnapshot } = require('../services/snapshots');
 const events = require('../services/events');
-const { COVER } = require('../services/apartmentQueries');
+const { COVER, visibleSql } = require('../services/apartmentQueries');
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Data duhet të jetë në formatin YYYY-MM-DD.').refine((d) => !Number.isNaN(Date.parse(d)), 'Datë e pavlefshme.');
 const createSchema = z.object({
@@ -38,7 +38,7 @@ router.post('/', requireRole('renter'), validate({ body: createSchema }), asyncH
   const today = new Date().toISOString().slice(0, 10);
   if (startDate < today) throw badRequest('Data e fillimit nuk mund të jetë në të kaluarën.');
   if (endDate <= startDate) throw badRequest('Data e mbarimit duhet të jetë pas datës së fillimit.');
-  const [apts] = await pool.execute("SELECT id, owner_id, price_monthly FROM apartments WHERE id = ? AND status = 'approved' AND is_available = 1", [apartmentId]);
+  const [apts] = await pool.execute(`SELECT id, owner_id, price_monthly FROM apartments WHERE id = ? AND ${visibleSql()}`, [apartmentId]);
   if (!apts.length) throw notFound('Apartamenti nuk është i disponueshëm.');
   const nights = Math.round((Date.parse(endDate) - Date.parse(startDate)) / 86400000);
   const total = Math.round((apts[0].price_monthly * nights / 30) * 100) / 100;

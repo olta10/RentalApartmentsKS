@@ -3,10 +3,12 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { Spinner, useToast } from '../components/ui';
+import { useTitle } from '../useTitle';
 
 const when = (d) => new Date(String(d).replace(' ', 'T')).toLocaleString('sq-AL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export default function Messages() {
+  useTitle('Mesazhet');
   const { user } = useAuth();
   const toast = useToast();
   const [convs, setConvs] = useState(null);

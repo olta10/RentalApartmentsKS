@@ -1,16 +1,19 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { api, imgUrl } from '../api';
+import { api, imgUrl, onImgError } from '../api';
 import { dateFmt, money, money2, TYPE_LABEL, bedroomsLabel } from '../format';
 import { Chip, ErrorBox, Modal, Spinner, useToast } from '../components/ui';
+import { useTitle } from '../useTitle';
 
-const BLANK = { title: '', description: '', cityId: '', neighborhood: '', address: '', priceMonthly: '', bedrooms: 1, bathrooms: 1, areaM2: '', type: 'apartment', furnished: false, isAvailable: true };
+const LocationPicker = lazy(() => import('../components/maps').then((m) => ({ default: m.LocationPicker })));
+
+const BLANK = { latitude: null, longitude: null, title: '', description: '', cityId: '', neighborhood: '', address: '', priceMonthly: '', bedrooms: 1, bathrooms: 1, areaM2: '', type: 'apartment', furnished: false, isAvailable: true };
 
 function ListingForm({ apt, cities, onClose, onSaved }) {
   const toast = useToast();
   const editing = !!apt;
   const [f, setF] = useState(apt ? {
-    title: apt.title, description: apt.description, cityId: apt.city_id, neighborhood: apt.neighborhood, address: apt.address || '', priceMonthly: apt.price_monthly,
+    title: apt.title, description: apt.description, cityId: apt.city_id, neighborhood: apt.neighborhood, address: apt.address || '', latitude: apt.latitude ?? null, longitude: apt.longitude ?? null, priceMonthly: apt.price_monthly,
     bedrooms: apt.bedrooms, bathrooms: apt.bathrooms, areaM2: apt.area_m2, type: apt.type, furnished: !!apt.furnished, isAvailable: !!apt.is_available,
   } : BLANK);
   const [images, setImages] = useState(apt?.images || []);
@@ -27,6 +30,8 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
     } catch (x) { setEst({ error: x.message }); }
   };
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const cityRow = cities.find((c) => String(c.id) === String(f.cityId));
+  const cityCenter = cityRow?.latitude != null ? [cityRow.latitude, cityRow.longitude] : null;
 
   const upload = async (id, list) => {
     const fd = new FormData();
@@ -58,6 +63,18 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
           <div><label htmlFor="c">Qyteti</label><select id="c" className="input" required value={f.cityId} onChange={set('cityId')}><option value="">Zgjidh...</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
           <div><label htmlFor="n">Lagjja</label><input id="n" className="input" required value={f.neighborhood} onChange={set('neighborhood')} /></div>
           <div className="full"><label htmlFor="a">Adresa</label><input id="a" className="input" value={f.address} onChange={set('address')} /></div>
+          <div className="full">
+            <span className="label-like">Vendndodhja e saktë në hartë (opsionale)</span>
+            <p className="small muted" style={{ margin: '0 0 .5rem' }}>Klikoni në hartë ose tërhiqni pikën për të shënuar ku ndodhet banesa. Pa këtë, vizitorët shohin vetëm qytetin.</p>
+            <Suspense fallback={<div className="map map-picker map-loading">Duke ngarkuar hartën…</div>}>
+              <LocationPicker value={{ latitude: f.latitude, longitude: f.longitude }} center={cityCenter} onChange={(c) => setF((prev) => ({ ...prev, ...c }))} />
+            </Suspense>
+            <div className="row" style={{ marginTop: '.5rem' }}>
+              {f.latitude != null
+                ? <><span className="small muted">Pika e zgjedhur: {f.latitude}, {f.longitude}</span><button type="button" className="btn btn-ghost btn-sm" onClick={() => setF((prev) => ({ ...prev, latitude: null, longitude: null }))}>Hiq vendndodhjen</button></>
+                : <span className="small muted">Nuk është zgjedhur asnjë pikë.</span>}
+            </div>
+          </div>
           <div><label htmlFor="p">Çmimi mujor (€)</label><input id="p" className="input" type="number" min="1" step="1" required value={f.priceMonthly} onChange={set('priceMonthly')} /></div>
           <div className="full">
             <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>Sugjero çmimin (model ML)</button>
@@ -77,7 +94,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
           <div className="full"><label htmlFor="d">Përshkrimi</label><textarea id="d" className="input" required minLength={20} maxLength={5000} value={f.description} onChange={set('description')} /></div>
           <div className="full">
             <label htmlFor="img">Fotografitë (JPG, PNG, WEBP · maks. 5 MB secila)</label>
-            {editing && images.length > 0 && <div className="upload-grid" style={{ marginBottom: '.6rem' }}>{images.map((im) => <div className="thumb" key={im.id}><img src={imgUrl(im.url)} alt="" /><button type="button" onClick={() => removeImage(im.id)} aria-label="Fshij fotografinë">×</button></div>)}</div>}
+            {editing && images.length > 0 && <div className="upload-grid" style={{ marginBottom: '.6rem' }}>{images.map((im) => <div className="thumb" key={im.id}><img src={imgUrl(im.url)} alt="" onError={onImgError} /><button type="button" onClick={() => removeImage(im.id)} aria-label="Fshij fotografinë">×</button></div>)}</div>}
             <input id="img" className="input" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setFiles([...e.target.files])} />
             {files.length > 0 && <p className="small muted">{files.length} fotografi gati për ngarkim.</p>}
           </div>
@@ -90,6 +107,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
 }
 
 export default function OwnerDashboard() {
+  useTitle('Paneli i pronarit');
   const toast = useToast();
   const [tab, setTab] = useState('listings');
   const [apts, setApts] = useState(null);
@@ -141,7 +159,7 @@ export default function OwnerDashboard() {
           <thead><tr><th>Njoftimi</th><th className="num">Çmimi</th><th>Statusi</th><th className="num">Shikime</th><th /></tr></thead>
           <tbody>{apts.map((a) => (
             <tr key={a.id}>
-              <td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {a.city} · {bedroomsLabel(a.bedrooms)} · {a.area_m2} m²</div></div></Link></td>
+              <td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" onError={onImgError} /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {a.city} · {bedroomsLabel(a.bedrooms)} · {a.area_m2} m²</div></div></Link></td>
               <td className="num">{money(a.price_monthly)}</td>
               <td><Chip status={a.status} />{!a.is_available && <span className="chip" style={{ marginLeft: 6 }}>Jo i lirë</span>}</td>
               <td className="num">{a.views}</td>
@@ -155,7 +173,7 @@ export default function OwnerDashboard() {
           <thead><tr><th>Banesa</th><th>Qiramarrësi</th><th>Datat</th><th className="num">Totali</th><th>Statusi</th><th /></tr></thead>
           <tbody>{reqs.map((r) => (
             <tr key={r.id}>
-              <td><div className="mini-apt"><img src={imgUrl(r.cover)} alt="" /><strong>{r.apartment_title.slice(0, 40)}</strong></div></td>
+              <td><div className="mini-apt"><img src={imgUrl(r.cover)} alt="" onError={onImgError} /><strong>{r.apartment_title.slice(0, 40)}</strong></div></td>
               <td><strong>{r.renter_name}</strong><div className="small muted">{r.renter_email}{r.renter_phone ? ` · ${r.renter_phone}` : ''}</div>{r.note && <div className="small" style={{ fontStyle: 'italic' }}>“{r.note}”</div>}</td>
               <td>{dateFmt(r.start_date)} → {dateFmt(r.end_date)}</td>
               <td className="num">{money2(r.total_price)}</td>

@@ -80,6 +80,16 @@ describe('Reservations, favorites and messages', () => {
     expect((await request(app).post('/api/favorites/99999999').set(renter2H)).status).toBe(404);
   });
 
+  test('favorites are private per account and still there after a new login', async () => {
+    await request(app).delete(`/api/favorites/${apt.id}`).set(renterH);
+    expect((await request(app).post(`/api/favorites/${apt.id}`).set(renter2H)).status).toBe(201);
+    const other = await request(app).get('/api/favorites').set(renterH);
+    expect(other.body.favorites.some((f) => f.id === apt.id)).toBe(false);
+    const relogin = await request(app).get('/api/favorites').set(await as(ACCOUNTS.renter2));
+    expect(relogin.body.favorites.some((f) => f.id === apt.id)).toBe(true);
+    await request(app).delete(`/api/favorites/${apt.id}`).set(renter2H);
+  });
+
   test('messages: renter contacts owner, owner sees and replies, validation applies', async () => {
     const [[o]] = await pool.execute('SELECT id FROM users WHERE email = ?', [ACCOUNTS.owner]);
     const [[rn]] = await pool.execute('SELECT id FROM users WHERE email = ?', [ACCOUNTS.renter2]);

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { api, imgUrl } from '../api';
+import { api, imgUrl, onImgError } from '../api';
 import { useAuth } from '../auth';
 import { dateFmt, money, money2 } from '../format';
 import { Chip, Spinner, useToast } from '../components/ui';
+import { useTitle } from '../useTitle';
 
 export default function RenterDashboard() {
+  useTitle('Rezervimet e mia');
   const { user, favorites } = useAuth();
   const toast = useToast();
   const [rows, setRows] = useState(null);
@@ -53,7 +55,7 @@ export default function RenterDashboard() {
             <thead><tr><th>Banesa</th><th>Datat</th><th className="num">Totali</th><th>Statusi</th><th>Dërguar</th><th /></tr></thead>
             <tbody>{shown.map((r) => (
               <tr key={r.id}>
-                <td><Link className="mini-apt" to={`/banesat/${r.apartment_id}`}><img src={imgUrl(r.cover)} alt="" /><div><strong>{r.apartment_title.slice(0, 48)}</strong><div className="small muted">{r.neighborhood}, {r.city} · {money(r.price_monthly)}/muaj</div></div></Link></td>
+                <td><Link className="mini-apt" to={`/banesat/${r.apartment_id}`}><img src={imgUrl(r.cover)} alt="" onError={onImgError} /><div><strong>{r.apartment_title.slice(0, 48)}</strong><div className="small muted">{r.neighborhood}, {r.city} · {money(r.price_monthly)}/muaj</div></div></Link></td>
                 <td>{dateFmt(r.start_date)} → {dateFmt(r.end_date)}</td>
                 <td className="num">{money2(r.total_price)}</td>
                 <td><Chip status={r.status} /></td>

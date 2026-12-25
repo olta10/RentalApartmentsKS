@@ -3,20 +3,40 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { money, TYPE_LABEL } from '../format';
 import ApartmentCard from '../components/ApartmentCard';
-import { ChatIcon, EuroIcon, SearchIcon, ShieldIcon } from '../components/ui';
+import { ArrowIcon, PinIcon, SearchIcon } from '../components/ui';
+import { SLOGAN, useTitle } from '../useTitle';
+
+const ROOMS = [
+  { label: 'Studio / Garsoniere', badge: 'S', min: 0, max: 0 },
+  { label: '1 dhomë gjumi', badge: '1', min: 1, max: 1 },
+  { label: '2 dhoma gjumi', badge: '2', min: 2, max: 2 },
+  { label: '3 dhoma gjumi', badge: '3', min: 3, max: 3 },
+  { label: '4+ dhoma gjumi', badge: '4+', min: 4, max: null },
+];
+const roomsQuery = ({ min, max }) => `bedrooms=${min}${max == null ? '' : `&bedroomsMax=${max}`}`;
+const roomsCount = (stats, { min, max }) => stats?.bedrooms.filter((b) => b.bedrooms >= min && (max == null || b.bedrooms <= max)).reduce((s, b) => s + b.count, 0);
+
+const TYPE_INFO = {
+  apartment: { label: 'Apartamente', hint: 'Banesa në pallate me një ose më shumë dhoma' },
+  studio: { label: 'Studio / Garsoniere', hint: 'Hapësirë e vetme, ideale për një person ose çift' },
+  duplex: { label: 'Dupleks', hint: 'Banesa që shtrihen në dy kate' },
+  penthouse: { label: 'Penthouse', hint: 'Banesa në katet e fundit të pallatit' },
+  house: { label: 'Shtëpi', hint: 'Shtëpi të veçanta me hapësirë të vet' },
+};
+
+const countLabel = (n) => (n == null ? '' : n === 0 ? 'Asnjë njoftim tani' : `${n} ${n === 1 ? 'banesë' : 'banesa'}`);
 
 export default function Home() {
+  useTitle();
   const nav = useNavigate();
   const [cities, setCities] = useState([]);
   const [featured, setFeatured] = useState(null);
-  const [recent, setRecent] = useState(null);
   const [stats, setStats] = useState(null);
   const [f, setF] = useState({ q: '', city: '', type: '', maxPrice: '' });
 
   useEffect(() => {
     api('/cities').then((r) => setCities(r.cities)).catch(() => {});
     api('/apartments', { params: { sort: 'popular', limit: 6 } }).then((r) => setFeatured(r.apartments)).catch(() => setFeatured([]));
-    api('/apartments', { params: { sort: 'newest', limit: 6 } }).then((r) => setRecent(r.apartments)).catch(() => setRecent([]));
     api('/analytics/public').then(setStats).catch(() => {});
   }, []);
 
@@ -25,14 +45,17 @@ export default function Home() {
     nav(`/banesat?${new URLSearchParams(Object.entries(f).filter(([, v]) => v)).toString()}`);
   };
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const popularCities = cities.filter((c) => c.apartment_count > 0).slice(0, 6);
+  const types = stats ? stats.types.filter((t) => TYPE_INFO[t.type]) : [];
+  const hasListings = !!stats && stats.apartments > 0;
 
   return (
     <>
       <section className="hero">
-        <div className="container">
-          <span className="eyebrow"><span aria-hidden="true">●</span> Qira afatgjatë në Kosovë</span>
-          <h1>Gjeni shtëpinë tuaj të radhës.</h1>
-          <p className="lead">Qindra banesa të verifikuara në Prishtinë, Prizren, Pejë, Gjakovë dhe qytete të tjera — me pronarë të drejtpërdrejtë dhe çmime të qarta në Euro.</p>
+        <div className="container hero-inner">
+          <span className="eyebrow">Prona me qira në Kosovë</span>
+          <h1>{SLOGAN}</h1>
+          <p className="lead">SYSTEM REAL ESTATE ju ndihmon të gjeni prona me qira në të gjithë Kosovën.</p>
           <form className="search-card" onSubmit={submit} role="search">
             <div><label htmlFor="q">Lokacioni ose fjalë kyçe</label><input id="q" className="input" placeholder="p.sh. Dardania, qendër..." value={f.q} onChange={set('q')} /></div>
             <div><label htmlFor="city">Qyteti</label>
@@ -42,7 +65,7 @@ export default function Home() {
             <div><label htmlFor="mp">Çmimi maks. (€)</label><input id="mp" className="input" type="number" min="0" step="50" placeholder="p.sh. 500" value={f.maxPrice} onChange={set('maxPrice')} /></div>
             <button className="btn btn-primary" type="submit"><SearchIcon /> Kërko</button>
           </form>
-          {stats && (
+          {hasListings && (
             <div className="hero-stats">
               <div><strong>{stats.apartments}</strong><span>banesa aktive</span></div>
               <div><strong>{stats.cities}</strong><span>qytete</span></div>
@@ -52,54 +75,75 @@ export default function Home() {
         </div>
       </section>
 
-      <div className="container">
-        <div className="trust">
-          <div><span className="ico"><ShieldIcon /></span><p style={{ margin: 0 }}><strong>Njoftime të moderuara</strong><span>Çdo njoftim kalon aprovimin e administratorit.</span></p></div>
-          <div><span className="ico"><ChatIcon /></span><p style={{ margin: 0 }}><strong>Pronarë të drejtpërdrejtë</strong><span>Mesazhe direkte, pa ndërmjetës.</span></p></div>
-          <div><span className="ico"><EuroIcon /></span><p style={{ margin: 0 }}><strong>Çmime të qarta në Euro</strong><span>Pa tarifa të fshehura.</span></p></div>
-        </div>
-      </div>
-
       <section className="section">
         <div className="container">
-          <div className="section-head"><div><span className="kicker">Të zgjedhura</span><h2>Banesat më të shikuara</h2><p className="muted">Zgjedhjet më të kërkuara nga qiramarrësit këtë muaj.</p></div><Link className="btn btn-ghost" to="/banesat?sort=popular">Shiko të gjitha →</Link></div>
+          <div className="section-head"><div><span className="kicker">Të disponueshme</span><h2>Banesa të disponueshme</h2><p className="muted">Njoftimet më të shikuara aktualisht.</p></div><Link className="btn btn-ghost" to="/banesat">Shiko të gjitha <ArrowIcon /></Link></div>
           {featured === null ? <div className="grid feature">{[1, 2, 3].map((i) => <div key={i} className="skeleton" />)}</div>
             : featured.length ? <div className="grid feature">{featured.map((a) => <ApartmentCard key={a.id} apt={a} />)}</div>
-            : <div className="empty">Nuk ka banesa për momentin.</div>}
+            : <div className="empty-home"><h3>Aktualisht nuk ka njoftime aktive</h3><p>Njoftimet shfaqen këtu sapo të miratohen dhe të konfirmohet disponueshmëria e tyre.</p><Link className="btn btn-primary" to="/regjistrohu?role=owner">Posto banesën tënde</Link></div>}
         </div>
       </section>
 
-      <section className="section alt">
+      {hasListings && (
+      <>
+      <section className="section alt" aria-labelledby="rooms-h">
         <div className="container">
-          <div className="section-head"><div><span className="kicker">Të porsapostuara</span><h2>Shtuar së fundmi</h2><p className="muted">Njoftimet më të reja — jini të parët që kontaktoni pronarin.</p></div><Link className="btn btn-ghost" to="/banesat">Shfleto të gjitha →</Link></div>
-          {recent === null ? <div className="grid feature">{[1, 2, 3].map((i) => <div key={i} className="skeleton" />)}</div>
-            : recent.length ? <div className="grid feature">{recent.map((a) => <ApartmentCard key={a.id} apt={a} />)}</div>
-            : <div className="empty">Nuk ka njoftime të reja.</div>}
+          <div className="section-head"><div><span className="kicker">Sipas dhomave</span><h2 id="rooms-h">Banesa me qira sipas numrit të dhomave</h2><p className="muted">Zgjidhni sa dhoma gjumi ju nevojiten.</p></div></div>
+          <div className="tile-grid rooms">
+            {ROOMS.map((r) => {
+              const n = roomsCount(stats, r);
+              return (
+                <Link key={r.label} className={`tile ${n === 0 ? 'is-empty' : ''}`} to={`/banesat?${roomsQuery(r)}`}>
+                  <span className="tile-badge" aria-hidden="true">{r.badge}</span>
+                  <strong>{r.label}</strong>
+                  <span className="muted small">{countLabel(n)}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      <section className="section white">
+      <section className="section" aria-labelledby="cities-h">
         <div className="container">
-          <div className="section-head"><div><span className="kicker">Lokacionet</span><h2>Eksploro sipas qytetit</h2></div></div>
-          <div className="city-grid">
-            {cities.filter((c) => c.apartment_count > 0).slice(0, 10).map((c) => (
-              <Link key={c.id} className="city-tile" to={`/banesat?city=${encodeURIComponent(c.name)}`}><strong>{c.name}</strong><span className="muted small">{c.apartment_count} banesa</span></Link>
+          <div className="section-head"><div><span className="kicker">Qytetet</span><h2 id="cities-h">Kërkimet e popullarizuara për banesa</h2><p className="muted">Qytetet me më shumë njoftime aktive tani.</p></div></div>
+          <div className="tile-grid cities">
+            {popularCities.map((c) => (
+              <Link key={c.id} className="tile city" to={`/banesat?city=${encodeURIComponent(c.name)}`}>
+                <span className="tile-pin" aria-hidden="true"><PinIcon /></span>
+                <strong>{c.name}</strong>
+                <span className="muted small">{c.region} · {countLabel(c.apartment_count)}</span>
+              </Link>
             ))}
           </div>
         </div>
       </section>
 
+      <section className="section alt" aria-labelledby="types-h">
+        <div className="container">
+          <div className="section-head"><div><span className="kicker">Llojet</span><h2 id="types-h">Llojet e tjera të akomodimit</h2><p className="muted">Apartamente, studio dhe garsoniere, dhe llojet e tjera që ka tani në platformë.</p></div></div>
+          <div className="tile-grid types">
+            {types.map((t) => (
+              <Link key={t.type} className="tile type" to={`/banesat?type=${t.type}`}>
+                <strong>{TYPE_INFO[t.type].label}</strong>
+                <span className="muted small">{TYPE_INFO[t.type].hint}</span>
+                <span className="tile-count">{countLabel(t.count)}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+      </>
+      )}
+
       <section className="section">
         <div className="container">
-          <div className="section-head"><div><span className="kicker">Procesi</span><h2>Si funksionon</h2></div></div>
-          <div className="steps">
-            <div className="step"><div className="n">1</div><h3>Kërkoni dhe filtroni</h3><p className="muted">Zgjidhni qytetin, çmimin dhe numrin e dhomave. Ruani të preferuarat.</p></div>
-            <div className="step"><div className="n">2</div><h3>Kontaktoni pronarin</h3><p className="muted">Dërgoni mesazh direkt dhe pyesni për çdo detaj përpara se të vendosni.</p></div>
-            <div className="step"><div className="n">3</div><h3>Dërgoni kërkesën</h3><p className="muted">Zgjidhni datat dhe dërgoni kërkesën. Pronari e pranon ose e refuzon me një klikim.</p></div>
-          </div>
           <div className="cta">
-            <div><h2>Keni një banesë për qira?</h2><p>Postoni njoftimin falas dhe arrini mijëra qiramarrës.</p></div>
-            <Link className="btn btn-light" to="/regjistrohu?role=owner">Bëhu pronar</Link>
+            <div><h2>Gati të gjeni pronën tuaj të radhës?</h2><p>Shfletoni njoftimet aktive ose postoni banesën tuaj falas.</p></div>
+            <div className="row">
+              <Link className="btn btn-light" to="/banesat">Shfleto banesat</Link>
+              <Link className="btn btn-outline-light" to="/regjistrohu?role=owner">Bëhu pronar</Link>
+            </div>
           </div>
         </div>
       </section>

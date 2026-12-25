@@ -12,3 +12,5 @@ __pycache__/
 *.pyc
 frontend/e2e/screenshots/
 *.log
+
+backups/

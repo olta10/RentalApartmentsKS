@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
 import { api } from '../api';
-import { MenuIcon, Spinner } from './ui';
+import { SLOGAN } from '../useTitle';
+import { HeartIcon, InstagramIcon, MailIcon, MenuIcon, PhoneIcon, Spinner } from './ui';
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, favorites } = useAuth();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
   const loc = useLocation();
@@ -25,14 +26,16 @@ export function Navbar() {
   return (
     <header className="nav">
       <div className="container nav-inner">
-        <Link to="/" className="logo" aria-label="Qira.ks - Ballina">
-          <span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="#d3e0d2" /></svg></span>
-          <span>Qira<b>.ks</b></span>
-        </Link>
+        <Logo />
         <button className="burger" onClick={() => setOpen(!open)} aria-label="Menyja" aria-expanded={open} aria-controls="main-nav"><MenuIcon open={open} /></button>
         <nav id="main-nav" className={`nav-links ${open ? 'open' : ''}`} aria-label="Navigimi kryesor">
           <NavLink to="/banesat" className="link">Banesat</NavLink>
-          {user?.role === 'renter' && <NavLink to="/te-preferuarat" className="link">Të preferuarat</NavLink>}
+          {(!user || user.role === 'renter') && (
+            <NavLink to="/te-preferuarat" className="link fav-link" aria-label={user ? `Të preferuarat (${favorites.size})` : 'Të preferuarat'}>
+              <span className="row" style={{ gap: '.45rem', flexWrap: 'nowrap' }}><HeartIcon /> Të preferuarat</span>
+              {user && favorites.size > 0 && <span className="badge-dot" aria-hidden="true">{favorites.size}</span>}
+            </NavLink>
+          )}
           {user && <NavLink to="/mesazhet" className="link">Mesazhet{unread > 0 && <span className="badge-dot">{unread}</span>}</NavLink>}
           {user ? (
             <>
@@ -51,24 +54,46 @@ export function Navbar() {
   );
 }
 
+export function Logo({ light = false }) {
+  return (
+    <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label="SYSTEM REAL ESTATE - Ballina">
+      <span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="currentColor" /></svg></span>
+      <span className="logo-text"><b>SYSTEM</b><span>REAL ESTATE</span></span>
+    </Link>
+  );
+}
+
 export function Footer() {
   return (
     <footer className="footer">
       <div className="container footer-grid">
-        <div>
-          <Link to="/" className="logo" aria-label="Qira.ks - Ballina"><span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="#d3e0d2" /></svg></span><span>Qira<b>.ks</b></span></Link>
-          <p style={{ maxWidth: '38ch' }}>Platforma për qiranë e banesave në Kosovë — Prishtinë, Prizren, Pejë, Gjakovë, Ferizaj, Mitrovicë dhe më shumë.</p>
-        </div>
-        <div><h4>Platforma</h4><ul><li><Link to="/banesat">Të gjitha banesat</Link></li><li><Link to="/regjistrohu?role=owner">Posto banesën tënde</Link></li><li><Link to="/kycu">Kyçu</Link></li><li><Link to="/regjistrohu">Krijo llogari</Link></li></ul></div>
-        <div><h4>Qytetet</h4><ul>{['Prishtina', 'Prizren', 'Peja', 'Gjakova'].map((c) => <li key={c}><Link to={`/banesat?city=${c}`}>{c}</Link></li>)}</ul></div>
+        <section aria-label="SYSTEM REAL ESTATE">
+          <Logo light />
+          <p className="footer-slogan">{SLOGAN}</p>
+        </section>
+        <section className="footer-about" aria-labelledby="footer-about-title">
+          <h3 id="footer-about-title" className="footer-title">Rreth nesh</h3>
+          <p>Në SYSTEM REAL ESTATE, çdo pronë përfaqëson më shumë se një hapësirë – ajo është një mundësi, një investim dhe një vizion për të ardhmen. Përmes një qasjeje profesionale dhe shërbimit të dedikuar, synojmë të krijojmë standarde të qëndrueshme në tregun imobiliar.</p>
+        </section>
+        <section aria-labelledby="footer-contact-title">
+          <h3 id="footer-contact-title" className="footer-title">Kontakt</h3>
+          <ul className="footer-list">
+            <li><a href="mailto:system.realestate10@gmail.com"><MailIcon /> system.realestate10@gmail.com</a></li>
+            <li><a href="tel:+38344673304"><PhoneIcon /> 044 673 304</a></li>
+          </ul>
+        </section>
+        <section aria-labelledby="footer-instagram-title">
+          <h3 id="footer-instagram-title" className="footer-title">Instagram</h3>
+          <a className="footer-instagram" href="https://www.instagram.com/system.realestate/" target="_blank" rel="noopener noreferrer"><span className="footer-social"><InstagramIcon /></span> @system.realestate</a>
+        </section>
       </div>
-      <div className="container footer-bottom"><span>© {new Date().getFullYear()} Qira.ks. Të gjitha të drejtat e rezervuara.</span><span>Çmimet janë në Euro (€) në muaj.</span></div>
+      <div className="container footer-bottom">
+        <p>© {new Date().getFullYear()} SYSTEM REAL ESTATE. Të gjitha të drejtat e rezervuara.</p>
+      </div>
     </footer>
   );
 }
 
-// Below 640px tables render as stacked cards (see styles.css). Each cell needs its column title as a
-// data-label; derive it from the <th> so pages keep plain <table> markup. Re-runs when the page changes.
 function useTableLabels(ref) {
   useEffect(() => {
     const root = ref.current; if (!root) return undefined;

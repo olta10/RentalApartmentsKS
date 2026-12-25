@@ -1,0 +1,159 @@
+{
+  "checkedOn": "2026-12-25",
+  "purpose": "Burime të lexuara për shqyrtim. Asnjë fotografi nuk është kopjuar. Asnjë njoftim nuk është i publikuar. Disponueshmëria nuk është konfirmuar me agjencinë.",
+  "source": {
+    "name": "Prishtina Estate",
+    "site": "https://www.prishtinaestate.com"
+  },
+  "photoPolicy": {
+    "copied": 0,
+    "reason": "Fotografitë janë pronë e Prishtina Estate; faqja nuk shënon licencë ripërdorimi dhe nuk ka leje me shkrim. Asnjë fotografi nuk u kopjua; regjistrohet vetëm numri i fotove në burim."
+  },
+  "robots": "prishtinaestate.com: faqet e njoftimeve nuk janë të ndaluara.",
+  "listings": [
+    {
+      "importable": false,
+      "sourceReference": "PE-382",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-xheladin-hana-bregu-i-diellit-26/",
+      "reason": "Qyteti nuk shënohet në faqe (vetëm kodi postar 10000).",
+      "summaryOnSource": "96 m², 2 dhoma gjumi, 2 banjo, kati 7, 500 €/muaj, mobiluar",
+      "sourcePhotoCount": 11,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-375",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-xheladin-hana-bregu-i-diellit-25/",
+      "reason": "Qyteti nuk shënohet; banjot kundërshtohen (2 kundrejt \"një banjo plus një WC\").",
+      "summaryOnSource": "96 m², 2 dhoma gjumi, kati 9, 550 €/muaj",
+      "sourcePhotoCount": 6,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-381",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-malush-kosova-lagjia-e-spitalit-5/",
+      "reason": "Qyteti nuk shënohet në faqe.",
+      "summaryOnSource": "70 m², 2 dhoma gjumi, 1 banjo, kati 1, 370 €/muaj, mobiluar",
+      "sourcePhotoCount": 9,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-376",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-deshmoret-e-kombit-ulpiana-11/",
+      "reason": "Qyteti nuk shënohet; sipërfaqja neto 92 m² kundrejt 115 m² faktike.",
+      "summaryOnSource": "3 dhoma gjumi, 2 banjo, kati 4, 700 €/muaj, mobiluar",
+      "sourcePhotoCount": 11,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-377",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-johan-van-hahan-qender/",
+      "reason": "Qyteti nuk shënohet në faqe.",
+      "summaryOnSource": "84 m², 2 dhoma gjumi, 1 banjo, kati 3, 700 €/muaj, mobiluar",
+      "sourcePhotoCount": 16,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-380",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-dardania-fushe-kosove-5/",
+      "reason": "Faqja renditet nën titullin \"E dhënë me qera\" ndërsa statusi thotë \"Me Qira\": konfliktin duhet sqaruar me agjencinë.",
+      "summaryOnSource": "Fushë Kosovë, 93 m², 2 dhoma gjumi, 1 banjo, kati 7, 400 €/muaj, mobiluar",
+      "sourcePhotoCount": 16,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-379",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-imzot-nikeprela-ulpiana-3/",
+      "reason": "Qyteti nuk shënohet; faqja renditet nën \"E dhënë me qera\" ndërsa statusi thotë \"Me Qira\".",
+      "summaryOnSource": "80 m² neto, 3 dhoma gjumi, 2 banjo, kati 2, 600 €/muaj",
+      "sourcePhotoCount": 19,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "PE-378",
+      "sourceUrl": "https://www.prishtinaestate.com/listing/rr-imzot-nikeprela-ulpiana-2/",
+      "reason": "Qyteti nuk shënohet; faqja renditet nën \"E dhënë me qera\" ndërsa statusi thotë \"Me Qira\".",
+      "summaryOnSource": "115 m², 3 dhoma gjumi, 2 banjo, kati 1, 700 €/muaj",
+      "sourcePhotoCount": 14,
+      "photosCopied": 0,
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    }
+  ]
+}

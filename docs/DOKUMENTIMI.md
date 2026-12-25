@@ -1,4 +1,4 @@
-# Qira.ks — Dokumentimi teknik
+# SYSTEM REAL ESTATE — Dokumentimi teknik
 
 Platformë për qiradhënien e banesave në Kosovë. Projekt përfundimtar për lëndën *Sistemet e procesimit të të dhënave Dizajnuese*.
 Struktura e këtij dokumenti ndjek pikat 2.1–2.10 të kërkesave teknike. Për përdorim/instalim shih [README.md](../README.md), për API [API.md](API.md), për rezultatet e testeve [TESTING.md](TESTING.md).

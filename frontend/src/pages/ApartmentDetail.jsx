@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { api, imgUrl } from '../api';
+import { api, imgUrl, onImgError } from '../api';
 import { useAuth } from '../auth';
 import { useFavorite } from '../useFavorite';
+import { useTitle } from '../useTitle';
+import LocationSection from '../components/LocationSection';
 import { money, money2, TYPE_LABEL, bedroomsLabel } from '../format';
 import { AreaIcon, BathIcon, BedIcon, Chip, ErrorBox, HeartIcon, HomeIcon, PhoneIcon, PinIcon, SofaIcon, Spinner, useToast } from '../components/ui';
 
@@ -26,11 +28,14 @@ export default function ApartmentDetail() {
 
   useEffect(() => { setApt(null); api(`/apartments/${id}`).then((r) => setApt(r.apartment)).catch((e) => setError(e.message)); }, [id, user?.id]);
 
+  useTitle(apt?.title);
+
   if (error) return <div className="container section center"><h2>Banesa nuk u gjet</h2><p className="muted">{error}</p><Link to="/banesat" className="btn btn-dark">Kthehu te banesat</Link></div>;
   if (!apt) return <Spinner />;
 
   const isRenter = user?.role === 'renter';
   const images = apt.images.length ? apt.images : [{ id: 0, url: null }];
+  const hasPhoto = apt.images.length > 0;
   const nights = res.startDate && res.endDate ? Math.round((Date.parse(res.endDate) - Date.parse(res.startDate)) / 86400000) : 0;
   const total = nights > 0 ? (apt.price_monthly * nights) / 30 : 0;
   const needLogin = () => nav('/kycu', { state: { from: `/banesat/${apt.id}` } });
@@ -58,15 +63,16 @@ export default function ApartmentDetail() {
   return (
     <div className="container fade-in" style={{ paddingTop: '1.2rem' }}>
       <p className="crumbs"><Link to="/banesat">Banesat</Link> › <Link to={`/banesat?city=${apt.city}`}>{apt.city}</Link> › {apt.neighborhood}</p>
+      {apt.is_demo ? <div className="demo-banner">Njoftim demonstrues: të dhënat janë shembull dhe nuk përfaqësojnë një pronë reale.</div> : null}
       {apt.status !== 'approved' && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>Ky njoftim nuk është publik: <Chip status={apt.status} /></div>}
 
-      <div className="gallery">
-        <div className="main" onClick={() => setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} />{images.length > 1 && <span className="count">{active + 1} / {images.length}</span>}</div>
-        <div className="thumbs">
-          {images.slice(0, 4).map((im, i) => <button key={im.id} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={`Fotografia ${i + 1}`}><img src={imgUrl(im.url)} alt="" loading="lazy" /></button>)}
-        </div>
+      <div className={`gallery ${images.length > 1 ? '' : 'single'}`}>
+        <div className={`main ${hasPhoto ? 'zoomable' : ''}`} onClick={() => hasPhoto && setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} />{images.length > 1 && <span className="count">{active + 1} / {images.length}</span>}</div>
+        {images.length > 1 && <div className="thumbs">
+          {images.slice(0, 4).map((im, i) => <button key={im.id} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={`Fotografia ${i + 1}`}><img src={imgUrl(im.url)} alt="" loading="lazy" onError={onImgError} /></button>)}
+        </div>}
       </div>
-      {zoom && <div className="lightbox" onClick={() => setZoom(false)}><img src={imgUrl(images[active].url)} alt={apt.title} /></div>}
+      {zoom && <div className="lightbox" onClick={() => setZoom(false)}><img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} /></div>}
 
       <div className="detail-layout">
         <article>
@@ -79,10 +85,11 @@ export default function ApartmentDetail() {
             <div className="fact"><BathIcon /><div><strong>{apt.bathrooms}</strong><span>Banjo</span></div></div>
             <div className="fact"><AreaIcon /><div><strong>{apt.area_m2} m²</strong><span>Sipërfaqja</span></div></div>
             <div className="fact"><HomeIcon /><div><strong>{TYPE_LABEL[apt.type]}</strong><span>Lloji</span></div></div>
-            <div className="fact"><SofaIcon /><div><strong>{apt.furnished ? 'Po' : 'Jo'}</strong><span>I mobiluar</span></div></div>
+            <div className="fact"><SofaIcon /><div><strong>{apt.furnished == null ? 'Nuk dihet' : apt.furnished ? 'Po' : 'Jo'}</strong><span>I mobiluar</span></div></div>
           </div>
           <h3>Përshkrimi</h3>
           <p style={{ whiteSpace: 'pre-line' }}>{apt.description}</p>
+          <LocationSection apt={apt} />
           <h3 style={{ marginTop: '1.5rem' }}>Pronari</h3>
           <div className="panel owner-card">
             <div className="row" style={{ flexWrap: 'nowrap', minWidth: 0 }}>
