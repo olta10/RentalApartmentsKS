@@ -56,7 +56,7 @@ try {
   const footerLinks = await home.locator('.footer a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   const footerText = (await home.locator('.footer').innerText()).replace(/\s+/g, ' ').trim();
   check('footer: logo, email, phone and Instagram, each with the right link', ['/', 'mailto:system.realestate10@gmail.com', 'tel:+38344673304', 'https://www.instagram.com/system.realestate/'].every((h) => footerLinks.includes(h)) && footerLinks.length === 4, footerLinks.join(' '));
-  check('footer: about text, contact, visible @system.realestate handle, slogan and copyright; old sentence gone', /Rreth nesh/.test(footerText) && /fillimi i një kapitulli të ri/.test(footerText) && /Kontakt/.test(footerText) && /044 673 304/.test(footerText) && /@system\.realestate/.test(footerText) && /Më shumë se një pronë, një mundësi e re\./.test(footerText) && new RegExp(`© ${new Date().getFullYear()} SYSTEM REAL ESTATE\\. Të gjitha të drejtat e rezervuara\\.`).test(footerText) && !/Banesa me qira në Prishtinë, Prizren/.test(footerText));
+  check('footer: about text, contact, visible @system.realestate handle, slogan and copyright; old sentence gone', /rreth nesh/i.test(footerText) && /çdo pronë përfaqëson më shumë se një hapësirë/.test(footerText) && /kontakt/i.test(footerText) && /044 673 304/.test(footerText) && /@system\.realestate/.test(footerText) && /Më shumë se një pronë, një mundësi e re\./.test(footerText) && new RegExp(`© ${new Date().getFullYear()} SYSTEM REAL ESTATE\\. Të gjitha të drejtat e rezervuara\\.`).test(footerText) && !/Banesa me qira në Prishtinë, Prizren/.test(footerText));
   check('demo listings are labelled "Demo" on their cards', (await (async () => { await home.goto(`${BASE}/banesat`); await home.waitForSelector('.grid a.card'); return home.locator('.apt-badge.demo').count(); })()) > 0);
   await home.goto(BASE); await home.waitForSelector('.tile.type'); await home.waitForTimeout(600);
 
@@ -141,7 +141,7 @@ try {
   const adm = await open(admin);
   await adm.goto(`${BASE}/admin`); await adm.click('[role=tab]:has-text("Njoftimet")'); await adm.waitForSelector('.source-line'); await adm.waitForTimeout(600);
   const hrefs = await adm.locator('.source-line a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  check('admin sees the source link of every researched listing', hrefs.length === 11 && hrefs.every((h) => /^https:\/\/domino-ks\.com\/en\/properties\/DOM-\d+$/.test(h)), `${hrefs.length} links`);
+  check('admin sees the source link of every researched listing (32 links)', hrefs.length === 32 && hrefs.every((h) => /^https:\/\/(domino-ks\.com|topia-ks\.com|www\.dirarealestate-ks\.com|ea-rks\.com|asr-ks\.com)\//.test(h)), `${hrefs.length} links`);
   const row = adm.locator('tr:has(.source-line)').first();
   const rowId = Number((await row.locator('a.mini-apt').getAttribute('href')).split('/').pop());
   await row.locator('button:has-text("Apovo")').click(); await adm.waitForSelector('.toast.err:has-text("burim i jashtëm")');

@@ -542,3 +542,17 @@ td .small, td .muted { white-space: normal; } .mini-apt img { width: 64px; heigh
 .source-line select { min-height: 32px; padding: .15rem 1.8rem .15rem .5rem; font-size: .8rem; width: auto; }
 .source-line label { display: inline-flex; align-items: center; gap: .3rem; margin: 0; font-weight: 500; font-size: .8rem; }
 .chip.demo { background: var(--clay-soft); color: var(--clay); }
+
+.nav-tools { display: flex; align-items: center; gap: .5rem; }
+.lang { position: relative; }
+.lang-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: var(--tap); padding: 0 .8rem; background: #fff; border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: .8rem; font-weight: 600; letter-spacing: .05em; color: var(--forest-900); cursor: pointer; transition: border-color .2s, background .2s; }
+.lang-btn:hover { border-color: var(--sage-500); }
+.lang-chev { color: var(--forest-600); flex: none; }
+.flag { display: block; flex: none; width: 22px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(16, 31, 23, .14); }
+.lang-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 80; min-width: 12rem; margin: 0; padding: .35rem; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lg); }
+.lang-opt { display: flex; align-items: center; gap: .7rem; width: 100%; min-height: var(--tap); padding: .45rem .75rem; border: 0; border-radius: 10px; background: transparent; font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.lang-opt:hover, .lang-opt:focus-visible { background: var(--sage-100); }
+.lang-opt.on { background: var(--sage-50); color: var(--forest-900); font-weight: 600; }
+.lang-tick { margin-left: auto; color: var(--forest-700); flex: none; }
+@media (max-width: 379px) { .lang-code { display: none; } .lang-btn { padding: 0 .6rem; } .nav-tools { gap: .35rem; } }
+@media (min-width: 900px) { .nav-links { margin-left: auto; } .nav-tools { margin-left: .75rem; } .nav-links a.link { padding: .45rem .7rem; } }

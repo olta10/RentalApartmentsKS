@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api } from '../api';
 import { useAuth } from '../auth';
+import { dateTimeFmt } from '../format';
 import { Spinner, useToast } from '../components/ui';
 import { useTitle } from '../useTitle';
 
-const when = (d) => new Date(String(d).replace(' ', 'T')).toLocaleString('sq-AL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-
 export default function Messages() {
-  useTitle('Mesazhet');
+  const { t } = useTranslation();
+  useTitle(t('meta.messagesTitle'));
   const { user } = useAuth();
   const toast = useToast();
   const [convs, setConvs] = useState(null);
@@ -40,9 +41,9 @@ export default function Messages() {
 
   return (
     <div className="container dash">
-      <div className="dash-head"><div><h1>Mesazhet</h1><p className="muted">Bisedat me pronarët dhe qiramarrësit.</p></div></div>
+      <div className="dash-head"><div><h1>{t('messages.title')}</h1><p className="muted">{t('messages.subtitle')}</p></div></div>
       {!convs ? <Spinner /> : !convs.length ? (
-        <div className="empty"><h3>Nuk keni biseda</h3><p className="muted">{user.role === 'renter' ? 'Hapni një banesë dhe shtypni "Dërgo mesazhin" për të kontaktuar pronarin.' : 'Mesazhet nga qiramarrësit do të shfaqen këtu.'}</p>{user.role === 'renter' && <Link to="/banesat" className="btn btn-dark">Shfleto banesat</Link>}</div>
+        <div className="empty"><h3>{t('messages.noneTitle')}</h3><p className="muted">{user.role === 'renter' ? t('messages.noneRenter') : t('messages.noneOther')}</p>{user.role === 'renter' && <Link to="/banesat" className="btn btn-dark">{t('messages.browse')}</Link>}</div>
       ) : (
         <div className={`chat ${sel ? 'has-sel' : ''}`}>
           <div className="conv-list">
@@ -55,18 +56,18 @@ export default function Messages() {
             ))}
           </div>
           <div className="thread">
-            {!sel ? <div className="empty" style={{ border: 0, margin: 'auto' }}><p className="muted">Zgjidhni një bisedë nga lista.</p></div> : (
+            {!sel ? <div className="empty" style={{ border: 0, margin: 'auto' }}><p className="muted">{t('messages.pick')}</p></div> : (
               <>
                 <div className="thread-head">
-                  <button type="button" className="btn btn-ghost btn-sm back-btn" onClick={() => setSel(null)} aria-label="Kthehu te bisedat">← Bisedat</button>
+                  <button type="button" className="btn btn-ghost btn-sm back-btn" onClick={() => setSel(null)} aria-label={t('messages.backAria')}>{t('messages.back')}</button>
                   <strong>{sel.other_name}</strong>{sel.apartment_id && <Link className="small link-accent" to={`/banesat/${sel.apartment_id}`}>{sel.apartment_title?.slice(0, 40)} →</Link>}
                 </div>
                 <div className="thread-body" ref={bodyRef}>
-                  {thread.map((m) => <div key={m.id} className={`bubble ${m.sender_id === user.id ? 'me' : ''}`}>{m.body}<time>{when(m.created_at)}</time></div>)}
+                  {thread.map((m) => <div key={m.id} className={`bubble ${m.sender_id === user.id ? 'me' : ''}`}>{m.body}<time>{dateTimeFmt(m.created_at)}</time></div>)}
                 </div>
                 <form className="thread-form" onSubmit={send}>
-                  <input className="input" placeholder="Shkruani një mesazh..." value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} required aria-label="Mesazhi" />
-                  <button className="btn btn-dark" disabled={!text.trim()}>Dërgo</button>
+                  <input className="input" placeholder={t('messages.placeholder')} value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} required aria-label={t('messages.inputLabel')} />
+                  <button className="btn btn-dark" disabled={!text.trim()}>{t('messages.send')}</button>
                 </form>
               </>
             )}

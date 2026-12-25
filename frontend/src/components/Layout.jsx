@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, Navigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth, homeFor } from '../auth';
 import { api } from '../api';
-import { SLOGAN } from '../useTitle';
+import { LANGUAGES } from '../i18n';
 import { HeartIcon, InstagramIcon, MailIcon, MenuIcon, PhoneIcon, Spinner } from './ui';
+import LanguageSwitcher from './LanguageSwitcher';
 
 export function Navbar() {
+  const { t } = useTranslation();
   const { user, logout, favorites } = useAuth();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
@@ -27,36 +30,40 @@ export function Navbar() {
     <header className="nav">
       <div className="container nav-inner">
         <Logo />
-        <button className="burger" onClick={() => setOpen(!open)} aria-label="Menyja" aria-expanded={open} aria-controls="main-nav"><MenuIcon open={open} /></button>
-        <nav id="main-nav" className={`nav-links ${open ? 'open' : ''}`} aria-label="Navigimi kryesor">
-          <NavLink to="/banesat" className="link">Banesat</NavLink>
+        <nav id="main-nav" className={`nav-links ${open ? 'open' : ''}`} aria-label={t('nav.main')}>
+          <NavLink to="/banesat" className="link">{t('nav.apartments')}</NavLink>
           {(!user || user.role === 'renter') && (
-            <NavLink to="/te-preferuarat" className="link fav-link" aria-label={user ? `Të preferuarat (${favorites.size})` : 'Të preferuarat'}>
-              <span className="row" style={{ gap: '.45rem', flexWrap: 'nowrap' }}><HeartIcon /> Të preferuarat</span>
+            <NavLink to="/te-preferuarat" className="link fav-link" aria-label={user ? t('nav.favoritesCount', { count: favorites.size }) : t('nav.favorites')}>
+              <span className="row" style={{ gap: '.45rem', flexWrap: 'nowrap' }}><HeartIcon /> {t('nav.favorites')}</span>
               {user && favorites.size > 0 && <span className="badge-dot" aria-hidden="true">{favorites.size}</span>}
             </NavLink>
           )}
-          {user && <NavLink to="/mesazhet" className="link">Mesazhet{unread > 0 && <span className="badge-dot">{unread}</span>}</NavLink>}
+          {user && <NavLink to="/mesazhet" className="link">{t('nav.messages')}{unread > 0 && <span className="badge-dot">{unread}</span>}</NavLink>}
           {user ? (
             <>
-              <NavLink to={homeFor(user.role)} className="link">{user.role === 'admin' ? 'Paneli i adminit' : user.role === 'owner' ? 'Paneli im' : 'Rezervimet'}</NavLink>
-              <button className="btn btn-ghost btn-sm" onClick={logout}>Dil ({user.fullName.split(' ')[0]})</button>
+              <NavLink to={homeFor(user.role)} className="link">{user.role === 'admin' ? t('nav.adminPanel') : user.role === 'owner' ? t('nav.ownerPanel') : t('nav.reservations')}</NavLink>
+              <button className="btn btn-ghost btn-sm" onClick={logout}>{t('nav.logout', { name: user.fullName.split(' ')[0] })}</button>
             </>
           ) : (
             <>
-              <NavLink to="/kycu" className="link">Kyçu</NavLink>
-              <Link to="/regjistrohu" className="btn btn-primary btn-sm">Regjistrohu</Link>
+              <NavLink to="/kycu" className="link">{t('nav.login')}</NavLink>
+              <Link to="/regjistrohu" className="btn btn-primary btn-sm">{t('nav.register')}</Link>
             </>
           )}
         </nav>
+        <div className="nav-tools">
+          <LanguageSwitcher />
+          <button className="burger" onClick={() => setOpen(!open)} aria-label={t('nav.menu')} aria-expanded={open} aria-controls="main-nav"><MenuIcon open={open} /></button>
+        </div>
       </div>
     </header>
   );
 }
 
 export function Logo({ light = false }) {
+  const { t } = useTranslation();
   return (
-    <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label="SYSTEM REAL ESTATE - Ballina">
+    <Link to="/" className={`logo ${light ? 'logo-light' : ''}`} aria-label={t('nav.home')}>
       <span className="logo-mark"><svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 32 10l24 22v24H40V38H24v18H8z" fill="currentColor" /></svg></span>
       <span className="logo-text"><b>SYSTEM</b><span>REAL ESTATE</span></span>
     </Link>
@@ -64,31 +71,32 @@ export function Logo({ light = false }) {
 }
 
 export function Footer() {
+  const { t } = useTranslation();
   return (
     <footer className="footer">
       <div className="container footer-grid">
         <section aria-label="SYSTEM REAL ESTATE">
           <Logo light />
-          <p className="footer-slogan">{SLOGAN}</p>
+          <p className="footer-slogan">{t('slogan')}</p>
         </section>
         <section className="footer-about" aria-labelledby="footer-about-title">
-          <h3 id="footer-about-title" className="footer-title">Rreth nesh</h3>
-          <p>Në SYSTEM REAL ESTATE, çdo pronë përfaqëson më shumë se një hapësirë – ajo është një mundësi, një investim dhe një vizion për të ardhmen. Përmes një qasjeje profesionale dhe shërbimit të dedikuar, synojmë të krijojmë standarde të qëndrueshme në tregun imobiliar.</p>
+          <h3 id="footer-about-title" className="footer-title">{t('footer.aboutTitle')}</h3>
+          <p>{t('footer.aboutText')}</p>
         </section>
         <section aria-labelledby="footer-contact-title">
-          <h3 id="footer-contact-title" className="footer-title">Kontakt</h3>
+          <h3 id="footer-contact-title" className="footer-title">{t('footer.contact')}</h3>
           <ul className="footer-list">
             <li><a href="mailto:system.realestate10@gmail.com"><MailIcon /> system.realestate10@gmail.com</a></li>
             <li><a href="tel:+38344673304"><PhoneIcon /> 044 673 304</a></li>
           </ul>
         </section>
         <section aria-labelledby="footer-instagram-title">
-          <h3 id="footer-instagram-title" className="footer-title">Instagram</h3>
+          <h3 id="footer-instagram-title" className="footer-title">{t('footer.instagram')}</h3>
           <a className="footer-instagram" href="https://www.instagram.com/system.realestate/" target="_blank" rel="noopener noreferrer"><span className="footer-social"><InstagramIcon /></span> @system.realestate</a>
         </section>
       </div>
       <div className="container footer-bottom">
-        <p>© {new Date().getFullYear()} SYSTEM REAL ESTATE. Të gjitha të drejtat e rezervuara.</p>
+        <p>© {new Date().getFullYear()} SYSTEM REAL ESTATE. {t('footer.rights')}</p>
       </div>
     </footer>
   );
@@ -110,10 +118,32 @@ function useTableLabels(ref) {
   }, [ref]);
 }
 
+function AlternateLinks() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    params.delete('lang');
+    const rest = params.toString();
+    const url = (code) => `${window.location.origin}${pathname}?${rest ? `${rest}&` : ''}lang=${code}`;
+    const head = document.head;
+    head.querySelectorAll('link[data-alt]').forEach((n) => n.remove());
+    const add = (hreflang, href) => {
+      const link = document.createElement('link');
+      link.rel = 'alternate'; link.hreflang = hreflang; link.href = href; link.dataset.alt = '1';
+      head.appendChild(link);
+    };
+    LANGUAGES.forEach((l) => add(l.code, url(l.code)));
+    add('x-default', url('sq'));
+    return () => head.querySelectorAll('link[data-alt]').forEach((n) => n.remove());
+  }, [pathname, search]);
+  return null;
+}
+
 export function AppLayout() {
   const main = useRef(null);
+  const { i18n } = useTranslation();
   useTableLabels(main);
-  return (<><Navbar /><main ref={main}><Outlet /></main><Footer /></>);
+  return (<><AlternateLinks /><Navbar /><main ref={main} data-lang={i18n.language}><Outlet /></main><Footer /></>);
 }
 
 export function RequireRole({ roles, children }) {

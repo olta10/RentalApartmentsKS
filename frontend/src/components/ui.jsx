@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState } from 'react';
-import { STATUS_LABEL } from '../format';
+import { useTranslation } from 'react-i18next';
+import { statusLabel } from '../format';
 
 const ToastCtx = createContext(() => {});
 export const useToast = () => useContext(ToastCtx);
@@ -9,15 +10,22 @@ export function ToastProvider({ children }) {
   return <ToastCtx.Provider value={show}>{children}{t && <div className={`toast ${t.err ? 'err' : ''}`} role="status">{t.msg}</div>}</ToastCtx.Provider>;
 }
 
-export const Spinner = () => <div className="spinner" role="progressbar" aria-label="Duke ngarkuar" />;
-export const Chip = ({ status }) => <span className={`chip ${status}`}>{STATUS_LABEL[status] || status}</span>;
+export function Spinner() {
+  const { t } = useTranslation();
+  return <div className="spinner" role="progressbar" aria-label={t('common.loading')} />;
+}
+export function Chip({ status }) {
+  useTranslation();
+  return <span className={`chip ${status}`}>{statusLabel(status)}</span>;
+}
 export const ErrorBox = ({ error }) => (error ? <div className="alert alert-error" role="alert">{error}</div> : null);
 
 export function Modal({ title, onClose, children }) {
+  const { t } = useTranslation();
   return (
     <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
-        <div className="row spread"><h3>{title}</h3><button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Mbyll">✕</button></div>
+        <div className="row spread"><h3>{title}</h3><button className="btn btn-ghost btn-sm" onClick={onClose} aria-label={t('common.close')}>✕</button></div>
         {children}
       </div>
     </div>
@@ -25,26 +33,28 @@ export function Modal({ title, onClose, children }) {
 }
 
 export function Pagination({ page, pages, onChange }) {
+  const { t } = useTranslation();
   if (pages <= 1) return null;
   const items = Array.from({ length: pages }, (_, i) => i + 1).filter((p) => p === 1 || p === pages || Math.abs(p - page) <= 1);
   return (
-    <nav className="pagination" aria-label="Faqosja">
-      <button className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>‹ Mbrapa</button>
+    <nav className="pagination" aria-label={t('common.pagination')}>
+      <button className="btn btn-ghost btn-sm" disabled={page <= 1} onClick={() => onChange(page - 1)}>{t('common.previous')}</button>
       {items.map((p, i) => (
         <span key={p} className="row" style={{ gap: '.4rem' }}>
           {i > 0 && p - items[i - 1] > 1 && <span className="muted">…</span>}
           <button className={`btn btn-sm ${p === page ? 'btn-dark' : 'btn-ghost'}`} onClick={() => onChange(p)}>{p}</button>
         </span>
       ))}
-      <button className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>Para ›</button>
+      <button className="btn btn-ghost btn-sm" disabled={page >= pages} onClick={() => onChange(page + 1)}>{t('common.next')}</button>
     </nav>
   );
 }
 
 // Horizontal bars: items = [{label, value, text}]
 export function BarList({ items, accent }) {
+  const { t } = useTranslation();
   const max = Math.max(...items.map((i) => i.value), 1);
-  if (!items.length) return <p className="muted">Nuk ka të dhëna.</p>;
+  if (!items.length) return <p className="muted">{t('common.noData')}</p>;
   return (
     <div className="bars">
       {items.map((i) => (
@@ -60,10 +70,11 @@ export function BarList({ items, accent }) {
 
 // Column chart: items = [{label, value, text}]
 export function Columns({ items }) {
+  const { t } = useTranslation();
   const max = Math.max(...items.map((i) => i.value), 1);
-  if (!items.length) return <p className="muted">Nuk ka të dhëna.</p>;
+  if (!items.length) return <p className="muted">{t('common.noData')}</p>;
   return (
-    <div className="cols" role="img" aria-label="Grafik me kolona">
+    <div className="cols" role="img" aria-label={t('common.chart')}>
       {items.map((i) => (
         <div className="col" key={i.label}>
           <span className="v">{i.text ?? i.value}</span>

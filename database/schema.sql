@@ -7,7 +7,7 @@ CREATE DATABASE IF NOT EXISTS rental_ks CHARACTER SET utf8mb4 COLLATE utf8mb4_un
 USE rental_ks;
 
 SET FOREIGN_KEY_CHECKS = 0;
-DROP TABLE IF EXISTS listing_sources, analytics_ml_ranges, analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
+DROP TABLE IF EXISTS apartment_translations, listing_sources, analytics_ml_ranges, analytics_ml_predictions, analytics_ml_coefficients, analytics_ml_model, processing_runs, analytics_price_comparison, analytics_popular_locations,
   analytics_reservation_stats, analytics_monthly_listings, analytics_city_stats,
   messages, reservations, favorites, apartment_images, apartments, cities, users;
 SET FOREIGN_KEY_CHECKS = 1;
@@ -86,6 +86,15 @@ CREATE TABLE apartment_images (
   KEY idx_img_apt (apartment_id, position),
   UNIQUE KEY uq_img_url (url),
   CONSTRAINT fk_img_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE apartment_translations (
+  apartment_id INT UNSIGNED NOT NULL,
+  lang         CHAR(2) NOT NULL,
+  description  TEXT NOT NULL,
+  updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (apartment_id, lang),
+  CONSTRAINT fk_translation_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 CREATE TABLE listing_sources (

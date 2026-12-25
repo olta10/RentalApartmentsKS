@@ -97,16 +97,26 @@ router.get('/mine', authenticate, requireRole('owner', 'admin'), validate({ quer
   res.json(await searchApartments({ limit: 48, ...req.query }, { publicOnly: false, ownerId: req.user.id }));
 }));
 
-router.get('/:id', optionalAuth, validate({ params: idParam }), asyncHandler(async (req, res) => {
+const detailQuery = z.object({ lang: z.string().max(10).optional() });
+const TRANSLATION_LANGS = ['en', 'de', 'tr', 'fr', 'it'];
+
+router.get('/:id', optionalAuth, validate({ params: idParam, query: detailQuery }), asyncHandler(async (req, res) => {
   const apt = await getApartment(req.params.id);
   if (!apt) throw notFound('Apartamenti nuk u gjet.');
   const canSeeAll = req.user && (req.user.role === 'admin' || req.user.id === apt.owner_id);
   if (!canSeeAll && !isVisible(apt)) throw notFound('Apartamenti nuk u gjet.');
   if (!canSeeAll) await pool.execute('UPDATE apartments SET views = views + 1 WHERE id = ?', [apt.id]);
   const [[fav]] = req.user ? await pool.execute('SELECT COUNT(*) AS n FROM favorites WHERE user_id = ? AND apartment_id = ?', [req.user.id, apt.id]) : [[{ n: 0 }]];
+  let description = apt.description;
+  let descriptionLang = 'sq';
+  const lang = String(req.query.lang || '').toLowerCase();
+  if (TRANSLATION_LANGS.includes(lang)) {
+    const [[tr]] = await pool.execute('SELECT description FROM apartment_translations WHERE apartment_id = ? AND lang = ?', [apt.id, lang]);
+    if (tr) { description = tr.description; descriptionLang = lang; }
+  }
   const { owner_phone: ownerPhone, ...rest } = apt;
   // Contact details are only shown to signed-in users
-  res.json({ apartment: { ...rest, ...(req.user ? { owner_phone: ownerPhone } : {}), is_favorite: fav.n > 0 } });
+  res.json({ apartment: { ...rest, description, description_lang: descriptionLang, ...(req.user ? { owner_phone: ownerPhone } : {}), is_favorite: fav.n > 0 } });
 }));
 
 // ---------- Owner / admin writes ----------

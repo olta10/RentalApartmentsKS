@@ -68,6 +68,16 @@ Real properties are researched from the websites of agencies and stored in `data
 
 Photographs are never copied from other websites. Each listing's gallery contains only its own photos: `apartment_images.url` is unique, so a photo cannot belong to two apartments. Until the photo owner gives written permission, a listing shows the neutral placeholder.
 
+## Languages
+
+The interface is available in Albanian (`sq`, the default), English, German, Turkish, French and Italian, using `i18next` and `react-i18next`. Translations live in `frontend/src/locales/<code>/translation.json`; every user-facing string in the React code goes through them.
+
+- On the first visit the language is taken from the browser (`navigator.languages`); unsupported languages fall back to Albanian. A manual choice in the header selector is stored in `localStorage` (`sre_lang`) and always wins over detection. A link with `?lang=de` is treated as an explicit choice.
+- Switching language re-renders the page in place, updates `<html lang>`, the page title, the meta description and the `hreflang` alternates, and formats numbers, dates and months for the locale. Prices always stay in EUR.
+- Server error messages are mapped to the selected language in `frontend/src/apiErrors.js`; unknown messages are shown as received.
+- Property titles, addresses, names, phone numbers and prices are never translated. Descriptions are stored in Albanian; translations can be added per apartment in the `apartment_translations` table (`apartment_id`, `lang`, `description`, migration `007`). `GET /api/apartments/:id?lang=en` returns the stored translation when it exists and otherwise the original with `description_lang = 'sq'`, and the page then says that the original is shown.
+- To add a language, create its `translation.json` with the same keys, register it in `frontend/src/i18n.js` and add its flag in `frontend/src/components/flags.jsx`. The unit tests fail if any language is missing a key.
+
 ## Maps and locations
 Detail pages and the results page (**Listë / Hartë** switch) use Leaflet with OpenStreetMap tiles. A listing has an exact pin only if its owner set `latitude`/`longitude` (inside Kosovo; both or neither). Otherwise the map shows the city area with a note that the exact location was not provided. For heavy production traffic use a tile provider or your own tile server instead of the public OpenStreetMap servers ([usage policy](https://operations.osmfoundation.org/policies/tiles/)).
 

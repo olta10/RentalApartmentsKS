@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { imgUrl, onImgError } from '../api';
-import { money } from '../format';
+import { cityName, money } from '../format';
 
 
 const KOSOVO_CENTER = [42.6, 20.9];
@@ -23,7 +25,7 @@ function createMap(el, options = {}) {
 }
 
 const pricePin = (a) => L.divIcon({ className: 'pin', iconSize: [0, 0], html: `<span class="pin-price">${money(a.price_monthly)}</span>` });
-const cityPin = (count) => L.divIcon({ className: 'pin', iconSize: [0, 0], html: `<span class="pin-city" title="Vendndodhje e përafërt">${count}</span>` });
+const cityPin = (count) => L.divIcon({ className: 'pin', iconSize: [0, 0], html: `<span class="pin-city" title="${i18n.t('map.approxTitle')}">${count}</span>` });
 const dropPin = () => L.divIcon({
   className: 'pin', iconSize: [0, 0],
   html: '<svg class="pin-drop" width="30" height="40" viewBox="0 0 30 40" aria-hidden="true"><path d="M15 1C7.3 1 1 7.2 1 14.8 1 25 15 39 15 39s14-14 14-24.2C29 7.2 22.7 1 15 1z"/><circle cx="15" cy="14.5" r="5"/></svg>',
@@ -41,22 +43,23 @@ function listingPopup(a, navigate) {
   const img = el('img'); img.alt = ''; img.src = imgUrl(a.cover); img.addEventListener('error', onImgError);
   const body = el('div', 'map-popup-body');
   const place = [a.address, a.neighborhood].filter(Boolean).join(', ');
-  const link = el('a', 'btn btn-primary btn-sm', 'Shiko banesën'); link.href = `/banesat/${a.id}`;
+  const link = el('a', 'btn btn-primary btn-sm', i18n.t('map.viewApartment')); link.href = `/banesat/${a.id}`;
   link.addEventListener('click', (e) => { e.preventDefault(); navigate(`/banesat/${a.id}`); });
-  body.append(el('strong', null, `${money(a.price_monthly)} / muaj`), el('span', 'map-popup-title', a.title), el('span', 'map-popup-addr', place), link);
+  body.append(el('strong', null, `${money(a.price_monthly)} ${i18n.t('common.perMonth')}`), el('span', 'map-popup-title', a.title), el('span', 'map-popup-addr', place), link);
   root.append(img, body);
   return root;
 }
 
 function cityPopup(city, count, navigate) {
   const body = el('div', 'map-popup-body');
-  const link = el('a', 'btn btn-primary btn-sm', 'Shiko banesat'); link.href = `/banesat?city=${encodeURIComponent(city)}`;
+  const link = el('a', 'btn btn-primary btn-sm', i18n.t('map.viewApartments')); link.href = `/banesat?city=${encodeURIComponent(city)}`;
   link.addEventListener('click', (e) => { e.preventDefault(); navigate(`/banesat?city=${encodeURIComponent(city)}`); });
-  body.append(el('strong', null, `${count} ${count === 1 ? 'banesë' : 'banesa'} në ${city}`), el('span', 'map-popup-addr', 'Vendndodhja e saktë nuk është dhënë: shfaqet qendra e qytetit.'), link);
+  body.append(el('strong', null, i18n.t('map.cityPopup', { count, city: cityName(city) })), el('span', 'map-popup-addr', i18n.t('map.cityPopupNote')), link);
   return body;
 }
 
 export function LocationMap({ apt }) {
+  const { t, i18n: inst } = useTranslation();
   const ref = useRef(null);
   useEffect(() => {
     const exact = hasPoint(apt);
@@ -69,11 +72,12 @@ export function LocationMap({ apt }) {
       L.marker(centre, { icon: cityPin('•'), keyboard: false, interactive: false }).addTo(map);
     }
     return () => map.remove();
-  }, [apt]);
-  return <div ref={ref} className="map" role="region" aria-label={`Harta e vendndodhjes: ${apt.neighborhood}, ${apt.city}`} />;
+  }, [apt, inst.language]);
+  return <div ref={ref} className="map" role="region" aria-label={t('location.mapLabel', { place: `${apt.neighborhood}, ${cityName(apt.city)}` })} />;
 }
 
 export function ResultsMap({ apartments, cities }) {
+  const { t, i18n: inst } = useTranslation();
   const navigate = useNavigate();
   const ref = useRef(null);
   useEffect(() => {
@@ -90,15 +94,16 @@ export function ResultsMap({ apartments, cities }) {
     for (const [cityId, count] of approximate) {
       const c = cities.find((x) => x.id === cityId);
       if (c?.latitude == null) continue;
-      L.marker([c.latitude, c.longitude], { icon: cityPin(count), title: `${c.name}: ${count}` }).bindPopup(cityPopup(c.name, count, navigate), { minWidth: 220 }).addTo(layer);
+      L.marker([c.latitude, c.longitude], { icon: cityPin(count), title: `${cityName(c.name)}: ${count}` }).bindPopup(cityPopup(c.name, count, navigate), { minWidth: 220 }).addTo(layer);
     }
     if (layer.getLayers().length) map.fitBounds(layer.getBounds().pad(0.25), { maxZoom: 14 });
     return () => map.remove();
-  }, [apartments, cities, navigate]);
-  return <div ref={ref} className="map map-tall" role="region" aria-label="Harta e rezultateve" />;
+  }, [apartments, cities, navigate, inst.language]);
+  return <div ref={ref} className="map map-tall" role="region" aria-label={t('list.resultsMapLabel')} />;
 }
 
 export function LocationPicker({ value, center, onChange }) {
+  const { t } = useTranslation();
   const ref = useRef(null);
   const state = useRef({});
   const emit = useRef(onChange); emit.current = onChange;
@@ -128,5 +133,5 @@ export function LocationPicker({ value, center, onChange }) {
     }
   }, [value.latitude, value.longitude, center?.[0], center?.[1]]);
 
-  return <div ref={ref} className="map map-picker" role="region" aria-label="Zgjidh vendndodhjen e saktë në hartë" />;
+  return <div ref={ref} className="map map-picker" role="region" aria-label={t('map.pickerLabel')} />;
 }

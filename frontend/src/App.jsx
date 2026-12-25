@@ -1,5 +1,6 @@
 import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppLayout, RequireRole } from './components/Layout';
 import Home from './pages/Home';
 import Apartments from './pages/Apartments';
@@ -10,10 +11,15 @@ import Messages from './pages/Messages';
 import RenterDashboard from './pages/RenterDashboard';
 import OwnerDashboard from './pages/OwnerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
+import { useTitle } from './useTitle';
 
-const NotFound = () => (
-  <div className="container center section" style={{ minHeight: '50vh' }}><h1>404</h1><p className="muted">Faqja që kërkoni nuk ekziston.</p><Link className="btn btn-primary" to="/">Kthehu në ballinë</Link></div>
-);
+function NotFound() {
+  const { t } = useTranslation();
+  useTitle(t('meta.notFoundTitle'));
+  return (
+    <div className="container center section" style={{ minHeight: '50vh' }}><h1>404</h1><p className="muted">{t('notFound.text')}</p><Link className="btn btn-primary" to="/">{t('notFound.home')}</Link></div>
+  );
+}
 
 function ScrollTop() { const { pathname } = useLocation(); useEffect(() => { window.scrollTo(0, 0); }, [pathname]); return null; }
 

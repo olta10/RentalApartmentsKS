@@ -1,8 +1,11 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const BRAND = 'SYSTEM REAL ESTATE';
-export const SLOGAN = 'Më shumë se një pronë, një mundësi e re.';
 
 export function useTitle(title) {
-  useEffect(() => { document.title = title ? `${title} — ${BRAND}` : `${BRAND} — Banesa me qira në Kosovë`; }, [title]);
+  const { t, i18n } = useTranslation();
+  useEffect(() => {
+    document.title = title ? `${title} — ${BRAND}` : `${BRAND} — ${t('meta.defaultTitle')}`;
+  }, [title, t, i18n.language]);
 }

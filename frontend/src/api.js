@@ -1,3 +1,6 @@
+import i18n from './i18n';
+import { translateDetails, translateMessage } from './apiErrors';
+
 const BASE = import.meta.env.VITE_API_URL || '';
 const TOKEN_KEY = 'sre_token';
 
@@ -22,13 +25,13 @@ export async function api(path, { method = 'GET', body, form, params } = {}) {
   try {
     res = await fetch(`${BASE}/api${path}${qs}`, { method, headers, body: form || (body ? JSON.stringify(body) : undefined) });
   } catch {
-    throw new ApiError('Nuk u lidh me serverin. Provoni përsëri.', 0);
+    throw new ApiError(i18n.t('common.serverUnreachable'), 0);
   }
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const detail = data.details?.map((d) => d.message).join(' ');
-    throw new ApiError(detail || data.error || 'Ndodhi një gabim.', res.status, data.details);
+    const detail = data.details?.length ? translateDetails(data.details) : null;
+    throw new ApiError(detail || translateMessage(data.error) || i18n.t('common.genericError'), res.status, data.details);
   }
   return data;
 }

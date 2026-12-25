@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { api, imgUrl, onImgError } from '../api';
-import { dateFmt, money, money2, TYPE_LABEL, bedroomsLabel } from '../format';
+import { translateMessage } from '../apiErrors';
+import { bedroomsLabel, cityName, dateFmt, money, money2, TYPES, typeLabel } from '../format';
 import { Chip, ErrorBox, Modal, Spinner, useToast } from '../components/ui';
 import { useTitle } from '../useTitle';
 
@@ -10,6 +12,7 @@ const LocationPicker = lazy(() => import('../components/maps').then((m) => ({ de
 const BLANK = { latitude: null, longitude: null, title: '', description: '', cityId: '', neighborhood: '', address: '', priceMonthly: '', bedrooms: 1, bathrooms: 1, areaM2: '', type: 'apartment', furnished: false, isAvailable: true };
 
 function ListingForm({ apt, cities, onClose, onSaved }) {
+  const { t } = useTranslation();
   const toast = useToast();
   const editing = !!apt;
   const [f, setF] = useState(apt ? {
@@ -23,7 +26,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
   const [est, setEst] = useState(null);
   const suggest = async () => {
     const city = cities.find((c) => String(c.id) === String(f.cityId));
-    if (!city || !f.areaM2) { setEst({ error: 'Zgjidhni qytetin dhe shkruani sipërfaqen për të marrë një sugjerim.' }); return; }
+    if (!city || !f.areaM2) { setEst({ error: t('owner.suggestNeed') }); return; }
     try {
       const q = new URLSearchParams({ city: city.name, type: f.type, bedrooms: f.bedrooms, areaM2: f.areaM2 });
       setEst(await api(`/analytics/price-estimate?${q}`));
@@ -46,7 +49,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
     try {
       const r = editing ? await api(`/apartments/${apt.id}`, { method: 'PUT', body }) : await api('/apartments', { method: 'POST', body });
       if (files.length) await upload(r.apartment.id, files);
-      toast(editing ? 'Njoftimi u përditësua.' : 'Njoftimi u krijua dhe pret aprovimin e administratorit.');
+      toast(editing ? t('owner.updated') : t('owner.created'));
       onSaved();
     } catch (x) { setErr(x.message); } finally { setBusy(false); }
   };
@@ -56,58 +59,59 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
   };
 
   return (
-    <Modal title={editing ? 'Ndrysho njoftimin' : 'Njoftim i ri'} onClose={onClose}>
+    <Modal title={editing ? t('owner.formEdit') : t('owner.formNew')} onClose={onClose}>
       <form className="stack" onSubmit={submit}>
         <div className="form-grid">
-          <div className="full"><label htmlFor="t">Titulli</label><input id="t" className="input" required minLength={5} maxLength={160} value={f.title} onChange={set('title')} /></div>
-          <div><label htmlFor="c">Qyteti</label><select id="c" className="input" required value={f.cityId} onChange={set('cityId')}><option value="">Zgjidh...</option>{cities.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></div>
-          <div><label htmlFor="n">Lagjja</label><input id="n" className="input" required value={f.neighborhood} onChange={set('neighborhood')} /></div>
-          <div className="full"><label htmlFor="a">Adresa</label><input id="a" className="input" value={f.address} onChange={set('address')} /></div>
+          <div className="full"><label htmlFor="t">{t('owner.fTitle')}</label><input id="t" className="input" required minLength={5} maxLength={160} value={f.title} onChange={set('title')} /></div>
+          <div><label htmlFor="c">{t('owner.fCity')}</label><select id="c" className="input" required value={f.cityId} onChange={set('cityId')}><option value="">{t('common.chooseOne')}</option>{cities.map((c) => <option key={c.id} value={c.id}>{cityName(c.name)}</option>)}</select></div>
+          <div><label htmlFor="n">{t('owner.fNeighborhood')}</label><input id="n" className="input" required value={f.neighborhood} onChange={set('neighborhood')} /></div>
+          <div className="full"><label htmlFor="a">{t('owner.fAddress')}</label><input id="a" className="input" value={f.address} onChange={set('address')} /></div>
           <div className="full">
-            <span className="label-like">Vendndodhja e saktë në hartë (opsionale)</span>
-            <p className="small muted" style={{ margin: '0 0 .5rem' }}>Klikoni në hartë ose tërhiqni pikën për të shënuar ku ndodhet banesa. Pa këtë, vizitorët shohin vetëm qytetin.</p>
-            <Suspense fallback={<div className="map map-picker map-loading">Duke ngarkuar hartën…</div>}>
+            <span className="label-like">{t('owner.fExact')}</span>
+            <p className="small muted" style={{ margin: '0 0 .5rem' }}>{t('owner.fExactHint')}</p>
+            <Suspense fallback={<div className="map map-picker map-loading">{t('common.mapLoading')}</div>}>
               <LocationPicker value={{ latitude: f.latitude, longitude: f.longitude }} center={cityCenter} onChange={(c) => setF((prev) => ({ ...prev, ...c }))} />
             </Suspense>
             <div className="row" style={{ marginTop: '.5rem' }}>
               {f.latitude != null
-                ? <><span className="small muted">Pika e zgjedhur: {f.latitude}, {f.longitude}</span><button type="button" className="btn btn-ghost btn-sm" onClick={() => setF((prev) => ({ ...prev, latitude: null, longitude: null }))}>Hiq vendndodhjen</button></>
-                : <span className="small muted">Nuk është zgjedhur asnjë pikë.</span>}
+                ? <><span className="small muted">{t('owner.pointChosen', { lat: f.latitude, lon: f.longitude })}</span><button type="button" className="btn btn-ghost btn-sm" onClick={() => setF((prev) => ({ ...prev, latitude: null, longitude: null }))}>{t('owner.removePoint')}</button></>
+                : <span className="small muted">{t('owner.noPoint')}</span>}
             </div>
           </div>
-          <div><label htmlFor="p">Çmimi mujor (€)</label><input id="p" className="input" type="number" min="1" step="1" required value={f.priceMonthly} onChange={set('priceMonthly')} /></div>
+          <div><label htmlFor="p">{t('owner.fPrice')}</label><input id="p" className="input" type="number" min="1" step="1" required value={f.priceMonthly} onChange={set('priceMonthly')} /></div>
           <div className="full">
-            <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>Sugjero çmimin (model ML)</button>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={suggest}>{t('owner.suggest')}</button>
             {est?.error && <p className="small muted">{est.error}</p>}
-            {est && !est.error && !est.available && <p className="small muted">Modeli ende nuk është trajnuar (ekzekutoni punën Spark).</p>}
-            {est?.available && est.reliable === false && <p className="small muted">Kujdes: {est.reason}</p>}
-            {est?.available && est.reliable !== false && <p className="small">Çmimi i sugjeruar: <strong>{est.estimate} €</strong> (diapazoni tipik {est.low}–{est.high} €, modeli u trajnua me {est.trainedOn} njoftime, R² = {Number(est.r2).toFixed(2)}). Është vetëm sugjerim, ju vendosni çmimin.</p>}
+            {est && !est.error && !est.available && <p className="small muted">{t('owner.suggestUntrained')}</p>}
+            {est?.available && est.reliable === false && <p className="small muted">{t('owner.suggestCaution', { reason: translateMessage(est.reason) })}</p>}
+            {est?.available && est.reliable !== false && <p className="small">{t('owner.suggestResult', { estimate: est.estimate, low: est.low, high: est.high, trained: est.trainedOn, r2: Number(est.r2).toFixed(2) })}</p>}
           </div>
-          <div><label htmlFor="m2">Sipërfaqja (m²)</label><input id="m2" className="input" type="number" min="1" required value={f.areaM2} onChange={set('areaM2')} /></div>
-          <div><label htmlFor="b">Dhoma gjumi (0 = studio)</label><input id="b" className="input" type="number" min="0" max="20" required value={f.bedrooms} onChange={set('bedrooms')} /></div>
-          <div><label htmlFor="ba">Banjo</label><input id="ba" className="input" type="number" min="0" max="10" required value={f.bathrooms} onChange={set('bathrooms')} /></div>
-          <div><label htmlFor="ty">Lloji</label><select id="ty" className="input" value={f.type} onChange={set('type')}>{Object.entries(TYPE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+          <div><label htmlFor="m2">{t('owner.fArea')}</label><input id="m2" className="input" type="number" min="1" required value={f.areaM2} onChange={set('areaM2')} /></div>
+          <div><label htmlFor="b">{t('owner.fBedrooms')}</label><input id="b" className="input" type="number" min="0" max="20" required value={f.bedrooms} onChange={set('bedrooms')} /></div>
+          <div><label htmlFor="ba">{t('owner.fBathrooms')}</label><input id="ba" className="input" type="number" min="0" max="10" required value={f.bathrooms} onChange={set('bathrooms')} /></div>
+          <div><label htmlFor="ty">{t('owner.fType')}</label><select id="ty" className="input" value={f.type} onChange={set('type')}>{TYPES.map((k) => <option key={k} value={k}>{typeLabel(k)}</option>)}</select></div>
           <div className="row" style={{ alignItems: 'center', gap: '1.2rem', minHeight: 'var(--tap)' }}>
-            <label style={{ margin: 0 }}><input type="checkbox" checked={f.furnished} onChange={set('furnished')} /> I mobiluar</label>
-            {editing && <label style={{ margin: 0 }}><input type="checkbox" checked={f.isAvailable} onChange={set('isAvailable')} /> I disponueshëm</label>}
+            <label style={{ margin: 0 }}><input type="checkbox" checked={f.furnished} onChange={set('furnished')} /> {t('owner.fFurnished')}</label>
+            {editing && <label style={{ margin: 0 }}><input type="checkbox" checked={f.isAvailable} onChange={set('isAvailable')} /> {t('owner.fAvailable')}</label>}
           </div>
-          <div className="full"><label htmlFor="d">Përshkrimi</label><textarea id="d" className="input" required minLength={20} maxLength={5000} value={f.description} onChange={set('description')} /></div>
+          <div className="full"><label htmlFor="d">{t('owner.fDescription')}</label><textarea id="d" className="input" required minLength={20} maxLength={5000} value={f.description} onChange={set('description')} /></div>
           <div className="full">
-            <label htmlFor="img">Fotografitë (JPG, PNG, WEBP · maks. 5 MB secila)</label>
-            {editing && images.length > 0 && <div className="upload-grid" style={{ marginBottom: '.6rem' }}>{images.map((im) => <div className="thumb" key={im.id}><img src={imgUrl(im.url)} alt="" onError={onImgError} /><button type="button" onClick={() => removeImage(im.id)} aria-label="Fshij fotografinë">×</button></div>)}</div>}
+            <label htmlFor="img">{t('owner.fPhotos')}</label>
+            {editing && images.length > 0 && <div className="upload-grid" style={{ marginBottom: '.6rem' }}>{images.map((im) => <div className="thumb" key={im.id}><img src={imgUrl(im.url)} alt="" onError={onImgError} /><button type="button" onClick={() => removeImage(im.id)} aria-label={t('owner.removePhoto')}>×</button></div>)}</div>}
             <input id="img" className="input" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={(e) => setFiles([...e.target.files])} />
-            {files.length > 0 && <p className="small muted">{files.length} fotografi gati për ngarkim.</p>}
+            {files.length > 0 && <p className="small muted">{t('owner.filesReady', { count: files.length })}</p>}
           </div>
         </div>
         <ErrorBox error={err} />
-        <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn btn-ghost" onClick={onClose}>Anulo</button><button className="btn btn-primary" disabled={busy}>{busy ? 'Duke ruajtur...' : 'Ruaj'}</button></div>
+        <div className="row" style={{ justifyContent: 'flex-end' }}><button type="button" className="btn btn-ghost" onClick={onClose}>{t('common.cancel')}</button><button className="btn btn-primary" disabled={busy}>{busy ? t('common.saving') : t('common.save')}</button></div>
       </form>
     </Modal>
   );
 }
 
 export default function OwnerDashboard() {
-  useTitle('Paneli i pronarit');
+  const { t } = useTranslation();
+  useTitle(t('meta.ownerTitle'));
   const toast = useToast();
   const [tab, setTab] = useState('listings');
   const [apts, setApts] = useState(null);
@@ -123,11 +127,11 @@ export default function OwnerDashboard() {
 
   const edit = async (a) => { const r = await api(`/apartments/${a.id}`); setForm(r.apartment); };
   const remove = async (a) => {
-    if (!window.confirm(`Të fshihet njoftimi "${a.title}"? Ky veprim nuk kthehet.`)) return;
-    try { await api(`/apartments/${a.id}`, { method: 'DELETE' }); toast('Njoftimi u fshi.'); load(); } catch (e) { toast(e.message, true); }
+    if (!window.confirm(t('owner.confirmDelete', { title: a.title }))) return;
+    try { await api(`/apartments/${a.id}`, { method: 'DELETE' }); toast(t('owner.deleted')); load(); } catch (e) { toast(e.message, true); }
   };
   const decide = async (id, status) => {
-    try { await api(`/reservations/${id}/status`, { method: 'PATCH', body: { status } }); toast(status === 'accepted' ? 'Rezervimi u pranua.' : 'Rezervimi u refuzua.'); load(); } catch (e) { toast(e.message, true); }
+    try { await api(`/reservations/${id}/status`, { method: 'PATCH', body: { status } }); toast(status === 'accepted' ? t('owner.accepted') : t('owner.rejected')); load(); } catch (e) { toast(e.message, true); }
   };
 
   const pending = reqs?.filter((r) => r.status === 'pending').length ?? 0;
@@ -135,42 +139,42 @@ export default function OwnerDashboard() {
   return (
     <div className="container dash">
       <div className="dash-head">
-        <div><h1>Paneli i pronarit</h1><p className="muted">Menaxhoni njoftimet dhe kërkesat për rezervim.</p></div>
-        <button className="btn btn-primary" onClick={() => setForm('new')}>+ Njoftim i ri</button>
+        <div><h1>{t('owner.title')}</h1><p className="muted">{t('owner.subtitle')}</p></div>
+        <button className="btn btn-primary" onClick={() => setForm('new')}>{t('owner.newListing')}</button>
       </div>
       <div className="dash-shell has-side">
-      <aside className="dash-side"><span className="side-title">Menaxhimi</span>
+      <aside className="dash-side"><span className="side-title">{t('owner.manage')}</span>
       <div className="tabs" role="tablist" aria-orientation="vertical">
-        <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'on' : ''} onClick={() => setTab('listings')}>Njoftimet e mia</button>
-        <button role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>Kërkesat për rezervim {pending > 0 && <span className="badge-dot">{pending}</span>}</button>
+        <button role="tab" aria-selected={tab === 'listings'} className={tab === 'listings' ? 'on' : ''} onClick={() => setTab('listings')}>{t('owner.tabListings')}</button>
+        <button role="tab" aria-selected={tab === 'requests'} className={tab === 'requests' ? 'on' : ''} onClick={() => setTab('requests')}>{t('owner.tabRequests')} {pending > 0 && <span className="badge-dot">{pending}</span>}</button>
       </div></aside>
       <div className="dash-main">
       <div className="kpis">
-        <div className="kpi"><span>Njoftime</span><strong>{apts?.length ?? '…'}</strong></div>
-        <div className="kpi"><span>Të publikuara</span><strong>{apts ? apts.filter((a) => a.status === 'approved').length : '…'}</strong></div>
-        <div className="kpi"><span>Në pritje aprovimi</span><strong>{apts ? apts.filter((a) => a.status === 'pending').length : '…'}</strong></div>
-        <div className="kpi"><span>Kërkesa të reja</span><strong>{reqs ? pending : '…'}</strong></div>
+        <div className="kpi"><span>{t('owner.kpiListings')}</span><strong>{apts?.length ?? '…'}</strong></div>
+        <div className="kpi"><span>{t('owner.kpiPublished')}</span><strong>{apts ? apts.filter((a) => a.status === 'approved').length : '…'}</strong></div>
+        <div className="kpi"><span>{t('owner.kpiPendingApproval')}</span><strong>{apts ? apts.filter((a) => a.status === 'pending').length : '…'}</strong></div>
+        <div className="kpi"><span>{t('owner.kpiNewRequests')}</span><strong>{reqs ? pending : '…'}</strong></div>
       </div>
 
       {tab === 'listings' && (!apts ? <Spinner /> : !apts.length ? (
-        <div className="empty"><h3>Ende nuk keni njoftime</h3><p className="muted">Krijoni njoftimin e parë për të arritur qiramarrësit.</p><button className="btn btn-primary" onClick={() => setForm('new')}>Krijo njoftim</button></div>
+        <div className="empty"><h3>{t('owner.noListingsTitle')}</h3><p className="muted">{t('owner.noListingsText')}</p><button className="btn btn-primary" onClick={() => setForm('new')}>{t('owner.createListing')}</button></div>
       ) : (
         <div className="panel table-wrap"><table>
-          <thead><tr><th>Njoftimi</th><th className="num">Çmimi</th><th>Statusi</th><th className="num">Shikime</th><th /></tr></thead>
+          <thead><tr><th>{t('owner.colListing')}</th><th className="num">{t('owner.colPrice')}</th><th>{t('owner.colStatus')}</th><th className="num">{t('owner.colViews')}</th><th /></tr></thead>
           <tbody>{apts.map((a) => (
             <tr key={a.id}>
-              <td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" onError={onImgError} /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {a.city} · {bedroomsLabel(a.bedrooms)} · {a.area_m2} m²</div></div></Link></td>
+              <td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" onError={onImgError} /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {cityName(a.city)} · {bedroomsLabel(a.bedrooms)} · {a.area_m2} m²</div></div></Link></td>
               <td className="num">{money(a.price_monthly)}</td>
-              <td><Chip status={a.status} />{!a.is_available && <span className="chip" style={{ marginLeft: 6 }}>Jo i lirë</span>}</td>
+              <td><Chip status={a.status} />{!a.is_available && <span className="chip" style={{ marginLeft: 6 }}>{t('owner.notFree')}</span>}</td>
               <td className="num">{a.views}</td>
-              <td><div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-ghost btn-sm" onClick={() => edit(a)}>Ndrysho</button><button className="btn btn-danger btn-sm" onClick={() => remove(a)}>Fshij</button></div></td>
+              <td><div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-ghost btn-sm" onClick={() => edit(a)}>{t('common.edit')}</button><button className="btn btn-danger btn-sm" onClick={() => remove(a)}>{t('common.delete')}</button></div></td>
             </tr>))}</tbody>
         </table></div>
       ))}
 
-      {tab === 'requests' && (!reqs ? <Spinner /> : !reqs.length ? <div className="empty"><p className="muted">Nuk ka kërkesa për rezervim ende.</p></div> : (
+      {tab === 'requests' && (!reqs ? <Spinner /> : !reqs.length ? <div className="empty"><p className="muted">{t('owner.noRequests')}</p></div> : (
         <div className="panel table-wrap"><table>
-          <thead><tr><th>Banesa</th><th>Qiramarrësi</th><th>Datat</th><th className="num">Totali</th><th>Statusi</th><th /></tr></thead>
+          <thead><tr><th>{t('owner.colApartment')}</th><th>{t('owner.colRenter')}</th><th>{t('owner.colDates')}</th><th className="num">{t('owner.colTotal')}</th><th>{t('owner.colStatus')}</th><th /></tr></thead>
           <tbody>{reqs.map((r) => (
             <tr key={r.id}>
               <td><div className="mini-apt"><img src={imgUrl(r.cover)} alt="" onError={onImgError} /><strong>{r.apartment_title.slice(0, 40)}</strong></div></td>
@@ -178,7 +182,7 @@ export default function OwnerDashboard() {
               <td>{dateFmt(r.start_date)} → {dateFmt(r.end_date)}</td>
               <td className="num">{money2(r.total_price)}</td>
               <td><Chip status={r.status} /></td>
-              <td>{r.status === 'pending' && <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-success btn-sm" onClick={() => decide(r.id, 'accepted')}>Prano</button><button className="btn btn-danger btn-sm" onClick={() => decide(r.id, 'rejected')}>Refuzo</button></div>}</td>
+              <td>{r.status === 'pending' && <div className="row" style={{ flexWrap: 'nowrap' }}><button className="btn btn-success btn-sm" onClick={() => decide(r.id, 'accepted')}>{t('owner.accept')}</button><button className="btn btn-danger btn-sm" onClick={() => decide(r.id, 'rejected')}>{t('owner.reject')}</button></div>}</td>
             </tr>))}</tbody>
         </table></div>
       ))}
