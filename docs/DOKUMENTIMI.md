@@ -47,8 +47,8 @@ Qiraja e banesave në Kosovë shpesh bëhet përmes njoftimeve të shpërndara (
 | Siguria | Fjalëkalimet nuk ruhen në tekst të qartë; qasja sipas roleve; mbrojtje nga SQL injection | bcrypt (kosto 10), JWT, RBAC, pyetje të parametrizuara — shih 2.6 |
 | Performanca | Kërkimi sipas qytetit dhe çmimit të jetë i shpejtë edhe me qindra mijëra rreshta | Indeks `idx_apt_city_price`: 3–5 ms kundrejt 64–122 ms pa indeks (100 000 rreshta, MySQL 8.0, tri ekzekutime) |
 | Besueshmëria | Dështimi i Kafka-s nuk duhet ta prishë API-n; operacionet e shumëfishta janë atomike | Publikimi i ngjarjeve nuk bllokon përgjigjen (test); Spark shkruan rezultatet në një transaksion; `/api/health` kontrollon bazën |
-| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 108 teste backend + 18 Spark + 23 frontend + 5 suite E2E në shfletues; Docker, CI |
-| Përdorshmëria | UI në gjashtë gjuhë (shqip si gjuhë kryesore, anglisht, gjermanisht, turqisht, frëngjisht, italisht), e përshtatshme për telefon | Faqet kontrolluar në 3 madhësi ekrani; suite `i18n.mjs` kontrollon çdo faqe në të gjashtë gjuhët |
+| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 112 teste backend + 18 Spark + 17 frontend + 5 suite E2E në shfletues; Docker, CI |
+| Përdorshmëria | UI në tri gjuhë (shqip si gjuhë kryesore, anglisht dhe gjermanisht), e përshtatshme për telefon | Faqet kontrolluar në 3 madhësi ekrani; suite `i18n.mjs` kontrollon çdo faqe në të tri gjuhët |
 | Integriteti i të dhënave | Të dhëna të pavlefshme të mos hyjnë në bazë | CHECK, UNIQUE, FK, validim me zod — shih 2.3 |
 
 ---
@@ -191,7 +191,7 @@ Tabelat e analitikës (`analytics_*`, `analytics_ml_*`, `processing_runs`) **nuk
 |---|---|
 | Çelësa primarë / të huaj | 12 FK; `ON DELETE CASCADE` për fotografi/përkthime/preferime/rezervime/burime, `RESTRICT` për qytetin, `SET NULL` për mesazhin pa banesë |
 | UNIQUE | `users.email`, `cities.name`, `apartment_images.url` (një fotografi, një banesë), `listing_sources.source_url` |
-| CHECK | 8 kufizime: `price_monthly > 0`, `area_m2 > 0`, `bedrooms <= 20`, `end_date > start_date`, `total_price >= 0`, `sender_id <> recipient_id`, format email, çifti latitude/longitude |
+| CHECK | 9 kufizime: `price_monthly > 0`, `area_m2 > 0`, `bedrooms <= 20`, `end_date > start_date`, `total_price >= 0`, `sender_id <> recipient_id`, format email, çifti latitude/longitude, gjuha e përkthimit (`en`/`de`) |
 | ENUM | roli, lloji i banesës, statuset |
 | Validim në server | zod në çdo rrugë (lloje, gjatësi, intervale) |
 
@@ -261,6 +261,8 @@ Pyetja përfaqësuese: kërkim i banesave sipas qytetit dhe diapazonit të çmim
 |---|---|---|---|
 | Qyteti + diapazon çmimi | 64 – 122 ms (p95 97 – 161 ms) | 3.0 – 5.0 ms (p95 4.8 – 13.8 ms) | ≈ 20× |
 
+Matje e ngarkesës në Docker Compose (26.12.2026, `autocannon`, 20 lidhje, një backend, nga brenda rrjetit): kërkimi sipas qytetit 412–530 kërkesa/s, mediana 33–44 ms, pa gabime; matja është më e ulët se ajo e dhjetorit në Kubernetes sepse kompjuteri sot është vetë më i ngadaltë (edhe `/api/health` jep vetëm 1 118 kërkesa/s), dhe shifrat e dhjetorit nuk u riprodhuan (detajet te [TESTING.md](TESTING.md)).
+
 Indekse të tjera të justifikuara nga pyetjet: `(status, is_available, created_at)` për listën publike, `(apartment_id, start_date, end_date)` për kontrollin e mbivendosjes, `(recipient_id, is_read, created_at)` për mesazhet, FULLTEXT për kërkim me tekst. Faqosja kufizon rezultatet (≤ 48).
 
 ### Pengesat e identifikuara
@@ -326,7 +328,7 @@ Strategjia: teste automatike API me bazë reale (`rental_ks_test`, e rindërtuar
 | 33 | 55 hyrje të njëpasnjëshme | 50 × 401, pastaj 5 × 429 | ✔ |
 
 ### Rezultatet e ekzekutimit
-Backend 107 kaluan + 1 i anashkaluar (108 gjithsej; testi i integrimit me Kafka kërkon `KAFKA_INTEGRATION=true` dhe kaloi 4/4 kur u ekzekutua me brokerin real); Spark 18/18; frontend 23/23 (+ build); suite E2E në shfletues: `smoke` 14, `pages` 21, `features` 48, `real-listings` 82, `i18n` 104. Docker Compose u ekzekutua me kodin aktual; Kubernetes u validua me kubeconform (15/15 burime të vlefshme) dhe u vendos realisht në dhjetor 2026, por nuk u vendos përsëri më 26.12.2026.
+Backend 111 kaluan + 1 i anashkaluar (112 gjithsej; testi i integrimit me Kafka kërkon `KAFKA_INTEGRATION=true` dhe kaloi 4/4 kur u ekzekutua me brokerin real); Spark 18/18; frontend 17/17 (+ build); suite E2E në shfletues: `smoke` 14, `pages` 21, `features` 48, `real-listings` 82, `i18n` 66. Docker Compose u ekzekutua me kodin aktual; Kubernetes u validua me kubeconform (15/15 burime të vlefshme) dhe u vendos realisht në dhjetor 2026, por nuk u vendos përsëri më 26.12.2026.
 
 ### Gabimet e gjetura dhe trajtimi
 Lista e plotë është në [TESTING.md](TESTING.md#defects-found-by-testing-and-fixed). Shembuj: telefoni i pronarit i ekspozuar vizitorëve (u rregullua + test regresioni); Spark 4 prishej nga një datë e keqe (u zëvendësua me `try_to_timestamp`); faqja e adminit dilte jashtë ekranit në telefon (u rregullua me grid `minmax(0,1fr)`); backend-i nuk lidhej me MySQL 8 në Docker (u rregullua me `mysql_native_password`, dhe health check u bë që të kontrollojë bazën).

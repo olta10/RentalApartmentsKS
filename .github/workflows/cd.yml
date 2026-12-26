@@ -1,0 +1,30 @@
+name: CD
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish-images:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push the three images
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          TAG=${GITHUB_REF_NAME//\//-}
+          for svc in backend frontend spark; do
+            IMAGE=ghcr.io/$OWNER/rental-ks-$svc
+            docker build -f $svc/Dockerfile -t $IMAGE:$TAG -t $IMAGE:latest .
+            docker push $IMAGE:$TAG
+            docker push $IMAGE:latest
+          done

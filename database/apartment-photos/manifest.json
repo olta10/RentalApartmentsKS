@@ -1,0 +1,57 @@
+[
+  {
+    "folder": "ASR/ASR-Emshir",
+    "sourceReference": "ASR-145",
+    "publish": false
+  },
+  {
+    "folder": "ASR/ASR-Prishtina-e-Re",
+    "sourceReference": "ASR-3528",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Dardania-45m2",
+    "sourceReference": "DIRA-18593",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Muhaxheret-55m2",
+    "sourceReference": "DIRA-22573",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Fushe-Kosove-86m2",
+    "sourceReference": "DIRA-80801",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Mati-1-83m2",
+    "sourceReference": "DIRA-00944",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Mati-2-75m2",
+    "sourceReference": "DIRA-00259",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Veternik-136m2",
+    "sourceReference": "DIRA-92169",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Fushe-Kosove-75m2",
+    "sourceReference": "DIRA-94145",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Fushe-Kosove-94m2",
+    "sourceReference": "DIRA-41258",
+    "publish": true
+  },
+  {
+    "folder": "DIRA/DIRA-Tophane-55m2",
+    "sourceReference": "DIRA-64461",
+    "publish": true
+  }
+]

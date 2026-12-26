@@ -29,28 +29,6 @@ const FLAGS = {
       <rect y="13.33" width="30" height="6.67" fill="#ffce00" />
     </Flag>
   ),
-  tr: () => (
-    <Flag>
-      <rect width="30" height="20" fill="#e30a17" />
-      <circle cx="11" cy="10" r="5" fill="#fff" />
-      <circle cx="12.3" cy="10" r="4" fill="#e30a17" />
-      <path d="m17.5 10 3.2-1.1-2 2.7v-3.2l2 2.7z" fill="#fff" />
-    </Flag>
-  ),
-  fr: () => (
-    <Flag>
-      <rect width="10" height="20" fill="#0055a4" />
-      <rect x="10" width="10" height="20" fill="#fff" />
-      <rect x="20" width="10" height="20" fill="#ef4135" />
-    </Flag>
-  ),
-  it: () => (
-    <Flag>
-      <rect width="10" height="20" fill="#009246" />
-      <rect x="10" width="10" height="20" fill="#fff" />
-      <rect x="20" width="10" height="20" fill="#ce2b37" />
-    </Flag>
-  ),
 };
 
 export default function LanguageFlag({ code }) {

@@ -71,7 +71,7 @@ export function LocationMap({ apt }) {
       L.circle(centre, { radius: 2500, color: '#355e46', weight: 1.5, dashArray: '6 6', fillColor: '#8aa58f', fillOpacity: 0.16 }).addTo(map);
       L.marker(centre, { icon: cityPin('•'), keyboard: false, interactive: false }).addTo(map);
     }
-    return () => map.remove();
+    return () => { map.stop(); map.remove(); };
   }, [apt, inst.language]);
   return <div ref={ref} className="map" role="region" aria-label={t('location.mapLabel', { place: `${apt.neighborhood}, ${cityName(apt.city)}` })} />;
 }
@@ -96,8 +96,8 @@ export function ResultsMap({ apartments, cities }) {
       if (c?.latitude == null) continue;
       L.marker([c.latitude, c.longitude], { icon: cityPin(count), title: `${cityName(c.name)}: ${count}` }).bindPopup(cityPopup(c.name, count, navigate), { minWidth: 220 }).addTo(layer);
     }
-    if (layer.getLayers().length) map.fitBounds(layer.getBounds().pad(0.25), { maxZoom: 14 });
-    return () => map.remove();
+    if (layer.getLayers().length) map.fitBounds(layer.getBounds().pad(0.25), { maxZoom: 14, animate: false });
+    return () => { map.stop(); map.remove(); };
   }, [apartments, cities, navigate, inst.language]);
   return <div ref={ref} className="map map-tall" role="region" aria-label={t('list.resultsMapLabel')} />;
 }
@@ -113,7 +113,7 @@ export function LocationPicker({ value, center, onChange }) {
     const place = (latlng) => emit.current({ latitude: +latlng.lat.toFixed(6), longitude: +latlng.lng.toFixed(6) });
     map.on('click', (e) => { if (KOSOVO_BOUNDS.contains(e.latlng)) place(e.latlng); });
     state.current = { map, marker: null, place };
-    return () => map.remove();
+    return () => { map.stop(); map.remove(); };
   }, []);
 
   useEffect(() => {
@@ -125,11 +125,11 @@ export function LocationPicker({ value, center, onChange }) {
         const m = L.marker(at, { icon: dropPin(), draggable: true }).addTo(map);
         m.on('dragend', () => place(m.getLatLng()));
         state.current.marker = m;
-        map.setView(at, Math.max(map.getZoom(), 15));
+        map.setView(at, Math.max(map.getZoom(), 15), { animate: false });
       }
     } else {
       marker?.remove(); state.current.marker = null;
-      if (center) map.setView(center, 12);
+      if (center) map.setView(center, 12, { animate: false });
     }
   }, [value.latitude, value.longitude, center?.[0], center?.[1]]);
 

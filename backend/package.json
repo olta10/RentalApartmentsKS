@@ -12,6 +12,8 @@
     "kafka:test-events": "node scripts/send-test-events.js",
     "perf": "node scripts/perf-query.js",
     "import:research": "node scripts/import-research.js",
+    "link:photos": "node scripts/link-photos.js",
+    "bootstrap:listings": "node scripts/import-research.js && node scripts/link-photos.js",
     "user:password": "node scripts/set-password.js"
   },
   "license": "MIT",

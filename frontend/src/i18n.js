@@ -3,17 +3,11 @@ import { initReactI18next } from 'react-i18next';
 import sq from './locales/sq/translation.json';
 import en from './locales/en/translation.json';
 import de from './locales/de/translation.json';
-import tr from './locales/tr/translation.json';
-import fr from './locales/fr/translation.json';
-import itLocale from './locales/it/translation.json';
 
 export const LANGUAGES = [
   { code: 'sq', name: 'Shqip', locale: 'sq-AL' },
   { code: 'en', name: 'English', locale: 'en-GB' },
   { code: 'de', name: 'Deutsch', locale: 'de-DE' },
-  { code: 'tr', name: 'Türkçe', locale: 'tr-TR' },
-  { code: 'fr', name: 'Français', locale: 'fr-FR' },
-  { code: 'it', name: 'Italiano', locale: 'it-IT' },
 ];
 export const DEFAULT_LANGUAGE = 'sq';
 export const LANGUAGE_KEY = 'sre_lang';
@@ -63,7 +57,6 @@ function syncDocument(code) {
 i18n.use(initReactI18next).init({
   resources: {
     sq: { translation: sq }, en: { translation: en }, de: { translation: de },
-    tr: { translation: tr }, fr: { translation: fr }, it: { translation: itLocale },
   },
   lng: detectLanguage(),
   fallbackLng: DEFAULT_LANGUAGE,

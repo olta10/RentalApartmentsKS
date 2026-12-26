@@ -35,6 +35,16 @@ describe('Translated property descriptions', () => {
     }
   });
 
+  test('only English and German translations can be stored', async () => {
+    await expect(pool.execute('INSERT INTO apartment_translations (apartment_id, lang, description) VALUES (?,?,?)', [id, 'fr', 'Description française'])).rejects.toThrow();
+    await expect(pool.execute('INSERT INTO apartment_translations (apartment_id, lang, description) VALUES (?,?,?)', [id, 'tr', 'Türkçe açıklama'])).rejects.toThrow();
+    await pool.execute('INSERT INTO apartment_translations (apartment_id, lang, description) VALUES (?,?,?)', [id, 'de', 'Deutsche Beschreibung.']);
+    const r = await request(app).get(`/api/apartments/${id}?lang=de`);
+    expect(r.body.apartment.description).toBe('Deutsche Beschreibung.');
+    expect(r.body.apartment.description_lang).toBe('de');
+    await pool.execute("DELETE FROM apartment_translations WHERE apartment_id = ? AND lang = 'de'", [id]);
+  });
+
   test('titles, addresses and prices are never translated or changed', async () => {
     const base = (await request(app).get(`/api/apartments/${id}`)).body.apartment;
     const en = (await request(app).get(`/api/apartments/${id}?lang=en`)).body.apartment;

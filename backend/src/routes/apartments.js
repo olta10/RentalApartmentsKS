@@ -98,7 +98,7 @@ router.get('/mine', authenticate, requireRole('owner', 'admin'), validate({ quer
 }));
 
 const detailQuery = z.object({ lang: z.string().max(10).optional() });
-const TRANSLATION_LANGS = ['en', 'de', 'tr', 'fr', 'it'];
+const TRANSLATION_LANGS = ['en', 'de'];
 
 router.get('/:id', optionalAuth, validate({ params: idParam, query: detailQuery }), asyncHandler(async (req, res) => {
   const apt = await getApartment(req.params.id);

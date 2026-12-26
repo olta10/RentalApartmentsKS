@@ -7,7 +7,7 @@ const SHOTS = process.env.E2E_SHOTS || path.join(process.cwd(), 'e2e', 'screensh
 const exe = [process.env.E2E_BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find((p) => p && fs.existsSync(p));
 fs.mkdirSync(SHOTS, { recursive: true });
 
-const LANGS = ['sq', 'en', 'de', 'tr', 'fr', 'it'];
+const LANGS = ['sq', 'en', 'de'];
 const bundle = (c) => JSON.parse(fs.readFileSync(path.join('src', 'locales', c, 'translation.json'), 'utf8'));
 const B = Object.fromEntries(LANGS.map((c) => [c, bundle(c)]));
 
@@ -65,7 +65,7 @@ const pick = async (page, name) => {
 };
 
 console.log('Automatic detection and persistence');
-for (const [locale, expected] of [['de-DE', 'de'], ['de-AT', 'de'], ['tr-TR', 'tr'], ['fr-CA', 'fr'], ['it-IT', 'it'], ['en-US', 'en'], ['sq-AL', 'sq'], ['ja-JP', 'sq'], ['pt-BR', 'sq']]) {
+for (const [locale, expected] of [['de-DE', 'de'], ['de-AT', 'de'], ['en-US', 'en'], ['en-GB', 'en'], ['sq-AL', 'sq'], ['tr-TR', 'sq'], ['fr-CA', 'sq'], ['it-IT', 'sq'], ['ja-JP', 'sq'], ['pt-BR', 'sq']]) {
   await step(`browser language ${locale} -> ${expected}`, async () => {
     const { ctx, page } = await newCtx({ locale });
     await page.goto(BASE); await settle(page);
@@ -79,15 +79,15 @@ for (const [locale, expected] of [['de-DE', 'de'], ['de-AT', 'de'], ['tr-TR', 't
 await step('manual choice beats the browser language and survives refresh and navigation', async () => {
   const { ctx, page } = await newCtx({ locale: 'en-US' });
   await page.goto(BASE); await settle(page);
-  await pick(page, 'Italiano');
-  ok((await page.getAttribute('html', 'lang')) === 'it', 'did not switch to it');
-  ok((await page.evaluate(() => localStorage.getItem('sre_lang'))) === 'it', 'choice not stored');
+  await pick(page, 'Deutsch');
+  ok((await page.getAttribute('html', 'lang')) === 'de', 'did not switch to de');
+  ok((await page.evaluate(() => localStorage.getItem('sre_lang'))) === 'de', 'choice not stored');
   await page.reload(); await settle(page);
-  ok((await page.getAttribute('html', 'lang')) === 'it', 'lost after refresh');
+  ok((await page.getAttribute('html', 'lang')) === 'de', 'lost after refresh');
   await page.click(`a[href="/banesat"]`); await page.waitForURL('**/banesat'); await settle(page);
-  ok((await page.locator('h1').innerText()) === B.it.list.title, 'listing page not in Italian');
+  ok((await page.locator('h1').innerText()) === B.de.list.title, 'listing page not in German');
   await page.goto(`${BASE}/kycu`); await settle(page);
-  ok((await page.locator('h1').innerText()) === B.it.auth.loginHeading, 'login page not in Italian');
+  ok((await page.locator('h1').innerText()) === B.de.auth.loginHeading, 'login page not in German');
   await ctx.close();
 });
 
@@ -101,17 +101,32 @@ await step('switching language does not reload the page and keeps the route', as
   ok((await page.locator('h1').innerText()) === B.de.list.title, 'heading not translated live');
   ok((await page.title()).includes(B.de.meta.listingsTitle), 'document title not translated');
   ok((await page.getAttribute('meta[name="description"]', 'content')) === B.de.meta.description, 'meta description not translated');
-  ok((await page.locator('link[rel="alternate"][hreflang]').count()) === 7, 'hreflang alternates missing');
+  ok((await page.locator('link[rel="alternate"][hreflang]').count()) === 4, 'hreflang alternates must be sq, en, de and x-default');
   await ctx.close();
 });
 
 await step('?lang= link is applied once, remembered, and removed from the address bar', async () => {
   const { ctx, page } = await newCtx({ locale: 'en-US' });
-  await page.goto(`${BASE}/banesat?lang=tr`); await settle(page);
-  ok((await page.getAttribute('html', 'lang')) === 'tr', 'lang param ignored');
+  await page.goto(`${BASE}/banesat?lang=de`); await settle(page);
+  ok((await page.getAttribute('html', 'lang')) === 'de', 'lang param ignored');
   ok(!page.url().includes('lang='), 'lang param still in URL');
   await page.reload(); await settle(page);
-  ok((await page.getAttribute('html', 'lang')) === 'tr', 'not remembered');
+  ok((await page.getAttribute('html', 'lang')) === 'de', 'not remembered');
+  await ctx.close();
+});
+
+await step('only Albanian, English and German are offered; removed languages are ignored', async () => {
+  const { ctx, page } = await newCtx({ locale: 'de-DE' });
+  await page.goto(BASE); await settle(page);
+  await page.click('.lang-btn');
+  const names = await page.locator('.lang-opt').allInnerTexts();
+  ok(names.length === 3 && ['Shqip', 'English', 'Deutsch'].every((n) => names.some((t) => t.includes(n))), `options: ${names.join(' | ')}`);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.setItem('sre_lang', 'fr'));
+  await page.reload(); await settle(page);
+  ok((await page.getAttribute('html', 'lang')) === 'de', 'a stored removed language must fall back to detection');
+  await page.goto(`${BASE}/banesat?lang=it`); await settle(page);
+  ok((await page.getAttribute('html', 'lang')) === 'de', '?lang=it must be ignored');
   await ctx.close();
 });
 
@@ -196,7 +211,7 @@ for (const lang of RUN) {
 }
 
 console.log('Errors, validation and system feedback');
-for (const lang of ['de', 'tr']) {
+for (const lang of ['de', 'en']) {
   await step(`${lang} wrong password error is translated`, async () => {
     const { ctx, page } = await newCtx({ locale: 'sq-AL', lang });
     await page.goto(`${BASE}/kycu`); await settle(page);
@@ -207,19 +222,19 @@ for (const lang of ['de', 'tr']) {
   });
 }
 await step('duplicate registration error is translated', async () => {
-  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'fr' });
+  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'en' });
   await page.goto(`${BASE}/regjistrohu`); await settle(page);
   await page.fill('#fn', 'Test Person'); await page.fill('#em', 'blerta.morina@example.com'); await page.fill('#pw2', 'Password123!');
   await page.click('button.btn-primary.btn-block'); await page.waitForSelector('.alert-error');
-  ok((await page.locator('.alert-error').innerText()) === B.fr.errors.emailTaken, 'not translated');
+  ok((await page.locator('.alert-error').innerText()) === B.en.errors.emailTaken, 'not translated');
   await ctx.close();
 });
 await step('empty favourites and loading states are translated (renter)', async () => {
-  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'it', token: tokens.renter });
+  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'de', token: tokens.renter });
   await page.goto(`${BASE}/te-preferuarat`); await settle(page);
   await page.waitForTimeout(500);
   const text = await visible(page);
-  ok(text.includes(B.it.favorites.title), 'title');
+  ok(text.includes(B.de.favorites.title), 'title');
   await ctx.close();
 });
 await step('reservation form: nights estimate and confirm dialogs use the selected language', async () => {
@@ -233,17 +248,17 @@ await step('reservation form: nights estimate and confirm dialogs use the select
   await ctx.close();
 });
 await step('listing form validation and suggestion text are translated (owner)', async () => {
-  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'fr', token: tokens.owner });
+  const { ctx, page } = await newCtx({ locale: 'sq-AL', lang: 'de', token: tokens.owner });
   await page.goto(`${BASE}/pronari`); await settle(page);
-  await page.click(`button:has-text("${B.fr.owner.newListing}")`);
-  await page.click(`button:has-text("${B.fr.owner.suggest}")`);
+  await page.click(`button:has-text("${B.de.owner.newListing}")`);
+  await page.click(`button:has-text("${B.de.owner.suggest}")`);
   await page.waitForSelector('.modal p.small.muted');
-  ok((await page.locator('.modal p.small.muted', { hasText: B.fr.owner.suggestNeed }).count()) === 1, 'suggestion hint not French');
+  ok((await page.locator('.modal p.small.muted', { hasText: B.de.owner.suggestNeed }).count()) === 1, 'suggestion hint not German');
   await ctx.close();
 });
 
 console.log('Layout in long languages');
-for (const lang of ['de', 'fr', 'tr']) {
+for (const lang of ['de', 'en']) {
   for (const [w, h] of [[360, 780], [768, 900], [1280, 800], [1920, 1000]]) {
     await step(`${lang} ${w}px no horizontal overflow on key pages`, async () => {
       const { ctx, page } = await newCtx({ locale: 'sq-AL', lang, width: w, height: h, token: tokens.renter });

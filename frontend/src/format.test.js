@@ -2,15 +2,12 @@ import { describe, expect, test } from 'vitest';
 import sq from './locales/sq/translation.json';
 import en from './locales/en/translation.json';
 import de from './locales/de/translation.json';
-import tr from './locales/tr/translation.json';
-import fr from './locales/fr/translation.json';
-import itLocale from './locales/it/translation.json';
 
 const { default: i18n, LANGUAGES, detectLanguage, localeOf, setLanguage } = await import('./i18n');
 const { translateDetails, translateMessage } = await import('./apiErrors');
 const { money, money2, num, monthLabel, bedroomsLabel, dateFmt, typeLabel, statusLabel, roleLabel, cityName, TYPES } = await import('./format');
 
-const bundles = { sq, en, de, tr, fr, it: itLocale };
+const bundles = { sq, en, de };
 
 const keysOf = (obj, prefix = '') => Object.entries(obj).flatMap(([k, v]) => (v && typeof v === 'object' ? keysOf(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
 const baseKey = (k) => k.replace(/_(zero|one|two|few|many|other)$/, '');
@@ -69,7 +66,7 @@ describe('format helpers', () => {
 
 describe('translation bundles', () => {
   const reference = new Set(keysOf(sq).map(baseKey));
-  for (const code of ['en', 'de', 'tr', 'fr', 'it']) {
+  for (const code of ['en', 'de']) {
     test(`${code} has exactly the same keys as sq`, () => {
       const own = new Set(keysOf(bundles[code]).map(baseKey));
       const missing = [...reference].filter((k) => !own.has(k) && !k.startsWith('cities.'));
@@ -116,8 +113,10 @@ describe('language selection', () => {
   test('detects a supported browser language, otherwise Albanian', () => {
     setup(['de-AT', 'en']);
     expect(detectLanguage()).toBe('de');
-    setup(['xx-YY', 'tr-TR']);
-    expect(detectLanguage()).toBe('tr');
+    setup(['xx-YY', 'de-CH']);
+    expect(detectLanguage()).toBe('de');
+    setup(['tr-TR', 'fr-FR', 'it-IT']);
+    expect(detectLanguage()).toBe('sq');
     setup(['ja-JP', 'zh']);
     expect(detectLanguage()).toBe('sq');
     setup(['sq-AL']);
@@ -125,24 +124,29 @@ describe('language selection', () => {
   });
   test('a stored manual choice always beats the browser language', () => {
     setup(['de-DE']);
-    store.sre_lang = 'fr';
-    expect(detectLanguage()).toBe('fr');
+    store.sre_lang = 'en';
+    expect(detectLanguage()).toBe('en');
+    store.sre_lang = 'tr';
+    expect(detectLanguage()).toBe('de');
     store.sre_lang = 'klingon';
     expect(detectLanguage()).toBe('de');
   });
   test('an explicit ?lang= link counts as a manual choice and is remembered', () => {
-    setup(['de-DE'], '?lang=it');
-    expect(detectLanguage()).toBe('it');
-    expect(store.sre_lang).toBe('it');
+    setup(['de-DE'], '?lang=en');
+    expect(detectLanguage()).toBe('en');
+    expect(store.sre_lang).toBe('en');
   });
   test('setLanguage persists and ignores unsupported codes', async () => {
     setup(['sq']);
+    await setLanguage('de');
+    expect(i18n.language).toBe('de');
+    expect(store.sre_lang).toBe('de');
     await setLanguage('fr');
-    expect(i18n.language).toBe('fr');
-    expect(store.sre_lang).toBe('fr');
-    await setLanguage('xx');
-    expect(i18n.language).toBe('fr');
-    expect(localeOf('tr')).toBe('tr-TR');
+    expect(i18n.language).toBe('de');
+    expect(store.sre_lang).toBe('de');
+    expect(localeOf('de')).toBe('de-DE');
+    expect(localeOf('fr')).toBe('sq-AL');
+    expect(LANGUAGES.map((l) => l.code)).toEqual(['sq', 'en', 'de']);
   });
 });
 
@@ -157,9 +161,9 @@ describe('API error translation', () => {
     expect(translateMessage('Fjalëkalimi duhet të përmbajë numra.')).toBe('Das Passwort muss Zahlen enthalten.');
   });
   test('validation details become localized field messages', async () => {
-    await setLanguage('fr');
+    await setLanguage('de');
     const out = translateDetails([{ field: 'password', message: 'Fjalëkalimi duhet të ketë të paktën 8 karaktere.' }, { field: 'email', message: 'Invalid email address' }]);
-    expect(out).toContain('au moins 8 caractères');
-    expect(out).toContain('E-mail : valeur invalide.');
+    expect(out).toContain('mindestens 8 Zeichen');
+    expect(out).toContain('E-Mail');
   });
 });

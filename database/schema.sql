@@ -94,7 +94,8 @@ CREATE TABLE apartment_translations (
   description  TEXT NOT NULL,
   updated_at   TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (apartment_id, lang),
-  CONSTRAINT fk_translation_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE
+  CONSTRAINT fk_translation_apt FOREIGN KEY (apartment_id) REFERENCES apartments(id) ON DELETE CASCADE,
+  CONSTRAINT chk_translation_lang CHECK (lang IN ('en', 'de'))
 ) ENGINE=InnoDB;
 
 CREATE TABLE listing_sources (
