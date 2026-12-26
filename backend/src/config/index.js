@@ -10,7 +10,7 @@ const required = (name) => {
 module.exports = {
   env: process.env.NODE_ENV || 'development',
   port: Number(process.env.PORT || 4000),
-  showDemoListings: process.env.SHOW_DEMO_LISTINGS !== 'false',
+  showDemoListings: process.env.SHOW_DEMO_LISTINGS === 'true',
   authRateLimit: Number(process.env.AUTH_RATE_LIMIT || 50), // max auth requests per IP per 15 min
   corsOrigin: (process.env.CORS_ORIGIN || 'http://localhost:5173').split(','),
   jwt: { secret: required('JWT_SECRET'), expiresIn: process.env.JWT_EXPIRES_IN || '7d' },

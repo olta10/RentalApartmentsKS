@@ -39,7 +39,6 @@
     "noData": "Veri yok.",
     "refresh": "↻ Yenile",
     "mapLoading": "Harita yükleniyor…",
-    "demo": "Demo",
     "new": "Yeni",
     "chooseOne": "Seçin...",
     "previous": "‹ Geri",
@@ -204,7 +203,6 @@
   "detail": {
     "notFound": "Daire bulunamadı",
     "backToList": "Dairelere dön",
-    "demoBanner": "Tanıtım ilanı: veriler örnektir ve gerçek bir mülkü temsil etmez.",
     "notPublic": "Bu ilan herkese açık değil:",
     "photoN": "Fotoğraf {{n}}",
     "save": "Kaydet",
@@ -238,7 +236,9 @@
     "messageSent": "Mesaj gönderildi.",
     "favAdded": "Favorilere kaydedildi",
     "favRemoved": "Favorilerden çıkarıldı",
-    "renterFavOnly": "Yalnızca kiracılar favori kaydedebilir."
+    "renterFavOnly": "Yalnızca kiracılar favori kaydedebilir.",
+    "prevPhoto": "Önceki fotoğraf",
+    "nextPhoto": "Sonraki fotoğraf"
   },
   "location": {
     "title": "Konum",
@@ -265,11 +265,6 @@
     "login": "Giriş yap",
     "noAccount": "Hesabınız yok mu?",
     "register": "Kayıt ol",
-    "demoAccounts": "Demo hesaplar",
-    "demoPassword": "şifre:",
-    "demoRenter": "Kiracı",
-    "demoOwner": "Ev sahibi",
-    "demoAdmin": "Yönetici",
     "artTitle": "Bir sonraki eviniz burada başlıyor.",
     "registerHeading": "Hesap oluştur",
     "registerSub": "Ücretsiz ve sadece bir dakika.",

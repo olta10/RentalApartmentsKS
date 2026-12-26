@@ -21,10 +21,10 @@ describe('Demo listing setting', () => {
     return loaded.showDemoListings;
   };
 
-  test('demo listings are shown unless the setting is explicitly false', () => {
-    expect(loadConfig(undefined)).toBe(true);
-    expect(loadConfig('true')).toBe(true);
+  test('demo listings stay hidden unless the setting is explicitly true', () => {
+    expect(loadConfig(undefined)).toBe(false);
     expect(loadConfig('false')).toBe(false);
+    expect(loadConfig('true')).toBe(true);
   });
 });
 

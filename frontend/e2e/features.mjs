@@ -31,14 +31,22 @@ const open = async (sess, viewport = { width: 1280, height: 900 }) => {
   return ctx.newPage();
 };
 const countFrom = (text) => Number((text.match(/(\d+)\s+banes/) || [])[1] ?? NaN);
-const resultsReady = (p) => p.waitForFunction(() => /\d+ rezultate/.test(document.querySelector('.results-bar span')?.textContent || ''));
+const resultsReady = (p) => p.waitForFunction(() => /\d+ rezultat/.test(document.querySelector('.results-bar span')?.textContent || ''));
 
-let listingId = null; let admin = null; const toRestore = [];
+let listingId = null; let admin = null; const toRestore = []; const fixtureIds = [];
 try {
   admin = await login('admin@rental-ks.example');
   const owner = await login('arben.krasniqi@example.com');
   const renter = await login('blerta.morina@example.com');
   const renter2 = await login('liridon.kelmendi@example.com');
+
+  const fixture = async (title, bedrooms, type, areaM2) => {
+    const f = await call('POST', '/apartments', owner.token, { title, description: 'Njoftim i përkohshëm për testim; fshihet automatikisht në fund.', cityId: 1, neighborhood: 'Dardania', priceMonthly: 280, bedrooms, bathrooms: 1, areaM2, type });
+    fixtureIds.push(f.data.apartment.id);
+    await call('PATCH', `/admin/apartments/${f.data.apartment.id}/status`, admin.token, { status: 'approved' });
+  };
+  await fixture('ZZ fikstur studio', 0, 'studio', 30);
+  await fixture('ZZ fikstur katër dhoma', 4, 'apartment', 140);
 
   const home = await open(null);
   await home.goto(BASE); await home.waitForSelector('.hero h1'); await home.waitForTimeout(800);
@@ -57,7 +65,8 @@ try {
   const footerText = (await home.locator('.footer').innerText()).replace(/\s+/g, ' ').trim();
   check('footer: logo, email, phone and Instagram, each with the right link', ['/', 'mailto:system.realestate10@gmail.com', 'tel:+38344673304', 'https://www.instagram.com/system.realestate/'].every((h) => footerLinks.includes(h)) && footerLinks.length === 4, footerLinks.join(' '));
   check('footer: about text, contact, visible @system.realestate handle, slogan and copyright; old sentence gone', /rreth nesh/i.test(footerText) && /çdo pronë përfaqëson më shumë se një hapësirë/.test(footerText) && /kontakt/i.test(footerText) && /044 673 304/.test(footerText) && /@system\.realestate/.test(footerText) && /Më shumë se një pronë, një mundësi e re\./.test(footerText) && new RegExp(`© ${new Date().getFullYear()} SYSTEM REAL ESTATE\\. Të gjitha të drejtat e rezervuara\\.`).test(footerText) && !/Banesa me qira në Prishtinë, Prizren/.test(footerText));
-  check('demo listings are labelled "Demo" on their cards', (await (async () => { await home.goto(`${BASE}/banesat`); await home.waitForSelector('.grid a.card'); return home.locator('.apt-badge.demo').count(); })()) > 0);
+  await home.goto(`${BASE}/banesat`); await home.waitForSelector('.grid a.card');
+  check('no demo label, banner or demo account box anywhere in the public pages', (await home.locator('.apt-badge.demo').count()) === 0 && !/\bdemo\b/i.test(await home.locator('body').innerText()) && ((await home.goto(`${BASE}/kycu`)), !/Password123|llogari demo/i.test(await home.locator('body').innerText())));
   await home.goto(BASE); await home.waitForSelector('.tile.type'); await home.waitForTimeout(600);
 
   await home.goto(BASE); await home.waitForSelector('.tile.type'); await home.waitForTimeout(1000);
@@ -77,7 +86,7 @@ try {
     await tile.click(); await home.waitForURL(/\/banesat\?/); await home.waitForSelector('.grid a.card'); await resultsReady(home);
     const res = await home.locator('.results-bar span').first().innerText();
     const apis = (await call('GET', `/apartments?${new URL(home.url()).searchParams.toString()}&limit=48`)).data.apartments;
-    check(`rooms "${label}": every listing matches, and the result count equals the homepage count`, apis.length > 0 && apis.every((a) => ok(a.bedrooms)) && countFrom(res.replace('rezultate', 'banesa')) === shown, `${shown} on tile, ${res}`);
+    check(`rooms "${label}": every listing matches, and the result count equals the homepage count`, apis.length > 0 && apis.every((a) => ok(a.bedrooms)) && countFrom(res.replace(/rezultate?/, 'banesa')) === shown, `${shown} on tile, ${res}`);
   }
   check('room select on the listing page keeps the chosen bucket', (await home.locator('#fb').inputValue()) === '4+');
 
@@ -88,7 +97,7 @@ try {
   const first = home.locator('.tile.city').first(); const cityName = (await first.locator('strong').innerText()).trim(); const cityCount = countFrom(await first.innerText());
   await first.click(); await home.waitForURL(/city=/); await home.waitForSelector('.grid a.card'); await resultsReady(home);
   const locs = await home.locator('.apt-loc').allInnerTexts();
-  check(`city tile "${cityName}" opens only listings in that city, same count`, locs.every((l) => l.toLowerCase().includes(cityName.toLowerCase())) && countFrom((await home.locator('.results-bar span').first().innerText()).replace('rezultate', 'banesa')) === cityCount);
+  check(`city tile "${cityName}" opens only listings in that city, same count`, locs.every((l) => l.toLowerCase().includes(cityName.toLowerCase())) && countFrom((await home.locator('.results-bar span').first().innerText()).replace(/rezultate?/, 'banesa')) === cityCount);
 
   await home.goto(BASE); await home.waitForSelector('.tile.type');
   const typeTiles = await home.locator('.tile.type').allInnerTexts();
@@ -121,7 +130,7 @@ try {
   await p.locator('.map-popup a').click(); await p.waitForURL(`**/banesat/${listingId}`);
   await p.waitForSelector('.map-card .pin-price'); await p.waitForTimeout(1000);
   check('detail map: exact pin, price, street and area; says the owner provided it', /vendndodhjen e saktë të dhënë nga pronari/.test(await p.locator('.loc-note').innerText()) && /Rr\. Test 1, Dardania, Prishtina/.test(await p.locator('.loc-line').innerText()) && /321/.test(await p.locator('.loc-price').innerText()));
-  const noPin = await open(null); await noPin.goto(`${BASE}/banesat/1`); await noPin.waitForSelector('.map-card .leaflet-container'); await noPin.waitForTimeout(800);
+  const noPin = await open(null); await noPin.goto(`${BASE}/banesat/99`); await noPin.waitForSelector('.map-card .leaflet-container'); await noPin.waitForTimeout(800);
   check('listing without coordinates: city-level map, labelled approximate, no property pin', (await noPin.locator('.map-card .pin-price').count()) === 0 && /nuk ka dhënë vendndodhjen e saktë/.test(await noPin.locator('.loc-note').innerText()));
   const phone = await open(null, { width: 390, height: 844 });
   await phone.goto(`${BASE}/banesat?view=map&city=Prishtina`); await phone.waitForSelector('.pin-price'); await phone.waitForTimeout(800);
@@ -140,8 +149,12 @@ try {
 
   const adm = await open(admin);
   await adm.goto(`${BASE}/admin`); await adm.click('[role=tab]:has-text("Njoftimet")'); await adm.waitForSelector('.source-line'); await adm.waitForTimeout(600);
-  const hrefs = await adm.locator('.source-line a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
-  check('admin sees the source link of every researched listing (32 links)', hrefs.length === 32 && hrefs.every((h) => /^https:\/\/(domino-ks\.com|topia-ks\.com|www\.dirarealestate-ks\.com|ea-rks\.com|asr-ks\.com)\//.test(h)), `${hrefs.length} links`);
+  const pendingHrefs = await adm.locator('.source-line a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  await adm.click('button:has-text("Të aprovuara")'); await adm.waitForSelector('.source-line'); await adm.waitForTimeout(600);
+  const approvedHrefs = await adm.locator('.source-line a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  await adm.click('button:has-text("Në pritje")'); await adm.waitForSelector('.source-line'); await adm.waitForTimeout(600);
+  const hrefs = [...pendingHrefs, ...approvedHrefs];
+  check('admin sees the source link of every researched listing (32 links across pending and approved)', hrefs.length === 32 && hrefs.every((h) => /^https:\/\/(domino-ks\.com|topia-ks\.com|www\.dirarealestate-ks\.com|ea-rks\.com|asr-ks\.com)\//.test(h)), `${hrefs.length} links`);
   const row = adm.locator('tr:has(.source-line)').first();
   const rowId = Number((await row.locator('a.mini-apt').getAttribute('href')).split('/').pop());
   await row.locator('button:has-text("Apovo")').click(); await adm.waitForSelector('.toast.err:has-text("burim i jashtëm")');
@@ -180,6 +193,7 @@ try {
 } finally {
   const left = [];
   for (const undo of toRestore) await undo().catch((e) => left.push(`favourite (${e.message})`));
+  for (const id of fixtureIds) { const d = await call('DELETE', `/apartments/${id}`, admin.token).catch(() => ({ status: 0 })); if (d.status !== 204) left.push(`listing #${id}`); }
   if (listingId && admin) { const d = await call('DELETE', `/apartments/${listingId}`, admin.token).catch(() => ({ status: 0 })); if (d.status !== 204) left.push(`listing #${listingId}`); }
   results.push([!left.length, left.length ? `cleanup INCOMPLETE, remove manually: ${left.join(', ')}` : 'cleanup: temporary listing deleted, favourites restored']);
   await browser.close();

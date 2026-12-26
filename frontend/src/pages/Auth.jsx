@@ -30,7 +30,6 @@ export function Login() {
     e.preventDefault(); setErr(''); setBusy(true);
     try { const u = await login(f.email, f.password); nav(loc.state?.from || homeFor(u.role), { replace: true }); } catch (x) { setErr(x.message); } finally { setBusy(false); }
   };
-  const demo = (email) => setF({ email, password: 'Password123!' });
 
   return (
     <Shell title={t('auth.loginHeading')} subtitle={t('auth.loginSub')}>
@@ -40,8 +39,6 @@ export function Login() {
         <ErrorBox error={err} />
         <button className="btn btn-primary btn-block" disabled={busy}>{busy ? t('auth.loggingIn') : t('auth.login')}</button>
         <p className="center muted">{t('auth.noAccount')} <Link to="/regjistrohu" className="link-accent">{t('auth.register')}</Link></p>
-        <div className="demo-box"><strong>{t('auth.demoAccounts')}</strong> ({t('auth.demoPassword')} <code>Password123!</code>)<br />
-          <button type="button" onClick={() => demo('blerta.morina@example.com')}>{t('auth.demoRenter')}</button> · <button type="button" onClick={() => demo('arben.krasniqi@example.com')}>{t('auth.demoOwner')}</button> · <button type="button" onClick={() => demo('admin@rental-ks.example')}>{t('auth.demoAdmin')}</button></div>
       </form>
     </Shell>
   );

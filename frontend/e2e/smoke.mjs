@@ -26,7 +26,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
 
-const created = { listing: null, reservation: null, favorite: null };
+const created = { listing: null, reservation: null, favorite: null, fixture: null };
 page.on('response', async (r) => {
   const { pathname } = new URL(r.url());
   if (r.request().method() !== 'POST' || r.status() !== 201) return;
@@ -64,10 +64,11 @@ async function cleanup() {
   const attempt = async (what, fn) => { try { await fn(); } catch (e) { left.push(`${what} (${e.message})`); } };
   const expect = (r, ...codes) => { if (!codes.includes(r.status)) throw new Error(`HTTP ${r.status}`); };
 
-  if (created.listing || created.reservation) {
+  if (created.listing || created.reservation || created.fixture) {
     await attempt('admin login', async () => {
       const admin = await apiLogin('admin@rental-ks.example');
       if (created.reservation) await attempt(`reservation #${created.reservation}`, async () => expect(await call('DELETE', `/admin/reservations/${created.reservation}`, admin), 204, 404));
+      if (created.fixture) await attempt(`fixture #${created.fixture}`, async () => expect(await call('DELETE', `/apartments/${created.fixture}`, admin), 204, 404));
       if (created.listing) await attempt(`listing #${created.listing}`, async () => {
         const got = await call('GET', `/apartments/${created.listing}`, admin);
         if (got.status === 404) return;
@@ -88,6 +89,15 @@ async function cleanup() {
 
 try {
   console.log('UI smoke test');
+  const fixtureOwner = 'arben.krasniqi@example.com';
+  {
+    const adminToken = await apiLogin('admin@rental-ks.example');
+    const ownerToken = await apiLogin(fixtureOwner);
+    const made = await call('POST', '/apartments', ownerToken, { title: 'Apartament fikstur për testin', description: 'Njoftim i përkohshëm për testin automatik; fshihet në fund.', cityId: 1, neighborhood: 'Dardania', priceMonthly: 310, bedrooms: 2, bathrooms: 1, areaM2: 60, type: 'apartment' });
+    if (made.status !== 201) throw new Error(`fixture listing -> ${made.status}`);
+    created.fixture = made.data.apartment.id;
+    await call('PATCH', `/admin/apartments/${created.fixture}/status`, adminToken, { status: 'approved' });
+  }
   await step('homepage renders hero, stats and featured apartments', async () => {
     await page.goto(BASE);
     await page.waitForSelector('.hero h1');
@@ -122,14 +132,11 @@ try {
   let ownerEmail;
   await step('renter logs in, favourites and reserves an apartment', async () => {
     await login('blerta.morina@example.com');
-    await page.goto(`${BASE}/banesat`);
-    await page.waitForSelector('.grid a.card');
-    await page.locator('.grid a.card').first().click();
+    await page.goto(`${BASE}/banesat/${created.fixture}`);
     await page.waitForSelector('.gallery');
     await page.click('button:has-text("Ruaj")');
     await page.waitForSelector('button:has-text("Ruajtur")');
-    const owner = (await page.locator('.panel strong').first().innerText()).trim();
-    ownerEmail = owner.toLowerCase().replace(/\s+/g, '.') + '@example.com';
+    ownerEmail = fixtureOwner;
     const off = Math.floor(Date.now() / 1000) % 5000; // unique window per run so repeated runs never overlap an accepted reservation
     const d = (n) => new Date(Date.UTC(2030, 0, 1) + n * 86400000).toISOString().slice(0, 10);
     await page.fill('#sd', d(off)); await page.fill('#ed', d(off + 20));
@@ -148,8 +155,7 @@ try {
   });
 
   await step('renter messages the owner from the detail page', async () => {
-    await page.goto(`${BASE}/banesat`);
-    await page.locator('.grid a.card').first().click();
+    await page.goto(`${BASE}/banesat/${created.fixture}`);
     await page.fill('#cm', 'Përshëndetje, jam i interesuar për banesën.');
     await page.click('button:has-text("Dërgo mesazhin")');
     await page.waitForSelector('text=Mesazhi u dërgua');

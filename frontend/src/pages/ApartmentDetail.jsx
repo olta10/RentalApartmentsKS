@@ -29,9 +29,21 @@ export default function ApartmentDetail() {
   const [msg, setMsg] = useState('');
   const [sent, setSent] = useState(false);
 
-  useEffect(() => { setApt(null); setError(''); api(`/apartments/${id}`, { params: { lang: i18n.language } }).then((r) => setApt(r.apartment)).catch((e) => setError(e.message)); }, [id, user?.id, i18n.language]);
+  useEffect(() => { setApt(null); setError(''); setActive(0); setZoom(false); api(`/apartments/${id}`, { params: { lang: i18n.language } }).then((r) => setApt(r.apartment)).catch((e) => setError(e.message)); }, [id, user?.id, i18n.language]);
 
   useTitle(apt?.title);
+
+  const photoCount = apt?.images.length || 0;
+  useEffect(() => {
+    if (!zoom || photoCount < 1) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setZoom(false);
+      else if (e.key === 'ArrowRight') setActive((a) => (a + 1) % photoCount);
+      else if (e.key === 'ArrowLeft') setActive((a) => (a - 1 + photoCount) % photoCount);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [zoom, photoCount]);
 
   if (error) return <div className="container section center"><h2>{t('detail.notFound')}</h2><p className="muted">{error}</p><Link to="/banesat" className="btn btn-dark">{t('detail.backToList')}</Link></div>;
   if (!apt) return <Spinner />;
@@ -41,6 +53,8 @@ export default function ApartmentDetail() {
   const hasPhoto = apt.images.length > 0;
   const nights = res.startDate && res.endDate ? Math.round((Date.parse(res.endDate) - Date.parse(res.startDate)) / 86400000) : 0;
   const total = nights > 0 ? (apt.price_monthly * nights) / 30 : 0;
+  const step = (d) => setActive((a) => (a + d + images.length) % images.length);
+  const thumbStart = Math.min(Math.max(active - 1, 0), Math.max(images.length - 4, 0));
   const needLogin = () => nav('/kycu', { state: { from: `/banesat/${apt.id}` } });
 
   const reserve = async (e) => {
@@ -66,16 +80,25 @@ export default function ApartmentDetail() {
   return (
     <div className="container fade-in" style={{ paddingTop: '1.2rem' }}>
       <p className="crumbs"><Link to="/banesat">{t('nav.apartments')}</Link> › <Link to={`/banesat?city=${apt.city}`}>{cityName(apt.city)}</Link> › {apt.neighborhood}</p>
-      {apt.is_demo ? <div className="demo-banner">{t('detail.demoBanner')}</div> : null}
       {apt.status !== 'approved' && <div className="alert alert-error" style={{ marginBottom: '1rem' }}>{t('detail.notPublic')} <Chip status={apt.status} /></div>}
 
       <div className={`gallery ${images.length > 1 ? '' : 'single'}`}>
-        <div className={`main ${hasPhoto ? 'zoomable' : ''}`} onClick={() => hasPhoto && setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} />{images.length > 1 && <span className="count">{active + 1} / {images.length}</span>}</div>
+        <div className={`main ${hasPhoto ? 'zoomable' : ''}`} onClick={() => hasPhoto && setZoom(true)}><img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} />
+          {images.length > 1 && <span className="count">{active + 1} / {images.length}</span>}
+          {images.length > 1 && <button type="button" className="g-nav prev" aria-label={t('detail.prevPhoto')} onClick={(e) => { e.stopPropagation(); step(-1); }}>‹</button>}
+          {images.length > 1 && <button type="button" className="g-nav next" aria-label={t('detail.nextPhoto')} onClick={(e) => { e.stopPropagation(); step(1); }}>›</button>}
+        </div>
         {images.length > 1 && <div className="thumbs">
-          {images.slice(0, 4).map((im, i) => <button key={im.id} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={t('detail.photoN', { n: i + 1 })}><img src={imgUrl(im.url)} alt="" loading="lazy" onError={onImgError} /></button>)}
+          {images.slice(thumbStart, thumbStart + 4).map((im, k) => { const i = thumbStart + k; return <button key={im.id} className={i === active ? 'on' : ''} onClick={() => setActive(i)} aria-label={t('detail.photoN', { n: i + 1 })} aria-current={i === active ? 'true' : undefined}><img src={imgUrl(im.url)} alt="" loading="lazy" onError={onImgError} /></button>; })}
         </div>}
       </div>
-      {zoom && <div className="lightbox" onClick={() => setZoom(false)}><img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} /></div>}
+      {zoom && <div className="lightbox" role="dialog" aria-modal="true" aria-label={apt.title} onClick={() => setZoom(false)}>
+        <img src={imgUrl(images[active].url)} alt={apt.title} onError={onImgError} />
+        {images.length > 1 && <button type="button" className="g-nav prev" aria-label={t('detail.prevPhoto')} onClick={(e) => { e.stopPropagation(); step(-1); }}>‹</button>}
+        {images.length > 1 && <button type="button" className="g-nav next" aria-label={t('detail.nextPhoto')} onClick={(e) => { e.stopPropagation(); step(1); }}>›</button>}
+        <button type="button" className="g-close" aria-label={t('common.close')} onClick={() => setZoom(false)}>×</button>
+        {images.length > 1 && <span className="g-count">{active + 1} / {images.length}</span>}
+      </div>}
 
       <div className="detail-layout">
         <article>

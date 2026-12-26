@@ -13,6 +13,7 @@ function buildFilters(f, { publicOnly }) {
   const where = [];
   const params = [];
   if (publicOnly) where.push(visibleSql('a.'));
+  else if (!config.showDemoListings) where.push('a.is_demo = 0');
   if (f.city) { where.push('c.name = ?'); params.push(f.city); }
   if (f.cityId) { where.push('a.city_id = ?'); params.push(f.cityId); }
   if (f.q) {

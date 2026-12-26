@@ -14,7 +14,11 @@
     "notFoundTitle": "Faqja nuk u gjet"
   },
   "slogan": "Më shumë se një pronë, një mundësi e re.",
-  "lang": { "label": "Gjuha", "choose": "Zgjidh gjuhën", "current": "Gjuha e zgjedhur" },
+  "lang": {
+    "label": "Gjuha",
+    "choose": "Zgjidh gjuhën",
+    "current": "Gjuha e zgjedhur"
+  },
   "common": {
     "loading": "Duke ngarkuar",
     "close": "Mbyll",
@@ -35,7 +39,6 @@
     "noData": "Nuk ka të dhëna.",
     "refresh": "↻ Rifresko",
     "mapLoading": "Duke ngarkuar hartën…",
-    "demo": "Demo",
     "new": "I ri",
     "chooseOne": "Zgjidh...",
     "previous": "‹ Mbrapa",
@@ -81,7 +84,11 @@
     "accepted": "Pranuar",
     "cancelled": "Anuluar"
   },
-  "role": { "renter": "Qiramarrës", "owner": "Pronar", "admin": "Administrator" },
+  "role": {
+    "renter": "Qiramarrës",
+    "owner": "Pronar",
+    "admin": "Administrator"
+  },
   "rooms": {
     "studioShort": "Studio",
     "studioLong": "Studio / Garsoniere",
@@ -128,11 +135,26 @@
     "browse": "Shfleto banesat",
     "becomeOwner": "Bëhu pronar",
     "typeInfo": {
-      "apartment": { "label": "Apartamente", "hint": "Banesa në pallate me një ose më shumë dhoma" },
-      "studio": { "label": "Studio / Garsoniere", "hint": "Hapësirë e vetme, ideale për një person ose çift" },
-      "duplex": { "label": "Dupleks", "hint": "Banesa që shtrihen në dy kate" },
-      "penthouse": { "label": "Penthouse", "hint": "Banesa në katet e fundit të pallatit" },
-      "house": { "label": "Shtëpi", "hint": "Shtëpi të veçanta me hapësirë të vet" }
+      "apartment": {
+        "label": "Apartamente",
+        "hint": "Banesa në pallate me një ose më shumë dhoma"
+      },
+      "studio": {
+        "label": "Studio / Garsoniere",
+        "hint": "Hapësirë e vetme, ideale për një person ose çift"
+      },
+      "duplex": {
+        "label": "Dupleks",
+        "hint": "Banesa që shtrihen në dy kate"
+      },
+      "penthouse": {
+        "label": "Penthouse",
+        "hint": "Banesa në katet e fundit të pallatit"
+      },
+      "house": {
+        "label": "Shtëpi",
+        "hint": "Shtëpi të veçanta me hapësirë të vet"
+      }
     }
   },
   "card": {
@@ -180,7 +202,6 @@
   "detail": {
     "notFound": "Banesa nuk u gjet",
     "backToList": "Kthehu te banesat",
-    "demoBanner": "Njoftim demonstrues: të dhënat janë shembull dhe nuk përfaqësojnë një pronë reale.",
     "notPublic": "Ky njoftim nuk është publik:",
     "photoN": "Fotografia {{n}}",
     "save": "Ruaj",
@@ -214,7 +235,9 @@
     "messageSent": "Mesazhi u dërgua.",
     "favAdded": "U ruajt te të preferuarat",
     "favRemoved": "U hoq nga të preferuarat",
-    "renterFavOnly": "Vetëm qiramarrësit mund të ruajnë të preferuara."
+    "renterFavOnly": "Vetëm qiramarrësit mund të ruajnë të preferuara.",
+    "prevPhoto": "Fotografia e mëparshme",
+    "nextPhoto": "Fotografia tjetër"
   },
   "location": {
     "title": "Vendndodhja",
@@ -241,11 +264,6 @@
     "login": "Kyçu",
     "noAccount": "Nuk keni llogari?",
     "register": "Regjistrohu",
-    "demoAccounts": "Llogari demo",
-    "demoPassword": "fjalëkalimi:",
-    "demoRenter": "Qiramarrës",
-    "demoOwner": "Pronar",
-    "demoAdmin": "Administrator",
     "artTitle": "Shtëpia juaj e radhës fillon këtu.",
     "registerHeading": "Krijo llogari",
     "registerSub": "Falas dhe vetëm një minutë.",

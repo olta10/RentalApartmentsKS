@@ -39,7 +39,6 @@
     "noData": "Aucune donnée.",
     "refresh": "↻ Actualiser",
     "mapLoading": "Chargement de la carte…",
-    "demo": "Démo",
     "new": "Nouveau",
     "chooseOne": "Choisir...",
     "previous": "‹ Précédent",
@@ -204,7 +203,6 @@
   "detail": {
     "notFound": "Appartement introuvable",
     "backToList": "Retour aux appartements",
-    "demoBanner": "Annonce de démonstration : les données sont un exemple et ne représentent pas un bien réel.",
     "notPublic": "Cette annonce n'est pas publique :",
     "photoN": "Photo {{n}}",
     "save": "Enregistrer",
@@ -238,7 +236,9 @@
     "messageSent": "Message envoyé.",
     "favAdded": "Ajouté aux favoris",
     "favRemoved": "Retiré des favoris",
-    "renterFavOnly": "Seuls les locataires peuvent enregistrer des favoris."
+    "renterFavOnly": "Seuls les locataires peuvent enregistrer des favoris.",
+    "prevPhoto": "Photo précédente",
+    "nextPhoto": "Photo suivante"
   },
   "location": {
     "title": "Localisation",
@@ -265,11 +265,6 @@
     "login": "Connexion",
     "noAccount": "Vous n'avez pas de compte ?",
     "register": "S'inscrire",
-    "demoAccounts": "Comptes de démonstration",
-    "demoPassword": "mot de passe :",
-    "demoRenter": "Locataire",
-    "demoOwner": "Propriétaire",
-    "demoAdmin": "Administrateur",
     "artTitle": "Votre prochain chez-vous commence ici.",
     "registerHeading": "Créer un compte",
     "registerSub": "Gratuit et en une minute seulement.",

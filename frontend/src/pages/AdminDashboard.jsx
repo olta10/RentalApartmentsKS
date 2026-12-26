@@ -211,7 +211,7 @@ function Listings() {
         <thead><tr><th>{t('admin.colListing')}</th><th className="num">{t('owner.colPrice')}</th><th>{t('admin.colStatus')}</th><th /></tr></thead>
         <tbody>{data.apartments.map((a) => (
           <tr key={a.id}><td><Link className="mini-apt" to={`/banesat/${a.id}`}><img src={imgUrl(a.cover)} alt="" onError={onImgError} /><div><strong>{a.title.slice(0, 55)}</strong><div className="small muted">{a.neighborhood}, {cityName(a.city)} · #{a.id}</div></div></Link>{sources[a.id] && <SourceLine source={sources[a.id]} onChange={(body) => updateSource(a.id, body)} />}</td>
-            <td className="num">{money(a.price_monthly)}</td><td><Chip status={a.status} />{a.is_demo ? <span className="chip demo" style={{ marginLeft: 6 }}>{t('common.demo')}</span> : null}</td>
+            <td className="num">{money(a.price_monthly)}</td><td><Chip status={a.status} /></td>
             <td><div className="row" style={{ flexWrap: 'nowrap' }}>{a.status !== 'approved' && <button className="btn btn-success btn-sm" onClick={() => decide(a, 'approved')}>{t('admin.approve')}</button>}{a.status !== 'rejected' && <button className="btn btn-danger btn-sm" onClick={() => decide(a, 'rejected')}>{t('admin.reject')}</button>}</div></td></tr>))}</tbody>
       </table></div>}
     </div>

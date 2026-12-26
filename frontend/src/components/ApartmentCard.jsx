@@ -16,7 +16,7 @@ export default function ApartmentCard({ apt }) {
     <Link to={`/banesat/${apt.id}`} className="card fade-in">
       <div className="apt-img">
         <img src={imgUrl(apt.cover)} alt={apt.title} loading="lazy" onError={onImgError} />
-        {apt.is_demo ? <span className="apt-badge demo">{t('common.demo')}</span> : isNew(apt.created_at) && <span className="apt-badge">{t('card.new')}</span>}
+        {isNew(apt.created_at) && <span className="apt-badge">{t('card.new')}</span>}
         <button className={`fav-btn ${on ? 'on' : ''}`} onClick={onFav} aria-label={on ? t('card.removeFavorite') : t('card.addFavorite')} aria-pressed={on}><HeartIcon /></button>
         <div className="apt-price">{money(apt.price_monthly)} <small>{t('card.perMonth')}</small></div>
       </div>

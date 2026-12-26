@@ -39,7 +39,6 @@
     "noData": "Keine Daten.",
     "refresh": "↻ Aktualisieren",
     "mapLoading": "Karte wird geladen…",
-    "demo": "Demo",
     "new": "Neu",
     "chooseOne": "Auswählen...",
     "previous": "‹ Zurück",
@@ -204,7 +203,6 @@
   "detail": {
     "notFound": "Wohnung nicht gefunden",
     "backToList": "Zurück zu den Wohnungen",
-    "demoBanner": "Demonstrationsanzeige: Die Daten sind ein Beispiel und stehen nicht für eine reale Immobilie.",
     "notPublic": "Diese Anzeige ist nicht öffentlich:",
     "photoN": "Foto {{n}}",
     "save": "Merken",
@@ -238,7 +236,9 @@
     "messageSent": "Nachricht gesendet.",
     "favAdded": "Zu den Favoriten hinzugefügt",
     "favRemoved": "Aus den Favoriten entfernt",
-    "renterFavOnly": "Nur Mieter können Favoriten speichern."
+    "renterFavOnly": "Nur Mieter können Favoriten speichern.",
+    "prevPhoto": "Vorheriges Foto",
+    "nextPhoto": "Nächstes Foto"
   },
   "location": {
     "title": "Lage",
@@ -265,11 +265,6 @@
     "login": "Anmelden",
     "noAccount": "Noch kein Konto?",
     "register": "Registrieren",
-    "demoAccounts": "Demo-Konten",
-    "demoPassword": "Passwort:",
-    "demoRenter": "Mieter",
-    "demoOwner": "Vermieter",
-    "demoAdmin": "Administrator",
     "artTitle": "Ihr nächstes Zuhause beginnt hier.",
     "registerHeading": "Konto erstellen",
     "registerSub": "Kostenlos und in nur einer Minute.",

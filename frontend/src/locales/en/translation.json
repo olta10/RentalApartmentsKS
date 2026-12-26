@@ -39,7 +39,6 @@
     "noData": "No data.",
     "refresh": "↻ Refresh",
     "mapLoading": "Loading map…",
-    "demo": "Demo",
     "new": "New",
     "chooseOne": "Select...",
     "previous": "‹ Previous",
@@ -204,7 +203,6 @@
   "detail": {
     "notFound": "Apartment not found",
     "backToList": "Back to apartments",
-    "demoBanner": "Demonstration listing: the data is an example and does not represent a real property.",
     "notPublic": "This listing is not public:",
     "photoN": "Photo {{n}}",
     "save": "Save",
@@ -238,7 +236,9 @@
     "messageSent": "Message sent.",
     "favAdded": "Saved to favorites",
     "favRemoved": "Removed from favorites",
-    "renterFavOnly": "Only renters can save favorites."
+    "renterFavOnly": "Only renters can save favorites.",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo"
   },
   "location": {
     "title": "Location",
@@ -265,11 +265,6 @@
     "login": "Log in",
     "noAccount": "Don't have an account?",
     "register": "Sign up",
-    "demoAccounts": "Demo accounts",
-    "demoPassword": "password:",
-    "demoRenter": "Renter",
-    "demoOwner": "Owner",
-    "demoAdmin": "Administrator",
     "artTitle": "Your next home starts here.",
     "registerHeading": "Create account",
     "registerSub": "Free and takes just a minute.",

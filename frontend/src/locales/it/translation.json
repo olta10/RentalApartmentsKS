@@ -39,7 +39,6 @@
     "noData": "Nessun dato.",
     "refresh": "↻ Aggiorna",
     "mapLoading": "Caricamento della mappa…",
-    "demo": "Demo",
     "new": "Nuovo",
     "chooseOne": "Seleziona...",
     "previous": "‹ Indietro",
@@ -204,7 +203,6 @@
   "detail": {
     "notFound": "Appartamento non trovato",
     "backToList": "Torna agli appartamenti",
-    "demoBanner": "Annuncio dimostrativo: i dati sono di esempio e non rappresentano un immobile reale.",
     "notPublic": "Questo annuncio non è pubblico:",
     "photoN": "Foto {{n}}",
     "save": "Salva",
@@ -238,7 +236,9 @@
     "messageSent": "Messaggio inviato.",
     "favAdded": "Salvato nei preferiti",
     "favRemoved": "Rimosso dai preferiti",
-    "renterFavOnly": "Solo gli inquilini possono salvare i preferiti."
+    "renterFavOnly": "Solo gli inquilini possono salvare i preferiti.",
+    "prevPhoto": "Foto precedente",
+    "nextPhoto": "Foto successiva"
   },
   "location": {
     "title": "Posizione",
@@ -265,11 +265,6 @@
     "login": "Accedi",
     "noAccount": "Non hai un account?",
     "register": "Registrati",
-    "demoAccounts": "Account demo",
-    "demoPassword": "password:",
-    "demoRenter": "Inquilino",
-    "demoOwner": "Proprietario",
-    "demoAdmin": "Amministratore",
     "artTitle": "La tua prossima casa inizia qui.",
     "registerHeading": "Crea account",
     "registerSub": "Gratis e basta un minuto.",
