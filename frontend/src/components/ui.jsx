@@ -108,15 +108,3 @@ export const ArrowIcon = () => <Svg><path d="M5 12h14M13 6l6 6-6 6" /></Svg>;
 export const InstagramIcon = () => <Svg size={20}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /></Svg>;
 export const MailIcon = () => <Svg size={18}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 7 8.5 6 8.5-6" /></Svg>;
 export const FilterIcon = () => <Svg><path d="M4 6h16M7 12h10M10 18h4" /></Svg>;
-
-export function SkylineArt() {
-  return (
-    <svg className="hero-art" viewBox="0 0 600 320" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4">
-      <defs><pattern id="win" width="24" height="28" patternUnits="userSpaceOnUse"><rect x="7" y="7" width="9" height="13" /></pattern></defs>
-      {[[20, 130, 110, 190], [142, 60, 92, 260], [246, 160, 100, 160], [358, 96, 120, 224], [490, 150, 90, 170]].map(([x, y, w, h]) => (
-        <g key={x}><rect x={x} y={y} width={w} height={h} /><rect x={x + 6} y={y + 6} width={w - 12} height={h - 12} fill="url(#win)" stroke="none" /></g>
-      ))}
-      <path d="M0 319h600" />
-    </svg>
-  );
-}

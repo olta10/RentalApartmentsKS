@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, homeFor } from '../auth';
-import { ErrorBox, SkylineArt } from '../components/ui';
+import { ErrorBox } from '../components/ui';
 import { useTitle } from '../useTitle';
 
 function Shell({ title, subtitle, children }) {
   const { t } = useTranslation();
   return (
     <div className="auth-wrap">
-      <div className="auth-art"><SkylineArt /><h2>{t('auth.artTitle')}</h2></div>
+      <div className="auth-art"><h2>{t('auth.artTitle')}</h2></div>
       <div className="auth-form"><div className="fade-in"><h1 style={{ fontSize: 'clamp(1.8rem, 1.3rem + 1.6vw, 2.3rem)' }}>{title}</h1><p className="muted">{subtitle}</p>{children}</div></div>
     </div>
   );
