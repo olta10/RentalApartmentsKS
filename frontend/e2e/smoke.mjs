@@ -37,9 +37,10 @@ page.on('response', async (r) => {
   } catch { /* body not readable: nothing to track */ }
 });
 
+const passwordFor = (email) => (email.startsWith('admin@') ? process.env.E2E_ADMIN_PASSWORD : process.env.E2E_PASSWORD) || 'Password123!';
 const login = async (email) => {
   await page.goto(`${BASE}/kycu`);
-  await page.fill('#email', email); await page.fill('#pw', 'Password123!');
+  await page.fill('#email', email); await page.fill('#pw', passwordFor(email));
   await page.click('button:has-text("Kyçu")');
   await page.waitForURL((u) => !u.pathname.includes('/kycu'));
 };
@@ -54,7 +55,7 @@ const call = async (method, route, token, body) => {
   }
 };
 const apiLogin = async (email) => {
-  const r = await call('POST', '/auth/login', null, { email, password: 'Password123!' });
+  const r = await call('POST', '/auth/login', null, { email, password: passwordFor(email) });
   if (r.status !== 200) throw new Error(`login ${email} -> ${r.status}`);
   return r.data.token;
 };

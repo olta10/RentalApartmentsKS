@@ -16,6 +16,7 @@ def _load_dotenv():
 
 _load_dotenv()
 
+SHOW_DEMO_LISTINGS = os.environ.get("SHOW_DEMO_LISTINGS", "false").lower() == "true"
 KAFKA_BROKERS = os.environ.get("KAFKA_BROKERS", "localhost:9092")
 KAFKA_TOPIC = os.environ.get("KAFKA_TOPIC", "rental.events")
 DB = dict(

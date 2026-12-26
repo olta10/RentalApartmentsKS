@@ -50,7 +50,8 @@ def run_once(spark: SparkSession) -> dict:
         .load()
         .selectExpr("CAST(value AS STRING) AS value")
     )
-    stats, counters, reasons = transform.process(raw)
+    excluded = set() if config.SHOW_DEMO_LISTINGS else sink.demo_apartment_ids()
+    stats, counters, reasons = transform.process(raw, excluded)
     written = sink.write_results(stats, counters, started)
     return {"counters": counters, "invalid_reasons": reasons, "rows_written": written}
 

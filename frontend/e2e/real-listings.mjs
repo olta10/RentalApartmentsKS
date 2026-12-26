@@ -16,6 +16,7 @@ const call = async (method, route, token, body) => {
   }
 };
 
+const passwordFor = (email) => (email.startsWith('admin@') ? process.env.E2E_ADMIN_PASSWORD : process.env.E2E_PASSWORD) || 'Password123!';
 const browser = await chromium.launch({ executablePath: exe, headless: true });
 const problems = [];
 const newPage = async (viewport = { width: 1280, height: 900 }) => {
@@ -32,7 +33,7 @@ const eager = (p) => p.evaluate(async () => {
 const imagesOk = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].every((i) => i.complete && i.naturalWidth > 0 && !/placeholder/.test(i.getAttribute('src'))), sel);
 
 try {
-  const admin = (await call('POST', '/auth/login', null, { email: 'admin@rental-ks.example', password: 'Password123!' })).data;
+  const admin = (await call('POST', '/auth/login', null, { email: 'admin@rental-ks.example', password: passwordFor('admin@rental-ks.example') })).data;
   const approved = (await call('GET', '/admin/apartments?status=approved&limit=100', admin.token)).data.apartments;
   const pending = (await call('GET', '/admin/apartments?status=pending&limit=100', admin.token)).data.apartments;
   const sources = (await call('GET', '/admin/sources', admin.token)).data.sources;

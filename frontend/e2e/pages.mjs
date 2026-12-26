@@ -23,7 +23,8 @@ page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text().slice(0, 160)}`); });
 page.on('response', (r) => { if (r.status() >= 500) errors.push(`HTTP ${r.status()} ${r.url()}`); });
 
-const login = async (email, pw = 'Password123!') => {
+const passwordFor = (email) => (email.startsWith('admin@') ? process.env.E2E_ADMIN_PASSWORD : process.env.E2E_PASSWORD) || 'Password123!';
+const login = async (email, pw = passwordFor(email)) => {
   await page.goto(`${BASE}/kycu`); await page.fill('#email', email); await page.fill('#pw', pw);
   await page.click('button:has-text("Kyçu")'); await page.waitForURL((u) => !u.pathname.includes('/kycu'));
 };

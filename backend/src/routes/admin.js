@@ -1,6 +1,7 @@
 const router = require('express').Router();
 const { z } = require('zod');
 const pool = require('../config/db');
+const config = require('../config');
 const validate = require('../middleware/validate');
 const { authenticate, requireRole } = require('../middleware/auth');
 const asyncHandler = require('../utils/async');
@@ -14,10 +15,12 @@ router.use(authenticate, requireRole('admin'));
 const idParam = z.object({ id: z.coerce.number().int().positive() });
 
 router.get('/stats', asyncHandler(async (_req, res) => {
+  const real = config.showDemoListings ? '1=1' : 'a.is_demo = 0';
   const [[s]] = await pool.query(`SELECT
       (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM users WHERE role='owner') AS owners, (SELECT COUNT(*) FROM users WHERE role='renter') AS renters,
-      (SELECT COUNT(*) FROM apartments) AS apartments, (SELECT COUNT(*) FROM apartments WHERE status='pending') AS pending_apartments,
-      (SELECT COUNT(*) FROM reservations) AS reservations, (SELECT COUNT(*) FROM reservations WHERE status='pending') AS pending_reservations,
+      (SELECT COUNT(*) FROM apartments a WHERE ${real}) AS apartments, (SELECT COUNT(*) FROM apartments a WHERE a.status='pending' AND ${real}) AS pending_apartments,
+      (SELECT COUNT(*) FROM reservations r JOIN apartments a ON a.id = r.apartment_id WHERE ${real}) AS reservations,
+      (SELECT COUNT(*) FROM reservations r JOIN apartments a ON a.id = r.apartment_id WHERE r.status='pending' AND ${real}) AS pending_reservations,
       (SELECT COUNT(*) FROM messages) AS messages`);
   res.json({ stats: s });
 }));

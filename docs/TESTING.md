@@ -1,24 +1,23 @@
 # Testing
 
-Results below were produced on the development machine (Windows 11, Node 22, MariaDB 10.4, Kafka 3.9 KRaft, JDK 21, PySpark 4.0.1) on 2026-12-06.
+Results below were produced on the development machine (Windows 11, Docker Desktop, Node 22, MySQL 8.0, Kafka 3.9 KRaft, PySpark 4.0.1) on 2026-12-26. Sections that describe older measurements carry their own date.
 
 | Suite | Command | Result |
 |---|---|---|
-| Backend API (real MariaDB test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **104 tests**: 103 pass + 1 Kafka-integration test skipped (needs a live broker; run with `KAFKA_INTEGRATION=true`). Includes exact-bedroom filtering, coordinate validation, per-account favourites, demo-listing visibility, the external-source approval guard, the research import and photo isolation between apartments |
-| Spark transformations (local SparkSession) | `cd spark && python -m pytest tests` | **12 / 12 passed** (8 pipeline + 4 ML) |
-| Frontend unit tests (vitest) + production build: formatting per locale, language detection and persistence, key parity of all six translation files, API error translation | `cd frontend && npm test && npm run build` | **23 / 23 passed**, build OK |
-| Browser E2E suite 5 – multilingual: detection, persistence, live switching without reload, keyboard use, untranslated-text scan of every public page and all three dashboards in six languages, long-language layout at four widths | `cd frontend && node e2e/i18n.mjs` | **104 / 104 passed** (run against a local API with a raised auth rate limit, because every authenticated page load counts against the 50 requests / 15 min limit) |
-| Browser E2E suite 1 – main journeys across all roles | `cd frontend && node e2e/smoke.mjs` | **14 / 14 passed** |
-| Browser E2E suite 2 – registration, guards, CRUD, messages, 404, responsive sweep (5 public routes × 3 viewports + 4 dashboards on mobile) | `cd frontend && node e2e/pages.mjs` | **21 / 21 passed** |
-| Browser E2E suite 3 – homepage sections and their order, hero text and minimal footer, admin source controls, room / city / type filters (tile counts cross-checked with results), branding, photo integrity (no stock or shared photos), favourites (heart, navbar count, persistence, privacy, empty state), maps (exact pin, popup, approximate city view, owner location picker) | `cd frontend && node e2e/features.mjs` | **48 / 48 passed** (creates one temporary listing with coordinates and deletes it) |
-| Browser E2E suite 4 – real listings with demo hidden: public API and statistics, photo integrity (103 photos, all HTTP 200 as images, one primary each, none shared), cards, featured section, pagination, filters, map, every detail page and gallery (next/previous, wrap-around, lightbox keyboard), hidden researched listings, no demo wording, phone layout, zero console or network errors | `cd frontend && node e2e/real-listings.mjs` | **82 / 82 passed** |
-| Direct SQL constraint checks (10 invalid inserts must fail; CRUD + cascade in a rolled-back transaction) | manual, see below | **10 / 10 rejected, CRUD OK** |
-| Rate limiter (55 login attempts) | manual | 50 × 401 then 5 × 429 |
-| Pipeline end-to-end (real Kafka → Spark → MySQL) | see below | **passed**, Spark = SQL for all 14 cities on clean data |
-| `npm audit` (backend prod deps, frontend) | | 0 vulnerabilities |
-| Docker Compose full stack (mysql, kafka, backend, frontend, backfill, spark) | `docker compose up --build` | **all services up**; via nginx :8080 login 200, Spark processed 96/96 valid events, 14 cities in `analytics_city_stats` |
+| Backend API (real MySQL test DB `rental_ks_test`, re-seeded every run) | `cd backend && npm test` | **108 tests**: 107 pass + 1 skipped (the Kafka integration test needs `KAFKA_INTEGRATION=true` and a broker; run that way against the live broker it passed 4 / 4). Includes the demo/real separation of the admin statistics, the password script, the photo sync (also two replicas syncing at once), translated descriptions, exact-bedroom filtering, coordinate validation and per-account favourites |
+| Spark pipeline and ML (local SparkSession; run in the Spark image) | `cd spark && python -m pytest tests` | **18 / 18 passed**: validation reasons, de-duplication, ordering, statistics, synthetic test events and demo apartments left out of the statistics, ML on a known price rule |
+| Frontend unit tests (vitest) + production build: formatting per locale, language detection and persistence, key parity of the six translation files, API error translation | `cd frontend && npm test && npm run build` | **23 / 23 passed**, build OK (i18next 26.7.2) |
+| Browser E2E 1 – main journeys across all roles | `node e2e/smoke.mjs` | **14 / 14 passed** |
+| Browser E2E 2 – registration, guards, CRUD, messages, 404, responsive sweep | `node e2e/pages.mjs` | **21 / 21 passed** |
+| Browser E2E 3 – homepage sections, branding, footer, admin source controls, room / city / type filters, map, favourites | `node e2e/features.mjs` | **48 / 48 passed** |
+| Browser E2E 4 – real listings with demo hidden: public API and statistics, all 103 photos (HTTP 200, one primary each, none shared), cards, pagination, filters, map, every detail page and gallery, hidden researched listings, phone layout, zero console or network errors | `node e2e/real-listings.mjs` | **82 / 82 passed** |
+| Browser E2E 5 – multilingual: detection, persistence, live switching, keyboard use, untranslated-text scan of every page and all three dashboards in six languages, long-language layouts | `node e2e/i18n.mjs` | **104 / 104 passed**, 0 browser problems |
+| Kubernetes manifests, schema validation (Kubernetes 1.30) | `docker run --rm -v "$PWD/k8s:/k:ro" ghcr.io/yannh/kubeconform -strict -summary /k` | **15 resources valid, 0 invalid** |
+| Dependency audit | `npm audit --omit=dev` in `backend/` and `frontend/` | **0 vulnerabilities** (the i18next advisory was fixed by upgrading to 26.7.2; the frontend CI job now runs this check) |
+| Index performance (100 000 rows, MySQL 8.0) | `cd backend && npm run perf` | three runs: **3.0 – 5.0 ms with the index, 64 – 122 ms without** (about 20×) |
+| Docker Compose full stack (mysql, kafka, backend, frontend, backfill, spark) | `docker compose up -d --build` | all services up; Spark and SQL agree on the public statistics (see below) |
 
-Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwise the auth rate limiter will — correctly — return 429 after ~50 logins) and a local Edge/Chrome. No linter is configured in the repo; all JS was syntax-checked (`node --check`, Vite build) and Python byte-compiled.
+Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwise the auth rate limiter correctly returns 429 after about 50 logins) and a local Edge/Chrome. They read the account passwords from `E2E_ADMIN_PASSWORD` (admin) and `E2E_PASSWORD` (the other seeded accounts), falling back to the seed password `Password123!` on a fresh install. `node e2e/features.mjs`, `smoke.mjs` and `pages.mjs` create temporary records and remove them again; `real-listings.mjs` and `i18n.mjs` only read. No linter is configured in the repo; the build, the unit tests and `node --check` stand in for it.
 
 ## Coverage vs. requirements
 | Requirement | Where | Expected → actual |
@@ -34,13 +33,13 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 | Kafka publishing | `kafka.test.js` | create→update→approve→reserve→accept→delete emit 6 events in order, unique ids, correct payloads; rejected requests publish nothing; broker failure does not break the API ✔ |
 | Kafka consumption | `kafka.test.js` (integration) | event produced and consumed from a real topic ✔ |
 | Spark processing | `test_transform.py` | validation reasons (negative price, empty city, bad enum, zero nights, unknown type, malformed JSON, missing id, bad date); de-dup; latest-state and out-of-order handling; all five statistics with hand-computed expectations; empty input ✔ |
-| Performance | `npm run perf` | indexed 0.38 ms vs 17.98 ms full scan (100k rows) ✔ |
+| Performance | `npm run perf` | 3.0 – 5.0 ms with the index vs 64 – 122 ms full scan (100k rows, MySQL 8.0, three runs on 2026-12-26) ✔ |
 
-## Pipeline end-to-end run (real services)
-1. `npm run kafka:backfill` → `{apartments: 52, reservations: 44, published: 96}`
-2. `npm run kafka:test-events 20 5 5` → 35 events (25 valid-type, 5 duplicates, 5 invalid)
-3. `python process_events.py` → `events_read: 131, events_valid: 121, events_duplicate: 5, events_invalid: 5` (reasons: 3 bad apartment payload, 1 unknown type, 1 malformed JSON) — exactly the injected counts.
-4. Cross-check: Spark `Gjilan` = 5 apartments / €352.00 average, identical to the SQL result (Prishtina differs only because test events add Prishtina apartments).
+## Pipeline end-to-end run (real services, 2026-12-26)
+1. `docker compose up -d --build` starts mysql, kafka, `kafka-backfill` (publishes the existing apartments and reservations once) and `spark` (reprocesses the whole topic in a loop).
+2. One Spark run read **1 084** events: **55 invalid** (33 bad apartment payload, 11 unknown event type, 11 malformed JSON), **411 duplicates** (repeated backfills and injected duplicates) and **618 valid**; **396** valid events were left out of the statistics because they belong to demo listings or are synthetic test events (ids >= 900000). The counters describe the whole input; the statistics describe real listings only.
+3. Cross-check against SQL for the public listings: Spark `Prishtina` = 7 apartments / 467.14 EUR average and `Fushë Kosovë` = 3 / 253.33 EUR, identical to `SELECT ... FROM apartments WHERE status='approved' AND is_demo=0`. Before the fix Spark reported 75 apartments because it counted the demo listings and the synthetic test events.
+4. `npm run kafka:test-events` still injects valid, duplicate and invalid events; the run history reports exactly the injected duplicates and invalid events, and the synthetic events do not move any statistic.
 
 ## Defects found by testing (and fixed)
 - Docker: Node `mysql2` cannot authenticate to MySQL 8 (`caching_sha2_password`) over plain TCP → backfill failed, and the backend would have too while its health check still said "healthy". Fixed with `--default-authentication-plugin=mysql_native_password` (compose + k8s) and a health endpoint that really pings the DB (503 if down).
@@ -52,28 +51,35 @@ Browser suites need the stack running (API with `AUTH_RATE_LIMIT=5000`, otherwis
 - Owner phone number was returned to anonymous visitors → now only for signed-in users (regression test added).
 - React effect returned a non-function value and broke the first render in the browser → fixed (found by the E2E test).
 - Price input had `step=5`, so valid prices like €333 were rejected by the browser → `step=1` (found via E2E screenshot).
+- Spark statistics counted demo listings and synthetic test events (75 apartments instead of the 10 public ones) → both are left out now; the admin overview and statistics endpoints respect `SHOW_DEMO_LISTINGS` as well (found by comparing Spark with SQL).
+- Two backend replicas starting together on the shared uploads volume could fail the photo copy on a file the other replica had just created → the sync tolerates existing files (regression test with three concurrent syncs).
+- The seeded accounts all used the published password `Password123!` → the live passwords were changed and `npm run user:password` was added.
+- i18next < 26.3.4 had a published denial-of-service advisory → upgraded to 26.7.2 and re-verified with the unit tests, the build and the 104 language checks.
+- The frontend CI job only built the application → it now also runs the unit tests and `npm audit`.
 - Several test-suite mistakes (assumptions about seed data / overlapping dates) were corrected; none were application bugs.
 
 ## Not tested
-Compose, Kubernetes and the GitHub Actions workflow were run for real (CI green on 2026-12-12). Automated accessibility audits and long-duration / multi-endpoint load tests were not performed (see the load test below for what was measured).
+- Kubernetes: the manifests are schema-validated (15 / 15), but no cluster was available on 2026-12-26, so the current code was not deployed to one. The last full deployment, browser re-run and load test were done in December 2026 (sections below).
+- GitHub Actions: the workflow is defined in `.github/workflows/ci.yml` (the frontend job now runs the unit tests and the dependency audit before the build); its result on GitHub was not checked from this machine.
+- Automated accessibility audits and long-duration or multi-endpoint load tests were not performed.
 
-## ML price model (Spark MLlib), measured 2026-12-12
-Trained by the Spark job on the 45 approved apartments of the seed data (80/20 split, seed 42): 35 train / 10 test.
+## ML price model (Spark MLlib), measured 2026-12-26
+Trained by the Spark job on the 55 approved apartments the pipeline sees (the demo listings plus the real ones; only the synthetic test events are excluded; 80/20 split, seed 42): 42 train / 13 test.
 
-| Metric (on the 10 unseen test listings) | Model | Baseline (always predict the average price) |
+| Metric (on the 13 unseen test listings) | Model | Baseline (always predict the average price) |
 |---|---|---|
-| RMSE | **68.45 EUR** | 138.18 EUR |
-| MAE | 59.95 EUR | - |
-| R2 | **0.69** | 0 |
+| RMSE | **145.40 EUR** | 220.39 EUR |
+| MAE | 81.85 EUR | - |
+| R2 | **0.53** | 0 |
 
-Checked through the Docker Compose stack: `/api/analytics/price-estimate` returns an estimate for an owner (2-bedroom, 80 m2, Prishtina -> 573 EUR, range 505-641), 403 for a renter, 401 without a token, 400 for an invalid type. Unit tests (`spark/tests/test_ml.py`) train on synthetic data with a known rule (price = 50 + 5*area + 30*bedrooms + 100 for Prishtina) and verify that R2 > 0.99 and the area coefficient is about 5.
+Checked through the Docker Compose stack: `/api/analytics/price-estimate` returns an estimate for an owner (a 1-bedroom, 67 m2 apartment in Prishtina -> 488 EUR, range 343-633), a 300 m2 request is refused with the reason (outside the 45-98 m2 training range for apartments), 403 for a renter and 401 without a token. Unit tests (`spark/tests/test_ml.py`) train on synthetic data with a known rule (price = 50 + 5*area + 30*bedrooms + 100 in Prishtina) and expect R2 > 0.99.
 
-**Limitations (be ready to explain):** the seed data is synthetic and small, so the model is only moderately accurate and the test score is noisy; the `bedrooms` coefficient comes out negative because it is strongly correlated with area (multicollinearity); the model ignores floor, view and condition. It is a price *suggestion*, not a valuation.
+**Limitations (be ready to explain):** the model learns mostly from the synthetic demo listings because only 10 real listings are public, so it is a rough suggestion and not a market valuation; with so little data the test score moves between runs (a run made while browser tests were adding temporary listings gave R2 0.71 on 44 listings); the `bedrooms` coefficient can come out negative because it is strongly correlated with area (multicollinearity); the model ignores floor, view and condition.
 
-## Browser E2E re-run on Kubernetes (2026-12-12)
+## Browser E2E re-run on Kubernetes (2026-12-12, before the rename to SYSTEM REAL ESTATE)
 After the ML changes both browser suites were re-run against the Kubernetes deployment (`E2E_URL=http://localhost:8081`, 2 backend + 2 frontend replicas, Spark + Kafka + MySQL in the cluster): `smoke.mjs` **14 / 14 passed**, `pages.mjs` **21 / 21 passed** (including the admin buttons that publish to Kafka and the responsive sweep).
 
-## Load test inside Kubernetes (2026-12-12)
+## Load test inside Kubernetes (2026-12-12, not repeated on 2026-12-26)
 Tool: `autocannon` run from a temporary pod in the cluster (so traffic goes through the `backend` Service, not through `kubectl port-forward`). Endpoint `GET /api/apartments?city=Prishtina` (database query with the `idx_apt_city_price` index), 20 concurrent connections, 20 seconds, one run per configuration, on the development laptop (Docker Desktop). Screenshots: `docs/screenshots/stres-1-replike.png`, `stres-2-replika.png`.
 
 | Backend replicas | Requests / sec (avg) | Latency 50% | 97.5% | 99% | Max | Total requests |

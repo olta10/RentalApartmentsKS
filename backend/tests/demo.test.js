@@ -67,6 +67,26 @@ describe('Demo listings are never presented as real', () => {
     expect(list.body.apartments.some((a) => a.is_demo === 1)).toBe(true);
   });
 
+  test('admin statistics and the analytics overview leave demo listings out while they are hidden', async () => {
+    const admin = await as(ACCOUNTS.admin);
+    const [[{ n: realCount }]] = await pool.query('SELECT COUNT(*) n FROM apartments WHERE is_demo = 0');
+    const [[{ n: allCount }]] = await pool.query('SELECT COUNT(*) n FROM apartments');
+    const [[{ n: realReservations }]] = await pool.query('SELECT COUNT(*) n FROM reservations r JOIN apartments a ON a.id = r.apartment_id WHERE a.is_demo = 0');
+    config.showDemoListings = false;
+    const hiddenStats = (await request(app).get('/api/admin/stats').set(admin)).body.stats;
+    const hiddenOverview = (await request(app).get('/api/analytics/overview').set(admin)).body;
+    expect(hiddenStats.apartments).toBe(realCount);
+    expect(hiddenStats.reservations).toBe(realReservations);
+    expect(hiddenOverview.totals.total_apartments).toBe(realCount);
+    expect(hiddenOverview.totals.total_reservations).toBe(realReservations);
+    expect(hiddenOverview.byCity.reduce((sum, c) => sum + c.apartment_count, 0)).toBeLessThanOrEqual(realCount);
+    config.showDemoListings = true;
+    const shownStats = (await request(app).get('/api/admin/stats').set(admin)).body.stats;
+    const shownOverview = (await request(app).get('/api/analytics/overview').set(admin)).body;
+    expect(shownStats.apartments).toBe(allCount);
+    expect(shownOverview.totals.total_apartments).toBe(allCount);
+  });
+
   test('every seeded listing is marked as demo', async () => {
     const [[{ n }]] = await pool.query("SELECT COUNT(*) n FROM apartments WHERE id <= 52 AND is_demo = 0");
     expect(n).toBe(0);

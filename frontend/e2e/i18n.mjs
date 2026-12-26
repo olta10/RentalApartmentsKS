@@ -22,8 +22,9 @@ const flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v
 const sqStatic = flat(B.sq).filter(([k, v]) => v.length >= 9 && !v.includes('{{') && !k.startsWith('meta.') && !k.startsWith('fields.') && !k.startsWith('errors.') && !k.startsWith('cities.'));
 const sameInOthers = (key, lang) => flat(B[lang]).find(([k]) => k === key)?.[1];
 
+const passwordFor = (email) => (email.startsWith('admin@') ? process.env.E2E_ADMIN_PASSWORD : process.env.E2E_PASSWORD) || 'Password123!';
 const login = async (email) => {
-  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: 'Password123!' }) });
+  const r = await fetch(`${BASE}/api/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password: passwordFor(email) }) });
   if (!r.ok) throw new Error(`login ${email} -> ${r.status}`);
   return (await r.json()).token;
 };

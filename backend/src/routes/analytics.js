@@ -47,23 +47,25 @@ router.use(authenticate, requireRole('admin'));
 
 // Live statistics computed directly from MySQL
 router.get('/overview', asyncHandler(async (_req, res) => {
+  const real = (alias) => (config.showDemoListings ? '1=1' : `${alias}.is_demo = 0`);
   const [[totals]] = await pool.query(`SELECT
-      (SELECT COUNT(*) FROM apartments) AS total_apartments,
-      (SELECT COUNT(*) FROM apartments WHERE status='approved') AS approved_apartments,
+      (SELECT COUNT(*) FROM apartments a WHERE ${real('a')}) AS total_apartments,
+      (SELECT COUNT(*) FROM apartments a WHERE a.status='approved' AND ${real('a')}) AS approved_apartments,
       (SELECT COUNT(*) FROM users) AS total_users,
-      (SELECT COUNT(*) FROM reservations) AS total_reservations,
-      (SELECT ROUND(AVG(price_monthly),2) FROM apartments WHERE status='approved') AS avg_price`);
+      (SELECT COUNT(*) FROM reservations r JOIN apartments a ON a.id = r.apartment_id WHERE ${real('a')}) AS total_reservations,
+      (SELECT ROUND(AVG(a.price_monthly),2) FROM apartments a WHERE a.status='approved' AND ${real('a')}) AS avg_price`);
   const [byCity] = await pool.query(`SELECT c.name AS city, COUNT(*) AS apartment_count, ROUND(AVG(a.price_monthly),2) AS avg_price, MIN(a.price_monthly) AS min_price, MAX(a.price_monthly) AS max_price
-      FROM apartments a JOIN cities c ON c.id = a.city_id WHERE a.status='approved' GROUP BY c.id, c.name ORDER BY apartment_count DESC`);
-  const [resByMonth] = await pool.query(`SELECT DATE_FORMAT(created_at,'%Y-%m') AS month, COUNT(*) AS reservations_count, SUM(status='accepted') AS accepted, ROUND(SUM(total_price),2) AS total_value
-      FROM reservations GROUP BY month ORDER BY month`);
-  const [listingsByMonth] = await pool.query(`SELECT DATE_FORMAT(created_at,'%Y-%m') AS month, COUNT(*) AS listings_count, ROUND(AVG(price_monthly),2) AS avg_price FROM apartments GROUP BY month ORDER BY month`);
+      FROM apartments a JOIN cities c ON c.id = a.city_id WHERE a.status='approved' AND ${real('a')} GROUP BY c.id, c.name ORDER BY apartment_count DESC`);
+  const [resByMonth] = await pool.query(`SELECT DATE_FORMAT(r.created_at,'%Y-%m') AS month, COUNT(*) AS reservations_count, SUM(r.status='accepted') AS accepted, ROUND(SUM(r.total_price),2) AS total_value
+      FROM reservations r JOIN apartments a ON a.id = r.apartment_id WHERE ${real('a')} GROUP BY month ORDER BY month`);
+  const [listingsByMonth] = await pool.query(`SELECT DATE_FORMAT(a.created_at,'%Y-%m') AS month, COUNT(*) AS listings_count, ROUND(AVG(a.price_monthly),2) AS avg_price FROM apartments a WHERE ${real('a')} GROUP BY month ORDER BY month`);
   const [popular] = await pool.query(`SELECT c.name AS city, a.neighborhood, COUNT(DISTINCT a.id) AS listings_count, COUNT(r.id) AS reservations_count, SUM(a.views) AS views
-      FROM apartments a JOIN cities c ON c.id = a.city_id LEFT JOIN reservations r ON r.apartment_id = a.id WHERE a.status='approved'
+      FROM apartments a JOIN cities c ON c.id = a.city_id LEFT JOIN reservations r ON r.apartment_id = a.id WHERE a.status='approved' AND ${real('a')}
       GROUP BY c.name, a.neighborhood ORDER BY reservations_count DESC, views DESC LIMIT 10`);
-  const [byBedrooms] = await pool.query(`SELECT bedrooms, COUNT(*) AS listings_count, ROUND(AVG(price_monthly),2) AS avg_price FROM apartments WHERE status='approved' GROUP BY bedrooms ORDER BY bedrooms`);
+  const [byBedrooms] = await pool.query(`SELECT a.bedrooms, COUNT(*) AS listings_count, ROUND(AVG(a.price_monthly),2) AS avg_price FROM apartments a WHERE a.status='approved' AND ${real('a')} GROUP BY a.bedrooms ORDER BY a.bedrooms`);
   res.json({ totals, byCity, reservationsByMonth: resByMonth, listingsByMonth, popularLocations: popular, priceByBedrooms: byBedrooms });
 }));
+
 
 // Results computed by Spark from Kafka events
 router.get('/processed', asyncHandler(async (_req, res) => {

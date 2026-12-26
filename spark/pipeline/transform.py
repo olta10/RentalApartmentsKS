@@ -137,6 +137,17 @@ def latest_reservations(events: DataFrame) -> DataFrame:
     return out.join(first, out.reservation_id == first.rid).drop("rid")
 
 
+def exclude_listings(events: DataFrame, excluded_apartment_ids=()) -> DataFrame:
+    """Drops synthetic test events (ids >= TEST_ID_START) and events about the given apartments (demo listings)."""
+    apartment_id = F.col("d.apartment_id")
+    reservation_id = F.col("d.reservation_id")
+    keep = (apartment_id.isNull() | (apartment_id < ml.TEST_ID_START)) & (reservation_id.isNull() | (reservation_id < ml.TEST_ID_START))
+    ids = [int(i) for i in excluded_apartment_ids]
+    if ids:
+        keep = keep & (apartment_id.isNull() | ~apartment_id.isin(ids))
+    return events.filter(keep)
+
+
 def compute_statistics(events: DataFrame) -> dict:
     """Aggregations that feed the analytics dashboard. `events` must be valid + deduplicated."""
     apts = latest_apartments(events).filter(F.col("status") == "approved").cache()
@@ -185,7 +196,7 @@ def compute_statistics(events: DataFrame) -> dict:
     return {"city_stats": city_stats, "monthly": monthly, "reservation_stats": reservation_stats, "popular": popular, "comparison": comparison}
 
 
-def process(raw: DataFrame):
+def process(raw: DataFrame, excluded_apartment_ids=()):
     """Full pipeline on a DataFrame with a string `value` column.
 
     Returns (stats, counters, invalid_reasons): the result DataFrames (plus the `ml` dict), the event
@@ -198,10 +209,13 @@ def process(raw: DataFrame):
     valid = parsed.filter(F.col("is_valid"))
     deduped, n_dup = deduplicate(valid)
     deduped = deduped.cache()
-    counters = {"events_read": total, "events_invalid": n_invalid, "events_duplicate": n_dup, "events_valid": total - n_invalid - n_dup}
+    analysed = exclude_listings(deduped, excluded_apartment_ids).cache()
+    counters = {
+        "events_read": total, "events_invalid": n_invalid, "events_duplicate": n_dup, "events_valid": total - n_invalid - n_dup,
+        "events_excluded": deduped.count() - analysed.count(),
+    }
     reasons = {r["invalid_reason"]: r["count"] for r in invalid.groupBy("invalid_reason").count().collect()}
-    stats = compute_statistics(deduped)
-    # synthetic test events (admin "Gjenero ngjarje test", ids >= 900000) must not skew the model
-    approved = latest_apartments(deduped).filter((F.col("status") == "approved") & (F.col("apartment_id") < ml.TEST_ID_START))
+    stats = compute_statistics(analysed)
+    approved = latest_apartments(exclude_listings(deduped)).filter(F.col("status") == "approved")
     stats["ml"] = ml.train_price_model(approved)  # price-prediction model (plain Python dict, not a DataFrame)
     return stats, counters, reasons

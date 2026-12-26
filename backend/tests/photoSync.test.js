@@ -29,6 +29,13 @@ describe('photo sync', () => {
     expect(fs.readFileSync(path.join(dst, 'DIRA', 'A', 'a-01.webp'), 'utf8')).toBe('kept');
   });
 
+  test('two replicas syncing the same volume at once both succeed and nothing is lost', async () => {
+    for (let i = 2; i <= 12; i++) fs.writeFileSync(path.join(src, 'DIRA', 'A', `a-${String(i).padStart(2, '0')}.webp`), `photo-${i}`);
+    const results = await Promise.all([syncPhotos(dst, [src]), syncPhotos(dst, [src]), syncPhotos(dst, [src])]);
+    expect(results.reduce((n, r) => n + r.copied, 0)).toBe(12);
+    expect(fs.readdirSync(path.join(dst, 'DIRA', 'A')).filter((f) => f.endsWith('.webp')).length).toBe(12);
+  });
+
   test('does nothing when no source exists', async () => {
     expect(await syncPhotos(dst, [path.join(src, 'missing')])).toMatchObject({ copied: 0, source: null });
   });

@@ -28,8 +28,13 @@ const syncPhotos = async (target = config.uploadDir, sources = sourceDirs()) => 
     const dest = path.join(target, rel);
     if (fs.existsSync(dest)) { present += 1; continue; }
     await fs.promises.mkdir(path.dirname(dest), { recursive: true });
-    await fs.promises.copyFile(path.join(source, rel), dest, fs.constants.COPYFILE_EXCL);
-    copied += 1;
+    try {
+      await fs.promises.copyFile(path.join(source, rel), dest, fs.constants.COPYFILE_EXCL);
+      copied += 1;
+    } catch (e) {
+      if (e.code !== 'EEXIST') throw e;
+      present += 1;
+    }
   }
   return { copied, present, source };
 };

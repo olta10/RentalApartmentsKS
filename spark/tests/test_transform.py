@@ -131,7 +131,7 @@ def test_process_counters(spark):
     e = ev("dup", "apartment.created", apt(1))
     lines = [e, e, ev("ok", "apartment.created", apt(2)), "garbage", ev("neg", "apartment.created", apt(3, price=-1))]
     stats, counters, reasons = transform.process(raw(spark, lines))
-    assert counters == {"events_read": 5, "events_invalid": 2, "events_duplicate": 1, "events_valid": 2}
+    assert counters == {"events_read": 5, "events_invalid": 2, "events_duplicate": 1, "events_valid": 2, "events_excluded": 0}
     assert reasons == {"malformed_json": 1, "bad_apartment_payload": 1}
     assert stats["city_stats"].count() == 1
 
@@ -141,3 +141,38 @@ def test_empty_input_does_not_crash(spark):
     assert counters["events_valid"] == 0
     assert stats["city_stats"].count() == 0
     assert stats["comparison"].count() == 0
+
+
+def test_synthetic_test_events_never_reach_the_statistics(spark):
+    lines = [
+        ev("real", "apartment.created", apt(10, price=400)),
+        ev("test-a", "apartment.created", apt(900001, price=9000)),
+        ev("test-r", "reservation.created", res(900001, 900001, total=5000)),
+        ev("real-r", "reservation.created", res(5, 10, total=800)),
+    ]
+    stats, counters, _ = transform.process(raw(spark, lines))
+    city = stats["city_stats"].collect()
+    assert [(r["apartment_count"], r["max_price"]) for r in city] == [(1, 400)]
+    assert counters["events_excluded"] == 2
+    assert counters["events_valid"] == 4
+    assert [r["total_value"] for r in stats["reservation_stats"].collect()] == [800.0]
+
+
+def test_excluded_apartments_are_removed_from_every_statistic(spark):
+    lines = [
+        ev("a", "apartment.created", apt(1, city="Prizren", price=300)),
+        ev("b", "apartment.created", apt(2, city="Prishtina", price=500)),
+        ev("c", "reservation.created", res(1, 1, city="Prizren", total=900)),
+    ]
+    stats, counters, _ = transform.process(raw(spark, lines), {1})
+    assert [r["city"] for r in stats["city_stats"].collect()] == ["Prishtina"]
+    assert stats["reservation_stats"].count() == 0
+    assert [r["city"] for r in stats["popular"].collect()] == ["Prishtina"]
+    assert counters["events_excluded"] == 2
+
+
+def test_nothing_is_excluded_by_default(spark):
+    lines = [ev("a", "apartment.created", apt(1, city="Prizren")), ev("b", "apartment.created", apt(2))]
+    stats, counters, _ = transform.process(raw(spark, lines))
+    assert stats["city_stats"].count() == 2
+    assert counters["events_excluded"] == 0

@@ -2,7 +2,7 @@
 
 *Më shumë se një pronë, një mundësi e re.*
 
-Apartment rental marketplace for Kosovo (Albanian UI, prices in EUR) with three roles — **Renter**, **Owner**, **Administrator** — and a real **Kafka → Spark → MySQL** analytics pipeline.
+Apartment rental marketplace for Kosovo (six interface languages with Albanian as the default, prices in EUR) with three roles — **Renter**, **Owner**, **Administrator** — and a real **Kafka → Spark → MySQL** analytics pipeline.
 
 ```
 React (Vite) ──► Express REST API ──► MySQL
@@ -29,7 +29,7 @@ docker compose up --build
 - App: http://localhost:8080 · API: http://localhost:4000/api/health
 - MySQL loads `schema.sql` + `seed.sql` on first start; `kafka-backfill` publishes the seeded data to Kafka; the `spark` service reprocesses the topic every 60 s and writes to the `analytics_*` tables.
 
-> **Verified:** `docker compose up --build` was run on Docker Desktop 29 (WSL2): all 5 services start, the seeded data is published to Kafka, Spark processes it (96 events) and the dashboard shows the results at http://localhost:8080. Stop with `docker compose down` (add `-v` to also wipe the database and Kafka volumes). Kubernetes was verified separately (see below) and the GitHub Actions workflow ran green.
+> **Verified on 2026-12-26:** `docker compose up --build` starts all services (mysql, kafka, kafka-backfill, backend, frontend, spark). Spark processed 1 084 events in one run (55 invalid, 411 duplicates, 396 left out of the statistics as demo or synthetic test data, 618 valid) and its city statistics match the SQL numbers for the public listings. Stop with `docker compose down` (add `-v` to also wipe the database and Kafka volumes). The GitHub Actions workflow is defined in `.github/workflows/ci.yml`; it has not been run from this machine.
 
 ## Running locally without Docker
 
@@ -53,7 +53,13 @@ python process_events.py                          # Kafka -> PySpark -> MySQL (a
 ```
 Open the admin dashboard → **Analitika**: the "Kafka → Spark" section now shows the processed results and the run history (events read / valid / duplicate / invalid).
 
-**Seeded accounts** (password `Password123!`): `admin@rental-ks.example` (admin), `arben.krasniqi@example.com` (owner) and `blerta.morina@example.com` (renter). Change these passwords before exposing the site to anyone else. The real listings belong to the owner account `importim@systemrealestate.invalid`, which has its own password stored only as a hash in the database.
+**Accounts and passwords.** `database/seed.sql` creates demo accounts (`admin@rental-ks.example`, `arben.krasniqi@example.com`, `blerta.morina@example.com` and others) with the well-known password `Password123!`. That password is only meant for a fresh development install: change it immediately with
+
+```bash
+cd backend && NEW_PASSWORD='<at least 12 characters, letters and digits>' npm run user:password -- admin@rental-ks.example
+```
+
+The browser test suites read the credentials from `E2E_ADMIN_PASSWORD` (the admin account) and `E2E_PASSWORD` (the other seeded accounts) and fall back to the seed password. The real listings belong to the owner account `importim@systemrealestate.invalid`, which has its own password stored only as a hash in the database.
 
 ## Features
 - **Renter:** register/login, browse, search by city/location, filter by price/exact number of bedrooms (studio, 1, 2, 3, 4+)/type/furnished, list or **map view**, gallery, favourites (heart + count in the navbar, saved per account), reservation requests (price computed server-side, overlap protection), message owners, reservation history & cancellation.
@@ -62,7 +68,7 @@ Open the admin dashboard → **Analitika**: the "Kafka → Spark" section now sh
 - **Analytics:** live SQL numbers (totals, by city, by month, popular locations, price per bedrooms) and, separately labelled, results computed by Spark from Kafka events: average price by city, apartments per city, monthly listing statistics, reservation statistics, popular locations (score = listings + 3×reservations), price comparison city × bedrooms vs. national mean.
 
 ## Real listings, sources and permissions
-Nothing on the public site is invented. The 52 listings created by `database/seed.sql` are **demo data**: they are flagged `is_demo` and every card and detail page shows a "Demo" label. They are hidden by default in Docker and Kubernetes (`SHOW_DEMO_LISTINGS=false`), so visitors only see listings that have real photos. Set `SHOW_DEMO_LISTINGS=true` to show them again during development; nothing is deleted either way.
+Nothing on the public site is invented. The 52 listings created by `database/seed.sql` are **demo data** and are flagged `is_demo`. They are hidden by default in Docker and Kubernetes (`SHOW_DEMO_LISTINGS=false`), so visitors only see listings that have real photos; a fresh install therefore shows the honest empty state until real listings are published. Set `SHOW_DEMO_LISTINGS=true` to show the demo listings during development; nothing is deleted either way. While they are hidden, the admin statistics and the Spark city, monthly, reservation, popularity and comparison statistics leave them (and the synthetic test events with ids ≥ 900000) out, so those numbers describe real listings only. The price model keeps learning from the demo listings, because there are too few real ones to train on; its estimate is therefore indicative only.
 
 Listing photos live in `database/apartment-photos/` and are served from `/uploads/`. When the backend starts it copies any photo missing from the uploads folder (never overwriting an existing file), so a fresh clone or an empty volume shows every photo without manual steps.
 
@@ -85,7 +91,7 @@ Detail pages and the results page (**Listë / Hartë** switch) use Leaflet with 
 
 ## Database migrations
 `schema.sql` is the full schema for new installs. Databases created earlier need the files in `database/migrations/` once, in order:
-`001-apartment-coordinates.sql` (nullable `latitude`/`longitude`), `002-remove-stock-photos.sql` (removes the stock photos that older seeds attached to listings), `003-demo-listings.sql` (`is_demo`, set for listings owned by `@example` accounts), `004-listing-sources.sql` (internal source tracking) and `005-unique-photo-urls.sql` (one photograph, one apartment). Take a database backup first.
+`001-apartment-coordinates.sql` (nullable `latitude`/`longitude`), `002-remove-stock-photos.sql` (removes the stock photos that older seeds attached to listings), `003-demo-listings.sql` (`is_demo`, set for listings owned by `@example` accounts), `004-listing-sources.sql` (internal source tracking), `005-unique-photo-urls.sql` (one photograph, one apartment), `006-verification-and-unknown-furnished.sql` (`details_verified`, nullable `furnished`) and `007-apartment-translations.sql` (translated descriptions). Take a database backup first.
 ```bash
 docker exec -i rental-ks-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" rental_ks' < database/migrations/001-apartment-coordinates.sql
 ```
@@ -100,17 +106,17 @@ docker exec -i rental-ks-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" re
 bcrypt (cost 10) · JWT HS256 with 7-day expiry, user re-checked in DB on every request (blocked users lose access immediately) · role-based middleware · zod validation on every input · parameterised SQL only (`multipleStatements` disabled) · helmet, CORS allow-list, rate-limit on auth (`AUTH_RATE_LIMIT`, default 50 / 15 min / IP) · generic login error (no user enumeration) · upload type/size/magic-byte checks and random filenames · owner phone only for signed-in users · secrets only via environment variables; `.env` is git-ignored.
 
 ## Database & performance
-Normalised schema with PK/FK, `NOT NULL`, `UNIQUE`, `CHECK` and secondary indexes (see `database/schema.sql`). Measured with `npm run perf` on 100 000 apartment rows (MariaDB 10.4):
+Normalised schema (19 tables, 12 foreign keys, 8 `CHECK` constraints, 21 secondary indexes) with `NOT NULL`, `UNIQUE` and secondary indexes (see `database/schema.sql`). Measured with `npm run perf` on 100 000 apartment rows (MySQL 8.0, three consecutive runs, 30 repetitions each):
 
 | Query (city + price range, ordered by price, `LIMIT 12`) | avg | p95 | plan |
 |---|---|---|---|
-| with `idx_apt_city_price` | **0.38 ms** | 0.60 ms | `range`, ~1.4k rows |
-| without (full scan) | 17.98 ms | 18.93 ms | `ALL`, ~99.6k rows |
+| with `idx_apt_city_price` | **3.0 – 5.0 ms** | 4.8 – 13.8 ms | `range`, ~1.4k rows |
+| without (full scan) | 64 – 122 ms | 97 – 161 ms | `ALL`, ~99.6k rows |
 
-≈ 47× faster. (Numbers are from this dev machine; yours will differ.)
+About 20× faster with the index. The numbers come from this development machine and vary between runs; yours will differ.
 
 ## Tests
-`cd backend && npm test` · `cd spark && python -m pytest tests` · `cd frontend && node e2e/smoke.mjs` (needs the stack running). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
+`cd backend && npm test` (108 tests, 1 skipped: the Kafka integration test needs `KAFKA_INTEGRATION=true` and a running broker) · `cd spark && python -m pytest tests` (18 tests) · `cd frontend && npm test` (23 tests) · browser suites `node e2e/smoke.mjs`, `pages.mjs`, `features.mjs`, `real-listings.mjs`, `i18n.mjs` (need the stack running with `AUTH_RATE_LIMIT=5000`, see TESTING.md). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
 
 **Technical documentation (Albanian, follows requirements 2.1-2.10):** [docs/DOKUMENTIMI.md](docs/DOKUMENTIMI.md)
 
@@ -118,7 +124,7 @@ Normalised schema with PK/FK, `NOT NULL`, `UNIQUE`, `CHECK` and secondary indexe
 `spark/pipeline/ml.py` trains a Spark MLlib linear regression (area, bedrooms, city, type -> monthly rent) on every Spark run and stores the metrics, coefficients and per-listing predictions in `analytics_ml_*` tables. The admin dashboard shows the model quality and the listings priced furthest from the prediction; the owner's listing form has a "Sugjero çmimin" button (`GET /api/analytics/price-estimate`).
 
 ## Kubernetes
-Verified on the Docker Desktop cluster (context `docker-desktop`): all pods Ready, backfill Job completes, Spark processes 96/96 events, login and analytics work through the frontend Service. Run **either** Compose **or** Kubernetes, not both (ports and RAM).
+The manifests in `k8s/` validate against the Kubernetes 1.30 schemas with kubeconform (15 resources, 0 invalid). The last full run on a cluster (Docker Desktop, context `docker-desktop`: all pods Ready, backfill Job completed, login and analytics through the frontend Service) was done in December 2026; no cluster was available on 2026-12-26, so the current version has not been deployed again. Run **either** Compose **or** Kubernetes, not both (ports and RAM).
 ```bash
 docker compose down                                   # stop Compose first
 docker tag rental-ks-backend:latest  rental-ks/backend:latest   # or: docker build -t rental-ks/backend:latest backend
@@ -135,7 +141,7 @@ kubectl delete namespace rental-ks                           # remove everything
 Manifests: StatefulSets (MySQL, Kafka), Deployments (backend x2, frontend x2, spark), Services, Ingress (`rental.local`, needs an ingress controller), ConfigMap, Secret template, backfill Job. The uploads PVC is ReadWriteMany so both backend replicas share it (in a real cluster use object storage).
 
 ## Known limitations
-- Compose, Kubernetes and the GitHub Actions workflow have all been run successfully.
+- Docker Compose has been run end to end with the current code (see above). Kubernetes was last deployed in December 2026 and the manifests are schema-validated; the GitHub Actions workflow has not been run from this machine.
 - Spark runs as a periodic batch over the whole topic (simple and exact for this data size), not a streaming job with checkpoints.
 - **Photos and locations are never invented.** Listings without photographs display a neutral placeholder until an owner uploads real photos. Likewise the demo addresses are synthetic and have no coordinates: such listings are shown on the map only at their **city** (clearly marked as approximate); an exact pin appears when the owner sets one. Uploaded photos live on local disk (a Docker volume).
 - Kafka on **Windows**: deleting a topic crashes the broker (known upstream issue with log-file renames). Do not delete topics there; use Docker/Linux, or wipe the broker's data directory and re-format if it happens.

@@ -11,7 +11,8 @@
     "kafka:backfill": "node scripts/backfill-events.js",
     "kafka:test-events": "node scripts/send-test-events.js",
     "perf": "node scripts/perf-query.js",
-    "import:research": "node scripts/import-research.js"
+    "import:research": "node scripts/import-research.js",
+    "user:password": "node scripts/set-password.js"
   },
   "license": "MIT",
   "dependencies": {

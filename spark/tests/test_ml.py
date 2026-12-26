@@ -68,3 +68,17 @@ def test_synthetic_test_events_are_excluded_from_training(spark):
     stats, _, _ = transform.process(raw)
     assert stats["ml"]["trained"] is True
     assert len(stats["ml"]["predictions"]) == 30  # only the 30 real apartments
+
+
+def test_excluded_demo_apartments_leave_the_statistics_but_still_feed_the_price_model(spark):
+    lines = []
+    for i in range(1, 31):
+        d = dict(apartment_id=i, owner_id=2, city="Prishtina" if i % 2 else "Prizren", neighborhood="Qendra", price_monthly=200 + 4 * (40 + i * 3) + i % 3,
+                 bedrooms=i % 3 + 1, type="apartment", area_m2=40 + i * 3, status="approved")
+        lines.append(json.dumps({"event_id": f"e{i}", "type": "apartment.created", "occurred_at": "2026-03-10T10:00:00.000Z", "version": 1, "data": d}))
+    raw = spark.range(1).select(F.explode(F.array(*[F.lit(l) for l in lines])).alias("value"))
+    demo_ids = set(range(1, 21))
+    stats, counters, _ = transform.process(raw, demo_ids)
+    assert sum(r["apartment_count"] for r in stats["city_stats"].collect()) == 10
+    assert counters["events_excluded"] == 20
+    assert len(stats["ml"]["predictions"]) == 30

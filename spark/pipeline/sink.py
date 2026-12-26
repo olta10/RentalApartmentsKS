@@ -55,6 +55,16 @@ def _write_ml(cur, ml):
     return len(ml["predictions"])
 
 
+def demo_apartment_ids(db_config: dict | None = None) -> set:
+    conn = pymysql.connect(**(db_config or config.DB))
+    try:
+        with conn.cursor() as cur:
+            cur.execute("SELECT id FROM apartments WHERE is_demo = 1")
+            return {row[0] for row in cur.fetchall()}
+    finally:
+        conn.close()
+
+
 def write_results(stats: dict, counters: dict, started: datetime, db_config: dict | None = None) -> dict:
     conn = pymysql.connect(**(db_config or config.DB), autocommit=False)
     written = {}

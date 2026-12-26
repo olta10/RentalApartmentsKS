@@ -45,10 +45,10 @@ Qiraja e banesave në Kosovë shpesh bëhet përmes njoftimeve të shpërndara (
 | Kategoria | Kërkesa | Si plotësohet / matet |
 |---|---|---|
 | Siguria | Fjalëkalimet nuk ruhen në tekst të qartë; qasja sipas roleve; mbrojtje nga SQL injection | bcrypt (kosto 10), JWT, RBAC, pyetje të parametrizuara — shih 2.6 |
-| Performanca | Kërkimi sipas qytetit dhe çmimit të jetë i shpejtë edhe me qindra mijëra rreshta | Indeks `idx_apt_city_price`: 0.38 ms kundrejt 17.98 ms pa indeks (100 000 rreshta) |
+| Performanca | Kërkimi sipas qytetit dhe çmimit të jetë i shpejtë edhe me qindra mijëra rreshta | Indeks `idx_apt_city_price`: 3–5 ms kundrejt 64–122 ms pa indeks (100 000 rreshta, MySQL 8.0, tri ekzekutime) |
 | Besueshmëria | Dështimi i Kafka-s nuk duhet ta prishë API-n; operacionet e shumëfishta janë atomike | Publikimi i ngjarjeve nuk bllokon përgjigjen (test); Spark shkruan rezultatet në një transaksion; `/api/health` kontrollon bazën |
-| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 72 + 12 + 4 teste automatike; Docker, CI |
-| Përdorshmëria | UI në shqip, e përshtatshme për telefon | Faqet kontrolluar në 3 madhësi ekrani (E2E) |
+| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 108 teste backend + 18 Spark + 23 frontend + 5 suite E2E në shfletues; Docker, CI |
+| Përdorshmëria | UI në gjashtë gjuhë (shqip si gjuhë kryesore, anglisht, gjermanisht, turqisht, frëngjisht, italisht), e përshtatshme për telefon | Faqet kontrolluar në 3 madhësi ekrani; suite `i18n.mjs` kontrollon çdo faqe në të gjashtë gjuhët |
 | Integriteti i të dhënave | Të dhëna të pavlefshme të mos hyjnë në bazë | CHECK, UNIQUE, FK, validim me zod — shih 2.3 |
 
 ---
@@ -107,7 +107,7 @@ flowchart LR
 ## 2.3 Modelimi dhe menaxhimi i të dhënave
 
 ### Burimi i të dhënave
-**Të dhëna sintetike**, të gjeneruara nga `database/generate-seed.js` (52 banesa në 14 qytete të Kosovës, 44 rezervime, përdorues demo). Nuk janë të dhëna personale reale. Emrat e qyteteve janë realë; çmimet, sipërfaqet dhe titujt janë të krijuar rastësisht por me dispersion të arsyeshëm. Fjalëkalimi i llogarive demo është `Password123!` (ruhet si hash bcrypt).
+**Dy burime të dhënash.** (1) *Të dhëna sintetike demo*, të gjeneruara nga `database/generate-seed.js` (52 banesa në 14 qytete, 44 rezervime, përdorues demo): nuk janë të dhëna personale reale, janë shënuar `is_demo` dhe fshihen nga faqja publike (`SHOW_DEMO_LISTINGS=false`). (2) *Njoftime reale të hulumtuara* nga faqet e agjencive (`database/research/*.json`, 33 regjistrime të ruajtura në `listing_sources` me URL-në e burimit, datën e kontrollit dhe fushat që burimi nuk i deklaron). Të gjitha hyjnë si `pending` dhe publikohen vetëm kur njoftimi dhe fotografitë janë verifikuar; aktualisht 10 janë publike, me fotografitë e veta. Leja e agjencive për njoftimet dhe fotografitë është regjistruar si `none`, prandaj kjo duhet sqaruar para çdo përdorimi publik. Fjalëkalimi fillestar i llogarive demo në `seed.sql` është `Password123!` (hash bcrypt) dhe duhet ndryshuar me `npm run user:password`; në instalimin aktual ai është ndryshuar.
 
 ### Diagrami ER
 ```mermaid
@@ -115,6 +115,8 @@ erDiagram
   users ||--o{ apartments : "zotëron (owner_id)"
   cities ||--o{ apartments : "ka (city_id)"
   apartments ||--o{ apartment_images : "ka"
+  apartments ||--o{ apartment_translations : "përkthehet"
+  apartments ||--o| listing_sources : "ka burim"
   users ||--o{ favorites : "ruan"
   apartments ||--o{ favorites : "ruhet në"
   apartments ||--o{ reservations : "rezervohet"
@@ -134,14 +136,33 @@ erDiagram
   apartments { int id PK
     int owner_id FK
     int city_id FK
+    varchar title
+    varchar neighborhood
+    decimal latitude
+    decimal longitude
     decimal price_monthly
     tinyint bedrooms
     smallint area_m2
     enum type
-    enum status }
+    bool furnished
+    enum status
+    bool is_available
+    bool is_demo }
   apartment_images { int id PK
     int apartment_id FK
-    varchar url }
+    varchar url UK
+    bool is_primary
+    int position }
+  apartment_translations { int apartment_id PK,FK
+    char lang PK
+    text description }
+  listing_sources { int apartment_id PK,FK
+    varchar source_name
+    varchar source_url UK
+    enum listing_permission
+    enum photos_permission
+    bool details_verified
+    bool availability_confirmed }
   favorites { int user_id PK,FK
     int apartment_id PK,FK }
   reservations { int id PK
@@ -168,9 +189,9 @@ Tabelat e analitikës (`analytics_*`, `analytics_ml_*`, `processing_runs`) **nuk
 ### Kufizimet e integritetit
 | Lloji | Shembuj |
 |---|---|
-| Çelësa primarë / të huaj | 10 FK; `ON DELETE CASCADE` për fotografi/preferime/rezervime, `RESTRICT` për qytetin, `SET NULL` për mesazhin pa banesë |
-| UNIQUE | `users.email`, `cities.name` |
-| CHECK | `price_monthly > 0`, `area_m2 > 0`, `bedrooms <= 20`, `end_date > start_date`, `total_price >= 0`, `sender_id <> recipient_id`, format email |
+| Çelësa primarë / të huaj | 12 FK; `ON DELETE CASCADE` për fotografi/përkthime/preferime/rezervime/burime, `RESTRICT` për qytetin, `SET NULL` për mesazhin pa banesë |
+| UNIQUE | `users.email`, `cities.name`, `apartment_images.url` (një fotografi, një banesë), `listing_sources.source_url` |
+| CHECK | 8 kufizime: `price_monthly > 0`, `area_m2 > 0`, `bedrooms <= 20`, `end_date > start_date`, `total_price >= 0`, `sender_id <> recipient_id`, format email, çifti latitude/longitude |
 | ENUM | roli, lloji i banesës, statuset |
 | Validim në server | zod në çdo rrugë (lloje, gjatësi, intervale) |
 
@@ -189,9 +210,10 @@ Demonstrohet për çdo entitet kryesor përmes API-t dhe testeve: **Create** (PO
 | Rendi | Gjendja e fundit për çdo banesë zgjidhet me `row_number()` sipas `occurred_at`; ngjarjet jashtë radhe trajtohen saktë; banesat e fshira hiqen |
 | Agregimi | Statistika sipas qytetit, muajit, rezervimeve, lokacioneve popullore (pikë = njoftime + 3 × rezervime), krahasim çmimesh qytet × dhoma kundrejt mesatares kombëtare |
 | Klasifikimi/parashikimi | Modeli ML (2.9) |
+| Përjashtimi | Statistikat (qytete, muaj, rezervime, lokacione, krahasim) përjashtojnë ngjarjet sintetike (id ≥ 900000) dhe banesat demo, të cilat lexohen nga `apartments.is_demo` kur `SHOW_DEMO_LISTINGS=false`. Modeli ML përjashton vetëm ngjarjet sintetike, sepse njoftimet reale janë shumë pak për trajnim. Numëruesit e ngjarjeve (lexuar, valide, dublikatë, të pavlefshme) mbeten për të gjithë hyrjen |
 | Ruajtja | `sink.py` — `DELETE` + `INSERT` të gjitha tabelave në një transaksion; `processing_runs` mban numrat (lexuar, valide, dublikatë, të pavlefshme) |
 
-**Demonstrim real** (të dhëna reale + 35 ngjarje test të injektuara): lexuar 131, valide 121, dublikatë 5, të pavlefshme 5 (3 payload i keq, 1 lloj i panjohur, 1 JSON i dëmtuar) — saktësisht sa janë injektuar. Rezultati i Spark për Gjilanin (5 banesa, mesatarja 352.00 €) përputhet me SQL-in.
+**Ekzekutim real (2026-12-26, Docker Compose):** lexuar 1 084 ngjarje: 55 të pavlefshme (33 payload banese i keq, 11 lloj i panjohur, 11 JSON i dëmtuar), 411 dublikatë (publikimet e përsëritura të `backfill` dhe dublikatet e injektuara), 618 valide; prej tyre 396 u përjashtuan nga statistikat si demo ose sintetike. Rezultati i Spark përputhet saktësisht me SQL-in për njoftimet publike: Prishtina 7 banesa (mesatarja 467.14 €), Fushë Kosova 3 banesa (253.33 €). Para korrigjimit, Spark numëronte 75 banesa sepse përfshinte njoftimet demo dhe ngjarjet sintetike.
 
 **Pse batch:** të dhënat janë të pakta dhe kërkesa është për statistika periodike; batch është i saktë dhe i thjeshtë (shih kufizimet në 2.7).
 
@@ -224,7 +246,7 @@ REST/JSON nën `/api`, i dokumentuar plotësisht në [API.md](API.md) (operacion
 | Gabime | Mesazhe të përgjithshme për klientin; stack trace nuk del jashtë; regjistrohen vetëm gabimet e papritura | `middleware/error.js` |
 | Headers | `helmet`, `x-powered-by` fshehur, CORS i kufizuar te origjina e frontend-it | Test i header-ave |
 | Privilegjet e DB | Aplikacioni lidhet si `rental_app` (vetëm baza `rental_ks`), jo si root | `docker/mysql-grants.sql` |
-| Varësitë | `npm audit` | 0 dobësi |
+| Varësitë | `npm audit --omit=dev` te backend dhe frontend; CI e ekzekuton në frontend | 0 dobësi (i18next u ngrit në 26.7.2 për shkak të një dobësie të mesme) |
 
 **Kufizime të njohura:** JWT nuk mund të revokohet para skadimit (përveç bllokimit të përdoruesit që kontrollohet); rate limiter-i është në memorie të çdo replike, kështu që me 2 replika kufiri efektiv është dyfish; nuk ka HTTPS në mjedisin lokal (supozohet TLS në Ingress/proxy në prodhim); nuk ka vërtetim me dy faktorë.
 
@@ -233,11 +255,11 @@ REST/JSON nën `/api`, i dokumentuar plotësisht në [API.md](API.md) (operacion
 ## 2.7 Performanca, shkallëzueshmëria dhe besueshmëria
 
 ### Optimizimi dhe matja
-Pyetja përfaqësuese: kërkim i banesave sipas qytetit dhe diapazonit të çmimit (filtri më i zakonshëm). U shtua indeksi i përbërë `idx_apt_city_price (city_id, price_monthly)`. Matje (`npm run perf`, 100 000 rreshta, MariaDB 10.4, makina e zhvillimit):
+Pyetja përfaqësuese: kërkim i banesave sipas qytetit dhe diapazonit të çmimit (filtri më i zakonshëm). U shtua indeksi i përbërë `idx_apt_city_price (city_id, price_monthly)`. Matje (`npm run perf`, 100 000 rreshta, MySQL 8.0, makina e zhvillimit, tri ekzekutime të njëpasnjëshme me 30 përsëritje secili):
 
 | Pyetja | Pa indeks (full scan) | Me indeks | Përmirësimi |
 |---|---|---|---|
-| Qyteti + diapazon çmimi | 17.98 ms | 0.38 ms | ≈ 47× |
+| Qyteti + diapazon çmimi | 64 – 122 ms (p95 97 – 161 ms) | 3.0 – 5.0 ms (p95 4.8 – 13.8 ms) | ≈ 20× |
 
 Indekse të tjera të justifikuara nga pyetjet: `(status, is_available, created_at)` për listën publike, `(apartment_id, start_date, end_date)` për kontrollin e mbivendosjes, `(recipient_id, is_read, created_at)` për mesazhet, FULLTEXT për kërkim me tekst. Faqosja kufizon rezultatet (≤ 48).
 
@@ -255,7 +277,7 @@ Indekse të tjera të justifikuara nga pyetjet: `(status, is_available, created_
 ### Shkallëzimi
 - **Backend dhe frontend** janë pa gjendje (JWT) → shkallëzohen horizontalisht me replika (2 në Kubernetes; `kubectl scale`).
 - Spark mund të shkallëzohet me më shumë ekzekutues dhe partitions në Kafka.
-- **Kufiri aktual:** një bazë MySQL dhe një broker Kafka; shkallëzimi u mat me një test ngarkese brenda Kubernetes (`autocannon`, 20 lidhje, 20 s, `GET /api/apartments?city=Prishtina`): **1 replikë = 1 655 kërkesa/s, 2 replika = 2 353 kërkesa/s (+42%)**, latenca mediane 10 ms → 8 ms, pa gabime. Dy replika nuk japin dyfishin sepse të dyja ndajnë të njëjtën MySQL dhe të njëjtin laptop (ku punojnë edhe gjeneratori i ngarkesës, Kafka dhe Spark). Është një ekzekutim për konfigurim dhe vetëm një endpoint leximi, prandaj rezultati është orientues; detajet te [TESTING.md](TESTING.md).
+- **Kufiri aktual:** një bazë MySQL dhe një broker Kafka; shkallëzimi u mat në dhjetor 2026 (nuk u përsërit më 26.12.2026, pa cluster) me një test ngarkese brenda Kubernetes (`autocannon`, 20 lidhje, 20 s, `GET /api/apartments?city=Prishtina`): **1 replikë = 1 655 kërkesa/s, 2 replika = 2 353 kërkesa/s (+42%)**, latenca mediane 10 ms → 8 ms, pa gabime. Dy replika nuk japin dyfishin sepse të dyja ndajnë të njëjtën MySQL dhe të njëjtin laptop (ku punojnë edhe gjeneratori i ngarkesës, Kafka dhe Spark). Është një ekzekutim për konfigurim dhe vetëm një endpoint leximi, prandaj rezultati është orientues; detajet te [TESTING.md](TESTING.md).
 
 ### Besueshmëria
 Dështimi i Kafka-s nuk prish API-n (ngjarja humbet, por operacioni i biznesit kryhet; testuar); rezultatet e Spark shkruhen atomikisht; `/api/health` kontrollon bazën dhe kthen 503 nëse bie; Kubernetes rinis podet e dështuara; të dhënat e MySQL/Kafka ruhen në volume të përhershme.
@@ -304,7 +326,7 @@ Strategjia: teste automatike API me bazë reale (`rental_ks_test`, e rindërtuar
 | 33 | 55 hyrje të njëpasnjëshme | 50 × 401, pastaj 5 × 429 | ✔ |
 
 ### Rezultatet e ekzekutimit
-Backend 71 kaluan + 1 i anashkaluar pa Kafka (72 gjithsej; 69/69 me Kafka para shtimit të 3 testeve ML); Spark 12/12; frontend 4/4; E2E 14/14 dhe 21/21; Docker Compose dhe Kubernetes u ekzekutuan realisht.
+Backend 107 kaluan + 1 i anashkaluar (108 gjithsej; testi i integrimit me Kafka kërkon `KAFKA_INTEGRATION=true` dhe kaloi 4/4 kur u ekzekutua me brokerin real); Spark 18/18; frontend 23/23 (+ build); suite E2E në shfletues: `smoke` 14, `pages` 21, `features` 48, `real-listings` 82, `i18n` 104. Docker Compose u ekzekutua me kodin aktual; Kubernetes u validua me kubeconform (15/15 burime të vlefshme) dhe u vendos realisht në dhjetor 2026, por nuk u vendos përsëri më 26.12.2026.
 
 ### Gabimet e gjetura dhe trajtimi
 Lista e plotë është në [TESTING.md](TESTING.md#defects-found-by-testing-and-fixed). Shembuj: telefoni i pronarit i ekspozuar vizitorëve (u rregullua + test regresioni); Spark 4 prishej nga një datë e keqe (u zëvendësua me `try_to_timestamp`); faqja e adminit dilte jashtë ekranit në telefon (u rregullua me grid `minmax(0,1fr)`); backend-i nuk lidhej me MySQL 8 në Docker (u rregullua me `mysql_native_password`, dhe health check u bë që të kontrollojë bazën).
@@ -319,14 +341,14 @@ Testet e ngarkesës për shkrime, hyrje (bcrypt) dhe ngarkim fotosh; ngarkesë m
 - **Dashboard i adminit:** KPI, grafikë kolonash sipas qytetit/muajit, tabela të lokacioneve popullore dhe krahasimit të çmimeve. Çdo panel ka etiketë të burimit: **MySQL** (llogaritur drejtpërdrejt) ose **Spark** (nga pipeline-i).
 - **Model ML (Spark MLlib):** regresion linear shumëfish (ridge 0.01) me tipare: sipërfaqja, dhomat, qyteti, lloji (të fundit me kodim 0/1). Ndarje 80/20 (seed 42).
 
-| Metrika (10 njoftime të pa parë) | Modeli | Baza (mesatarja) |
+| Metrika (13 njoftime të pa parë; trajnim me 42, ekzekutimi i 26.12.2026) | Modeli | Baza (mesatarja) |
 |---|---|---|
-| RMSE | 68.45 € | 138.18 € |
-| MAE | 59.95 € | — |
-| R² | 0.69 | 0 |
+| RMSE | 145.40 € | 220.39 € |
+| MAE | 81.85 € | — |
+| R² | 0.53 | 0 |
 
 - **Përdorimi:** forma e pronarit ofron "Sugjero çmimin" (vlerë + diapazon ±RMSE); admini sheh njoftimet me çmim më larg vlerës së pritur.
-- **Kufizimet e analizës:** të dhëna sintetike dhe pak (45); rezultati në test është i paqëndrueshëm; koeficienti i dhomave del negativ sepse lidhet fort me sipërfaqen (multikolinearitet); modeli nuk njeh katin, pamjen, gjendjen; është sugjerim, jo vlerësim zyrtar.
+- **Kufizimet e analizës:** modeli trajnohet kryesisht me njoftimet demo sintetike, sepse njoftimet reale të publikuara janë vetëm 10, prandaj sugjerimi është vetëm orientues dhe nuk pasqyron tregun real; rezultati në test është i paqëndrueshëm me kaq pak të dhëna (R² 0.53); koeficienti i dhomave mund të dalë negativ sepse lidhet fort me sipërfaqen (multikolinearitet); modeli nuk njeh katin, pamjen, gjendjen; është sugjerim, jo vlerësim zyrtar. Statistikat e tjera të analitikës (qytete, muaj, rezervime, lokacione) përjashtojnë njoftimet demo dhe ngjarjet sintetike.
 
 ## 2.10 Vendosja, konfigurimi dhe automatizimi
 
@@ -341,6 +363,6 @@ Testet e ngarkesës për shkrime, hyrje (bcrypt) dhe ngarkim fotosh; ngarkesë m
 | Docker Compose, Kubernetes | Docker Desktop (cluster `docker-desktop`) |
 
 - **Struktura:** `backend/`, `frontend/`, `spark/`, `database/`, `docker/`, `k8s/`, `docs/`, `.github/workflows/`.
-- **Mjedisi:** zhvillim lokal (README), Docker Compose (`docker compose up --build` → http://localhost:8080), Kubernetes (hapat në README; i verifikuar: të gjitha podet Ready, backfill i përfunduar, Spark përpunoi 96/96 ngjarje).
-- **CI/CD:** GitHub Actions ekzekuton testet dhe build-et në çdo push; workflow-i u ekzekutua në GitHub dhe përfundoi me sukses (✅).
+- **Mjedisi:** zhvillim lokal (README), Docker Compose (`docker compose up --build` → http://localhost:8080), Kubernetes (hapat në README). Manifestet u validuan më 26.12.2026 me kubeconform kundrejt skemave të Kubernetes 1.30 (15 burime, 0 të pavlefshme); vendosja e plotë në cluster u bë në dhjetor 2026 dhe nuk u përsërit më 26.12.2026.
+- **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) ekzekuton testet e backend-it (me MySQL dhe Kafka), testet Spark, testet njësi, `npm audit` dhe build-in e frontend-it, dhe build-et e imazheve Docker, në çdo push dhe pull request. Nuk ka hap vendosjeje (deploy) automatik. Rezultati i ekzekutimeve në GitHub nuk u verifikua nga ky kompjuter dhe duhet parë te skeda Actions.
 - **Git:** përdoret për versionim; konfigurimet sekrete nuk futen në repo.

@@ -10,6 +10,7 @@ fs.mkdirSync(SHOTS, { recursive: true });
 const results = [];
 const check = (name, cond, extra = '') => { results.push([!!cond, extra ? `${name} (${extra})` : name]); };
 
+const passwordFor = (email) => (email.startsWith('admin@') ? process.env.E2E_ADMIN_PASSWORD : process.env.E2E_PASSWORD) || 'Password123!';
 const call = async (method, route, token, body) => {
   for (let attempt = 1; ; attempt++) {
     try {
@@ -19,7 +20,7 @@ const call = async (method, route, token, body) => {
   }
 };
 const login = async (email) => {
-  const r = await call('POST', '/auth/login', null, { email, password: 'Password123!' });
+  const r = await call('POST', '/auth/login', null, { email, password: passwordFor(email) });
   if (r.status !== 200) throw new Error(`login ${email} -> ${r.status}`);
   return r.data;
 };
