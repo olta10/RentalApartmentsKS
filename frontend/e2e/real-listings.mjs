@@ -62,7 +62,8 @@ try {
   const hiddenImages = [];
   for (const id of researchHidden) { const d = (await call('GET', `/apartments/${id}`, admin.token)).data.apartment; hiddenImages.push(...d.images); }
   const every = [...allImages, ...hiddenImages];
-  const codes = await Promise.all(every.map(async (i) => { const r = await fetch(`${BASE}${i.url}`); await r.arrayBuffer(); return [r.status, r.headers.get('content-type')]; }));
+  const codes = [];
+  for (let k = 0; k < every.length; k += 8) codes.push(...await Promise.all(every.slice(k, k + 8).map(async (i) => { const r = await fetch(`${BASE}${i.url}`); await r.arrayBuffer(); return [r.status, r.headers.get('content-type')]; })));
   check(`all ${every.length} stored photo URLs return HTTP 200 as images`, codes.every(([s, t]) => s === 200 && /^image\//.test(t)), `${codes.filter(([s]) => s !== 200).length} failing`);
   check('103 photos are stored and attached to listings', every.length === 103, `${every.length}`);
 
@@ -128,7 +129,7 @@ try {
 
   check('no failed requests, page errors or console errors in any browser page', problems.length === 0, problems.slice(0, 3).join(' | '));
 } catch (e) {
-  results.push([false, `unexpected error: ${e.message.split('\n')[0]}`]);
+  results.push([false, `unexpected error: ${e.message.split('\n')[0]} ${e.cause?.code || ''} ${e.cause?.message || ''}`]);
 } finally {
   await browser.close();
 }

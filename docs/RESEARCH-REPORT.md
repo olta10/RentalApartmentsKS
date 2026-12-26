@@ -14,7 +14,7 @@ Only information printed on each listing page was recorded. Nothing was invented
 | Availability confirmed with agency or owner | 0 |
 | Photographs with written permission | 0 |
 | Ready for import | 32 |
-| Imported (pending, unavailable, no photos) | 32 (11 from Domino, 21 from this round) |
+| Imported (pending, unavailable, no photos) | 33 (11 from Domino, 21 from the first round, 1 from the cities round) |
 | Approved for publication | 0 |
 
 ## Per source
@@ -64,6 +64,24 @@ Every imported record lacks: street address (kept in the dataset, not shown), av
 ## Status model
 
 Each entry in `database/research/*.json` carries `researchCompleted`, `detailsVerified`, `availabilityConfirmed`, `imagePermissionConfirmed`, `readyForImport`, `imported` and `approvedForPublication`. The first and `readyForImport` are the only ones set by research; the rest stay false until an administrator records them (Admin → Njoftimet). An imported listing cannot be approved until permission is granted, details are verified and availability is confirmed.
+
+## Coverage outside Prishtina (2026-12-26)
+
+Every Kosovo city in the platform was checked. Prishtina (7) and Fushë Kosovë (3) are the only cities with public real listings; the other 14 cities have none.
+
+| Source | Pages read | Rentals found in the 14 other cities |
+|---|---|---|
+| Topia Real Estate | all 35 rent pages | none (only Prishtina, Obiliq, commercial units) |
+| DIRA Real Estate | all 38 pages | none (sales only in Prizren, Gjilan, Ferizaj, Pejë, Vushtrri) |
+| EA Real Estate | rent archive pages 1-25 of 55, city pages for Prizren, Pejë, Gjakovë, Ferizaj, Gjilan, Mitrovicë | 1 usable (EA-9058, Prizren); the others are mis-filed Prishtina properties |
+| ASR Real Estate | city pages for Prizren, Gjakovë, Ferizaj, Gjilan, Mitrovicë, Vushtrri, Suharekë, Rahovec; rent page 1 | none usable |
+| Domino Real Estate | home page only (pagination not reachable) | not checked |
+
+Imported: EA-9058 (Prizren, Zanat), pending and unavailable. The source page carries both "Me Qira" and "E Lëshuar Me Qira" (already let), so it stays hidden until an agency confirms it.
+
+Not imported because the city cannot be verified (the page city field and the address or text disagree): ASR-4038 (Prizren vs Emshir, Prishtina), EA-3233 (filed under Gjilan, actually Mati 1, Prishtina), EA-18656 (Prishtina vs Podujevë, and conflicting bedroom counts). EA-9003 was already recorded earlier for the same reason. Their data is kept in `database/research/ea-other-cities-2026-12-26.json` with the reason.
+
+No photographs were downloaded in this round. No agency has given written permission to copy photographs, so the platform never copies photos from agency sites; only the number of photos on the source page is recorded.
 
 ## Launch readiness
 

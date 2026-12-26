@@ -154,7 +154,7 @@ try {
   const approvedHrefs = await adm.locator('.source-line a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   await adm.click('button:has-text("Në pritje")'); await adm.waitForSelector('.source-line'); await adm.waitForTimeout(600);
   const hrefs = [...pendingHrefs, ...approvedHrefs];
-  check('admin sees the source link of every researched listing (32 links across pending and approved)', hrefs.length === 32 && hrefs.every((h) => /^https:\/\/(domino-ks\.com|topia-ks\.com|www\.dirarealestate-ks\.com|ea-rks\.com|asr-ks\.com)\//.test(h)), `${hrefs.length} links`);
+  check('admin sees the source link of every researched listing (33 links across pending and approved)', hrefs.length === 33 && hrefs.every((h) => /^https:\/\/(domino-ks\.com|topia-ks\.com|www\.dirarealestate-ks\.com|ea-rks\.com|asr-ks\.com)\//.test(h)), `${hrefs.length} links`);
   const row = adm.locator('tr:has(.source-line)').first();
   const rowId = Number((await row.locator('a.mini-apt').getAttribute('href')).split('/').pop());
   await row.locator('button:has-text("Apovo")').click(); await adm.waitForSelector('.toast.err:has-text("burim i jashtëm")');

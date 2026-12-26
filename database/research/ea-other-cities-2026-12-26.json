@@ -1,0 +1,196 @@
+{
+  "source": {
+    "name": "EA Real Estate",
+    "site": "https://ea-rks.com",
+    "note": "Skanim i gjithë arkivit të qirasë jashtë Prishtinës; dy regjistrime nga ASR janë përfshirë për krahasim."
+  },
+  "checkedOn": "2026-12-26",
+  "purpose": "Kërkim i banesave me qira në qytetet e tjera të Kosovës.",
+  "photoPolicy": "Asnjë fotografi nuk u shkarkua; vetëm numri i fotove në burim është shënuar. Fotot shtohen vetëm me leje të shkruar të agjencisë.",
+  "listings": [
+    {
+      "importable": true,
+      "sourceReference": "EA-9058",
+      "sourceUrl": "https://ea-rks.com/property/banese-me-qira-prizren/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 2 dhoma gjumi në Zanat, Prizren",
+      "city": "Prizren",
+      "neighborhood": "Zanat",
+      "building": null,
+      "streetAddress": null,
+      "floor": 4,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 110,
+      "priceMonthlyEur": 400,
+      "pricePeriodOnSource": "per month",
+      "furnished": null,
+      "heating": null,
+      "amenitiesOnSource": [
+        "ashensor",
+        "garazh",
+        "kondicioner",
+        "kopsht",
+        "depo"
+      ],
+      "description": "Banesë 110 m² me 2 dhoma gjumi dhe 1 banjo në katin 4, në qendër të Prizrenit afër stacionit të autobusave, me sallon, kuzhinë dhe depo. Viti i ndërtimit 2016. Çmimi 400 € në muaj plus depozitë.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": null,
+      "sourcePhotoCount": 12,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "streetAddress",
+        "availability",
+        "photoPermission",
+        "furnished",
+        "heating"
+      ],
+      "verificationNotes": "Faqja shfaq edhe \"Me Qira\" edhe \"E Lëshuar Me Qira\"; mund të jetë tashmë e dhënë me qira. Faqja numëron 3 dhoma gjithsej dhe 2 dhoma gjumi; u përdorën 2. Depozita kërkohet, pa shumë. Kati 4 dhe viti 2016 lexuar nga përshkrimi. Faqja u përditësua më 2025-06-18.",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": true,
+        "imported": false,
+        "approvedForPublication": false
+      }
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-3233",
+      "sourceUrl": "https://ea-rks.com/property/%f0%9f%8f%a1-banese-me-qira-31-muharrem-fejza-prishtine/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 3 dhoma gjumi në Mati 1, Prishtina",
+      "city": "Prishtina",
+      "neighborhood": "Mati 1",
+      "building": null,
+      "streetAddress": null,
+      "floor": 6,
+      "type": "apartment",
+      "bedrooms": 3,
+      "bathrooms": 2,
+      "areaM2": 93,
+      "priceMonthlyEur": 480,
+      "pricePeriodOnSource": "per month",
+      "furnished": null,
+      "heating": null,
+      "amenitiesOnSource": [
+        "ashensor",
+        "garazh"
+      ],
+      "description": "Banesë me 3 dhoma gjumi dhe 2 banjo në Mati 1, 93 m², çmimi 480 € në muaj.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": null,
+      "sourcePhotoCount": 17,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "availability",
+        "photoPermission"
+      ],
+      "verificationNotes": "Nuk importohet: faqja është e arkivuar nën Gjilan, por titulli, përshkrimi dhe adresa tregojnë Prishtinën (Mati 1); shënohet gabim. Faqja shfaq edhe \"E Lëshuar Me Qira\".",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      },
+      "reason": "Nuk importohet: faqja është e arkivuar nën Gjilan, por titulli, përshkrimi dhe adresa tregojnë Prishtinën (Mati 1); shënohet gabim. Faqja shfaq edhe \"E Lëshuar Me Qira\"."
+    },
+    {
+      "importable": false,
+      "sourceReference": "EA-18656",
+      "sourceUrl": "https://ea-rks.com/property/shtepi-me-qira-qershia-village-prishtine/",
+      "transactionOnSource": "rent",
+      "title": "Shtëpi në Qershia Village, Podujevë",
+      "city": "Podujeva",
+      "neighborhood": "Qershia Village",
+      "building": null,
+      "streetAddress": null,
+      "floor": null,
+      "type": "house",
+      "bedrooms": 1,
+      "bathrooms": 2,
+      "areaM2": 217,
+      "priceMonthlyEur": 1600,
+      "pricePeriodOnSource": "per month",
+      "furnished": null,
+      "heating": null,
+      "amenitiesOnSource": [
+        "garazh"
+      ],
+      "description": "Shtëpi në Qershia Village me 217 m² sipërfaqe banimi dhe 2 banjo, çmimi 1600 € në muaj.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": null,
+      "sourcePhotoCount": 22,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "city",
+        "bedrooms",
+        "availability",
+        "photoPermission"
+      ],
+      "verificationNotes": "Nuk importohet: faqja liston Prishtinën si qytet por adresa tregon Komunën e Podujevës; numri i dhomave të gjumit kundërshtohet (1 kundrejt 3 + 1 master).",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      },
+      "reason": "Nuk importohet: faqja liston Prishtinën si qytet por adresa tregon Komunën e Podujevës; numri i dhomave të gjumit kundërshtohet (1 kundrejt 3 + 1 master)."
+    },
+    {
+      "importable": false,
+      "sourceReference": "ASR-4038",
+      "sourceUrl": "https://asr-ks.com/prona/id4038-banese-80m2-me-qira-ne-lagjen-emshir-tek-bg-construcion/",
+      "transactionOnSource": "rent",
+      "title": "Banesë me 2 dhoma gjumi në Emshir, Prizren",
+      "city": "Prizren",
+      "neighborhood": "Emshir",
+      "building": null,
+      "streetAddress": null,
+      "floor": 5,
+      "type": "apartment",
+      "bedrooms": 2,
+      "bathrooms": 1,
+      "areaM2": 80,
+      "priceMonthlyEur": 400,
+      "pricePeriodOnSource": "per month",
+      "furnished": true,
+      "heating": null,
+      "amenitiesOnSource": [
+        "ashensor",
+        "vendparkim"
+      ],
+      "description": "Banesë 80 m² me 2 dhoma gjumi dhe 1 banjo në Emshir, kati 5, çmimi 400 € në muaj.",
+      "availabilityOnSource": "not stated",
+      "listedOrUpdatedOnSource": null,
+      "sourcePhotoCount": 9,
+      "photosCopied": 0,
+      "unverifiedFields": [
+        "city",
+        "streetAddress",
+        "availability",
+        "photoPermission"
+      ],
+      "verificationNotes": "Nuk importohet: faqja liston Prizren si qytet, por titulli dhe përshkrimi thonë Emshir, Prishtinë; qyteti nuk mund të verifikohet.",
+      "status": {
+        "researchCompleted": true,
+        "detailsVerified": false,
+        "availabilityConfirmed": false,
+        "imagePermissionConfirmed": false,
+        "readyForImport": false,
+        "imported": false,
+        "approvedForPublication": false
+      },
+      "reason": "Nuk importohet: faqja liston Prizren si qytet, por titulli dhe përshkrimi thonë Emshir, Prishtinë; qyteti nuk mund të verifikohet."
+    }
+  ]
+}

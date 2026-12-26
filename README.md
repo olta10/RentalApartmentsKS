@@ -53,7 +53,7 @@ python process_events.py                          # Kafka -> PySpark -> MySQL (a
 ```
 Open the admin dashboard → **Analitika**: the "Kafka → Spark" section now shows the processed results and the run history (events read / valid / duplicate / invalid).
 
-**Demo accounts** (password `Password123!`): `admin@rental-ks.example`, `arben.krasniqi@example.com` (owner), `blerta.morina@example.com` (renter). Change or remove them in any real deployment.
+**Seeded accounts** (password `Password123!`): `admin@rental-ks.example` (admin), `arben.krasniqi@example.com` (owner) and `blerta.morina@example.com` (renter). Change these passwords before exposing the site to anyone else. The real listings belong to the owner account `importim@systemrealestate.invalid`, which has its own password stored only as a hash in the database.
 
 ## Features
 - **Renter:** register/login, browse, search by city/location, filter by price/exact number of bedrooms (studio, 1, 2, 3, 4+)/type/furnished, list or **map view**, gallery, favourites (heart + count in the navbar, saved per account), reservation requests (price computed server-side, overlap protection), message owners, reservation history & cancellation.
