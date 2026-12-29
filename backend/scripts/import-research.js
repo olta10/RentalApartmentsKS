@@ -14,7 +14,7 @@ function researchFiles() {
 function loadAllListings() {
   return researchFiles().flatMap((file) => {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
-    return doc.listings.map((l) => ({ ...l, sourceName: doc.source.name, checkedOn: doc.checkedOn }));
+    return doc.listings.map((l) => ({ ...l, sourceName: l.sourceName || doc.source.name, checkedOn: doc.checkedOn }));
   });
 }
 
@@ -32,12 +32,13 @@ function assertComplete(l) {
   const missing = ['title', 'city', 'neighborhood', 'type', 'sourceUrl', 'description'].filter((k) => !l[k]);
   if (missing.length) throw new Error(`${l.sourceReference}: missing ${missing.join(', ')}`);
   for (const k of ['priceMonthlyEur', 'areaM2']) if (!(l[k] > 0)) throw new Error(`${l.sourceReference}: ${k} must be a verified positive number`);
-  for (const k of ['bedrooms', 'bathrooms']) if (!Number.isInteger(l[k]) || l[k] < 0) throw new Error(`${l.sourceReference}: ${k} must be a verified whole number`);
+  if (!Number.isInteger(l.bedrooms) || l.bedrooms < 0) throw new Error(`${l.sourceReference}: bedrooms must be a verified whole number`);
+  if (l.bathrooms !== null && (!Number.isInteger(l.bathrooms) || l.bathrooms < 0)) throw new Error(`${l.sourceReference}: bathrooms must be a whole number or null when the source does not state it`);
 }
 
 async function importResearch(pool, file) {
   const listings = file
-    ? (() => { const doc = JSON.parse(fs.readFileSync(file, 'utf8')); return doc.listings.map((l) => ({ ...l, sourceName: doc.source.name, checkedOn: doc.checkedOn })); })()
+    ? (() => { const doc = JSON.parse(fs.readFileSync(file, 'utf8')); return doc.listings.map((l) => ({ ...l, sourceName: l.sourceName || doc.source.name, checkedOn: doc.checkedOn })); })()
     : loadAllListings();
   const result = { imported: [], skipped: [] };
   const conn = await pool.getConnection();

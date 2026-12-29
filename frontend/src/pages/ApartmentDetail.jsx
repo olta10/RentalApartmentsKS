@@ -108,7 +108,7 @@ export default function ApartmentDetail() {
           </div>
           <div className="facts">
             <div className="fact"><BedIcon /><div><strong>{bedroomsLabel(apt.bedrooms)}</strong><span>{t('detail.bedroomsLabel')}</span></div></div>
-            <div className="fact"><BathIcon /><div><strong>{apt.bathrooms}</strong><span>{t('detail.bathroomsLabel')}</span></div></div>
+            {apt.bathrooms != null && <div className="fact"><BathIcon /><div><strong>{apt.bathrooms}</strong><span>{t('detail.bathroomsLabel')}</span></div></div>}
             <div className="fact"><AreaIcon /><div><strong>{apt.area_m2} m²</strong><span>{t('detail.areaLabel')}</span></div></div>
             <div className="fact"><HomeIcon /><div><strong>{typeLabel(apt.type)}</strong><span>{t('detail.typeLabel')}</span></div></div>
             <div className="fact"><SofaIcon /><div><strong>{apt.furnished == null ? t('common.unknown') : apt.furnished ? t('common.yes') : t('common.no')}</strong><span>{t('detail.furnishedLabel')}</span></div></div>

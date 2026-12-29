@@ -66,7 +66,7 @@ export default function Apartments() {
         <button type="button" className="btn btn-ghost filter-toggle" onClick={() => setShowFilters((v) => !v)} aria-expanded={showFilters} aria-controls="filters"><span className="row" style={{ gap: '.5rem', flexWrap: 'nowrap' }}><FilterIcon /> {t('list.filters')}</span><span aria-hidden="true">{showFilters ? '▴' : '▾'}</span></button>
         <form id="filters" className={`filters ${showFilters ? 'open' : ''}`} onSubmit={apply} aria-label={t('list.filters')}>
           <div><label htmlFor="fq">{t('list.search')}</label><input id="fq" className="input" placeholder={t('list.searchPlaceholder')} value={draft.q} onChange={set('q')} /></div>
-          <div><label htmlFor="fc">{t('list.city')}</label><select id="fc" className="input" value={draft.city} onChange={set('city')}><option value="">{t('common.all')}</option>{cities.map((c) => <option key={c.id} value={c.name}>{cityName(c.name)}</option>)}</select></div>
+          <div><label htmlFor="fc">{t('list.city')}</label><select id="fc" className="input" value={draft.city} onChange={set('city')}><option value="">{t('common.all')}</option>{cities.filter((c) => c.apartment_count > 0 || c.name === draft.city).map((c) => <option key={c.id} value={c.name}>{cityName(c.name)}</option>)}</select></div>
           <div className="pair">
             <div><label htmlFor="fmin">{t('list.minPrice')}</label><input id="fmin" className="input" type="number" min="0" value={draft.minPrice} onChange={set('minPrice')} /></div>
             <div><label htmlFor="fmax">{t('list.maxPrice')}</label><input id="fmax" className="input" type="number" min="0" value={draft.maxPrice} onChange={set('maxPrice')} /></div>

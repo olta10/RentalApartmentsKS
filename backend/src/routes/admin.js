@@ -57,13 +57,15 @@ router.get('/apartments', validate({ query: z.object({ status: z.enum(['pending'
 }));
 
 router.patch('/apartments/:id/status', validate({ params: idParam, body: z.object({ status: z.enum(['approved', 'rejected', 'pending']) }) }), asyncHandler(async (req, res) => {
+  let publishExternal = false;
   if (req.body.status === 'approved') {
     const [sources] = await pool.execute('SELECT listing_permission, availability_confirmed, details_verified FROM listing_sources WHERE apartment_id = ?', [req.params.id]);
     if (sources.length && (sources[0].listing_permission !== 'granted' || !sources[0].availability_confirmed || !sources[0].details_verified)) {
       throw conflict('Njoftimi vjen nga një burim i jashtëm: miratohet vetëm pasi të ketë leje nga burimi, të jenë verifikuar detajet dhe të jetë konfirmuar disponueshmëria.');
     }
+    publishExternal = sources.length > 0;
   }
-  const [r] = await pool.execute('UPDATE apartments SET status = ? WHERE id = ?', [req.body.status, req.params.id]);
+  const [r] = await pool.execute(`UPDATE apartments SET status = ?${publishExternal ? ', is_available = 1' : ''} WHERE id = ?`, [req.body.status, req.params.id]);
   if (!r.affectedRows) throw notFound('Apartamenti nuk u gjet.');
   const snap = await apartmentSnapshot(req.params.id);
   await events.publish('apartment.updated', snap);

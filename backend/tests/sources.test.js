@@ -104,7 +104,9 @@ describe('Researched listings from external sources', () => {
     expect((await request(app).patch(`/api/admin/sources/${id}`).set(adminH).send({ listingPermission: 'granted' })).status).toBe(200);
     expect((await approve()).status).toBe(409);
     expect((await request(app).patch(`/api/admin/sources/${id}`).set(adminH).send({ detailsVerified: true })).status).toBe(200);
+    expect((await request(app).get(`/api/apartments/${id}`)).status).toBe(404);
     expect((await approve()).status).toBe(200);
+    expect((await request(app).get(`/api/apartments/${id}`)).status).toBe(200);
     expect((await request(app).patch(`/api/admin/sources/${id}`).set(adminH).send({})).status).toBe(400);
     expect((await request(app).patch('/api/admin/sources/99999999').set(adminH).send({ listingPermission: 'granted' })).status).toBe(404);
     expect((await request(app).patch(`/api/admin/sources/${id}`).set(adminH).send({ listingPermission: 'maybe' })).status).toBe(400);

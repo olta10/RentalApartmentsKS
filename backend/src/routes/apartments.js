@@ -49,7 +49,7 @@ const bodyShape = z.object({
   longitude: longitude.nullable().optional(),
   priceMonthly: z.coerce.number().positive('Çmimi duhet të jetë pozitiv.').max(100000),
   bedrooms: z.coerce.number().int().min(0).max(20),
-  bathrooms: z.coerce.number().int().min(0).max(10).default(1),
+  bathrooms: z.coerce.number().int().min(0).max(10).nullable().default(1),
   areaM2: z.coerce.number().int().positive().max(5000),
   type: z.enum(TYPES).default('apartment'),
   furnished: z.boolean().default(false),

@@ -50,7 +50,7 @@ CREATE TABLE apartments (
   longitude     DECIMAL(9,6) NULL,
   price_monthly DECIMAL(10,2) NOT NULL,
   bedrooms      TINYINT UNSIGNED NOT NULL,
-  bathrooms     TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  bathrooms     TINYINT UNSIGNED NULL DEFAULT 1,
   area_m2       SMALLINT UNSIGNED NOT NULL,
   type          ENUM('apartment','studio','penthouse','duplex','house') NOT NULL DEFAULT 'apartment',
   furnished     TINYINT(1) NULL DEFAULT NULL,

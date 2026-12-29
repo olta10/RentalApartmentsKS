@@ -62,7 +62,9 @@ try {
   check('every photo folder name matches the listing it is attached to', details.every((d) => new Set(d.images.map((i) => i.url.split('/').slice(0, -1).join('/'))).size === 1));
   const hiddenImages = [];
   for (const id of researchHidden) { const d = (await call('GET', `/apartments/${id}`, admin.token)).data.apartment; hiddenImages.push(...d.images); }
-  const every = [...allImages, ...hiddenImages];
+  const every = [...allImages, ...hiddenImages].filter((i) => i.url.startsWith('/'));
+  const external = [...allImages, ...hiddenImages].filter((i) => !i.url.startsWith('/'));
+  check('external source photo references exist only on unpublished listings', allImages.every((i) => i.url.startsWith('/uploads/')) && external.every((i) => i.url.startsWith('https://')), `${external.length} references`);
   const codes = [];
   for (let k = 0; k < every.length; k += 8) codes.push(...await Promise.all(every.slice(k, k + 8).map(async (i) => { const r = await fetch(`${BASE}${i.url}`); await r.arrayBuffer(); return [r.status, r.headers.get('content-type')]; })));
   check(`all ${every.length} stored photo URLs return HTTP 200 as images`, codes.every(([s, t]) => s === 200 && /^image\//.test(t)), `${codes.filter(([s]) => s !== 200).length} failing`);
@@ -114,6 +116,32 @@ try {
   check('thumbnail strip follows the selected photo', (await det.locator('.thumbs button.on').count()) === 1);
 
   const problemsBefore = problems.length;
+  const adminPage = await (await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'sq-AL' })).newPage();
+  await adminPage.addInitScript((t) => localStorage.setItem('sre_token', t), admin.token);
+  const withExternal = [];
+  for (const id of researchHidden) { const d = (await call('GET', `/apartments/${id}`, admin.token)).data.apartment; if (d.images.some((i) => i.url.startsWith('https://'))) withExternal.push(d); }
+  const notRendering = [];
+  for (const d of withExternal) {
+    await adminPage.goto(`${BASE}/banesat/${d.id}`); await adminPage.waitForSelector('.gallery .main img'); await eager(adminPage);
+    if (!(await imagesOk(adminPage, '.gallery img'))) notRendering.push(d.id);
+  }
+  check('the admin can review every unpublished listing with its source photos', notRendering.length === 0, `${withExternal.length} listings, failing: ${notRendering.join(',') || 'none'}`);
+
+  const allCities = (await call('GET', '/cities')).data.cities;
+  const searchable = allCities.filter((c) => c.apartment_count > 0).map((c) => c.name).sort();
+  const cityPage = await newPage();
+  for (const route of ['/', '/banesat']) {
+    await cityPage.goto(BASE + route); await cityPage.waitForSelector(route === '/' ? '#city option:nth-child(2)' : '#fc option:nth-child(2)', { state: 'attached' });
+    const offered = (await cityPage.locator(route === '/' ? '#city option' : '#fc option').evaluateAll((els) => els.map((e) => e.value).filter(Boolean))).sort();
+    check(`city selector on ${route} offers exactly the cities that have a public listing`, JSON.stringify(offered) === JSON.stringify(searchable), offered.join(', '));
+  }
+  for (const c of allCities) {
+    const r = (await call('GET', `/apartments?city=${encodeURIComponent(c.name)}&limit=48`)).data;
+    await cityPage.goto(`${BASE}/banesat?city=${encodeURIComponent(c.name)}`); await cityPage.waitForSelector('.grid a.card, .empty');
+    const cards = await cityPage.locator('.grid a.card').count();
+    check(`city ${c.name}: search returns its own listings only`, r.pagination.total === c.apartment_count && r.apartments.every((a) => a.city === c.name) && cards === Math.min(r.pagination.total, 9), `${r.pagination.total} public`);
+  }
+
   const hiddenPage = await newPage();
   await hiddenPage.goto(`${BASE}/banesat/${researchHidden[0]}`); await hiddenPage.waitForSelector('h2');
   check('a direct link to a hidden researched listing says it was not found', /Banesa nuk u gjet/.test(await hiddenPage.locator('main').innerText()));

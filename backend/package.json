@@ -13,7 +13,8 @@
     "perf": "node scripts/perf-query.js",
     "import:research": "node scripts/import-research.js",
     "link:photos": "node scripts/link-photos.js",
-    "bootstrap:listings": "node scripts/import-research.js && node scripts/link-photos.js",
+    "link:source-photos": "node scripts/link-source-photos.js",
+    "bootstrap:listings": "node scripts/import-research.js && node scripts/link-photos.js && node scripts/link-source-photos.js",
     "user:password": "node scripts/set-password.js"
   },
   "license": "MIT",

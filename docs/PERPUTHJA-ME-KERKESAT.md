@@ -28,7 +28,7 @@ Dokumenti i vlerësuar: "Kërkesat teknike, Sistemet e procesimit të të dhëna
 | Implementim në sistem real DBMS | MySQL 8.0 (Docker) | Sistemi punon me të | E PLOTË |
 | Të dhëna testuese dhe operacionet CRUD | `database/seed.sql`, `docs/SQL-DEMO.sql`, testet API | CRUD në SQL: krijim, lexim, ndryshim, fshirje + kaskadë, të gjitha OK; testet API kalojnë | E PLOTË |
 | Kufizimet e integritetit dhe validimi | `schema.sql`: 12 FK, 9 CHECK, UNIQUE, ENUM; `zod` në server | **15 / 15 inserte të pavlefshme u refuzuan** (provuar sot) | E PLOTË |
-| "Të dhëna reale të lejuara, sintetike ose publike me burim të dokumentuar" | Sintetike: `generate-seed.js` (52 njoftime, të dokumentuara dhe të fshehura). Reale: `database/research/` (33 regjistrime, burimi, data) | Burimi, formati, vëllimi dhe përgatitja janë të dokumentuara. **Por:** leja e agjencive për njoftimet dhe fotot është `none` për të 33-at, ndërsa 10 janë publike | **E PJESSHME** (të dhënat sintetike: e plotë; të dhënat reale: pa leje) |
+| "Të dhëna reale të lejuara, sintetike ose publike me burim të dokumentuar" | Sintetike: `generate-seed.js` (52 njoftime, të dokumentuara dhe të fshehura). Reale: `database/research/` (51 regjistrime, burimi, data) | Burimi, formati, vëllimi dhe përgatitja janë të dokumentuara. **Por:** leja për njoftimet dhe fotot është `none` për të 51-at, ndërsa 10 janë publike | **E PJESSHME** (të dhënat sintetike: e plotë; të dhënat reale: pa leje) |
 
 ## 2.4 Implementimi i procesimit të të dhënave (Kafka, Spark)
 | Kërkesa | Ku | Prova | Statusi |
@@ -76,7 +76,7 @@ Dokumenti i vlerësuar: "Kërkesat teknike, Sistemet e procesimit të të dhëna
 | Kërkesa | Ku | Prova | Statusi |
 |---|---|---|---|
 | Raste me hyrje, rezultat të pritur dhe të marrë | [DOKUMENTIMI.md](DOKUMENTIMI.md) §2.8: 33 raste | Të ekzekutuara; shumica janë edhe teste automatike | E PLOTË |
-| Funksionalitetet kryesore | `backend/tests` (112), `spark/tests` (18), `frontend` (17), 5 suite shfletuesi (231 kontrolle) | Backend 111 + 1 i anashkaluar; Spark 18/18; frontend 17/17; shfletuesi 14+21+48+82+66, të gjitha kalojnë | E PLOTË |
+| Funksionalitetet kryesore | `backend/tests` (115), `spark/tests` (18), `frontend` (17), 5 suite shfletuesi (251 kontrolle) | Backend 114 + 1 i anashkaluar; Spark 18/18; frontend 17/17; shfletuesi 14+21+48+102+66, të gjitha kalojnë | E PLOTË |
 | Të dhëna të pavlefshme dhe raste kufitare | Testet e payload-eve, datave, kufijve; Spark me JSON të dëmtuar, çmim negativ | Kalojnë | E PLOTË |
 | Ruajtje, lexim, ndryshim, fshirje | `apartments.test.js` dhe SQL direkt | Kalojnë | E PLOTË |
 | Testimi i API-ve | `backend/tests/*.test.js` | Kalojnë | E PLOTË |
@@ -109,7 +109,7 @@ Dokumenti i vlerësuar: "Kërkesat teknike, Sistemet e procesimit të të dhëna
 |---|---|---|---|
 | Kodi burimor | Repo | Ndërtohet dhe testohet | E PLOTË |
 | Prezantimi (problemi, zgjidhja, teknologjitë, rezultatet, kufizimet) | `docs/SYSTEM-REAL-ESTATE-prezantimi.pptx` dhe `.pdf` (14 sllajde) | Përditësuar sot me emrin, numrat, matjet dhe pamjet aktuale; çdo sllajd u rendërua dhe u kontrollua | E PLOTË |
-| Komponentët në përputhje me njëri-tjetrin; kodi dhe demonstrimi pasqyrojnë të njëjtin sistem | README, DOKUMENTIMI, TESTING, prezantimi | Numrat (112/18/17/231 teste, 12 FK, 9 CHECK, matjet) janë përditësuar me rezultatet e ekzekutuara | E PLOTË |
+| Komponentët në përputhje me njëri-tjetrin; kodi dhe demonstrimi pasqyrojnë të njëjtin sistem | README, DOKUMENTIMI, TESTING, prezantimi | Numrat (115/18/17/251 teste, 12 FK, 9 CHECK, matjet) janë përditësuar me rezultatet e ekzekutuara | E PLOTË |
 | Afati: 08.01.2027, dorëzon vetëm një anëtar | — | — | Veprim i studentit |
 
 ## 5. Mbrojtja praktike

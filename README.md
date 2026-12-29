@@ -36,11 +36,12 @@ docker compose up --build
 A new database contains only the 52 demo listings, which are hidden, so the public site is empty until the real listings are loaded. The photos are already in `database/apartment-photos/` (103 files, described by `manifest.json`). One command loads everything, and it is safe to repeat:
 
 ```bash
-docker compose exec backend node scripts/import-research.js     # 33 researched listings, unpublished (status pending)
+docker compose exec backend node scripts/import-research.js     # 51 researched listings, unpublished (status pending)
 docker compose exec backend node scripts/link-photos.js         # links the 103 photos and publishes the 10 that have photos
+docker compose exec backend node scripts/link-source-photos.js  # references the source photos of pending listings, for admin review
 ```
 
-Without Docker, run `npm run bootstrap:listings` in `backend/`. The backend copies the photo files into the uploads volume by itself when it starts. Verified on a brand-new database in a separate container: 52 demo listings and 0 public before, 33 real listings, 10 public and 103 photos after, and a second run changes nothing. `link-photos.js` never changes a listing that is already published and never overwrites existing rows.
+Without Docker, run `npm run bootstrap:listings` in `backend/`. The backend copies the photo files into the uploads volume by itself when it starts. Verified on a brand-new database in a separate container: 52 demo listings and 0 public before, 33 real listings, 10 public and 103 photos after (measured before the 18 listings of 2026-12-29 were added), and a second run changes nothing. `link-photos.js` never changes a listing that is already published and never overwrites existing rows.
 
 > **Warning:** `database/schema.sql` starts with `USE rental_ks;` and drops every table before recreating it. Never load it, or `seed.sql`, into a database you want to keep. To try the installation steps safely, use a separate MySQL container.
 
@@ -104,7 +105,7 @@ Detail pages and the results page (**Listë / Hartë** switch) use Leaflet with 
 
 ## Database migrations
 `schema.sql` is the full schema for new installs. Databases created earlier need the files in `database/migrations/` once, in order:
-`001-apartment-coordinates.sql` (nullable `latitude`/`longitude`), `002-remove-stock-photos.sql` (removes the stock photos that older seeds attached to listings), `003-demo-listings.sql` (`is_demo`, set for listings owned by `@example` accounts), `004-listing-sources.sql` (internal source tracking), `005-unique-photo-urls.sql` (one photograph, one apartment), `006-verification-and-unknown-furnished.sql` (`details_verified`, nullable `furnished`) and `007-apartment-translations.sql` (translated descriptions) and `008-translation-languages.sql` (only `en` and `de` translations can be stored). Take a database backup first.
+`001-apartment-coordinates.sql` (nullable `latitude`/`longitude`), `002-remove-stock-photos.sql` (removes the stock photos that older seeds attached to listings), `003-demo-listings.sql` (`is_demo`, set for listings owned by `@example` accounts), `004-listing-sources.sql` (internal source tracking), `005-unique-photo-urls.sql` (one photograph, one apartment), `006-verification-and-unknown-furnished.sql` (`details_verified`, nullable `furnished`) and `007-apartment-translations.sql` (translated descriptions), `008-translation-languages.sql` (only `en` and `de` translations can be stored) and `009-unknown-bathrooms.sql` (`bathrooms` may be unknown). Take a database backup first.
 ```bash
 docker exec -i rental-ks-mysql-1 sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" rental_ks' < database/migrations/001-apartment-coordinates.sql
 ```
@@ -129,7 +130,7 @@ Normalised schema (19 tables, 12 foreign keys, 9 `CHECK` constraints, 21 seconda
 About 20× faster with the index. The numbers come from this development machine and vary between runs; yours will differ.
 
 ## Tests
-`cd backend && npm test` (112 tests: 111 pass, 1 skipped; the skipped one is the Kafka integration test, which needs `KAFKA_INTEGRATION=true` and a running broker) · `cd spark && python -m pytest tests` (18 tests) · `cd frontend && npm test` (17 tests) · browser suites `node e2e/smoke.mjs`, `pages.mjs`, `features.mjs`, `real-listings.mjs`, `i18n.mjs` (need the stack running with `AUTH_RATE_LIMIT=5000`, see TESTING.md). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
+`cd backend && npm test` (115 tests: 114 pass, 1 skipped; the skipped one is the Kafka integration test, which needs `KAFKA_INTEGRATION=true` and a running broker) · `cd spark && python -m pytest tests` (18 tests) · `cd frontend && npm test` (17 tests) · browser suites `node e2e/smoke.mjs`, `pages.mjs`, `features.mjs`, `real-listings.mjs`, `i18n.mjs` (need the stack running with `AUTH_RATE_LIMIT=5000`, see TESTING.md). Details and recorded results: [docs/TESTING.md](docs/TESTING.md). API reference: [docs/API.md](docs/API.md).
 
 **Technical documentation (Albanian, follows requirements 2.1-2.10):** [docs/DOKUMENTIMI.md](docs/DOKUMENTIMI.md)
 

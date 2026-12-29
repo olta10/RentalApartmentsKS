@@ -83,6 +83,39 @@ Not imported because the city cannot be verified (the page city field and the ad
 
 No photographs were downloaded in this round. No agency has given written permission to copy photographs, so the platform never copies photos from agency sites; only the number of photos on the source page is recorded.
 
+## Cities round (2026-12-29)
+
+18 rentals in 13 cities were read on their own source pages and imported as **pending, unpublished** records. None is verified, none has written permission, and none was approved automatically.
+
+| ID | City | Area / street | Bedrooms | m² | € | Photos | Source | Open points (Albanian) |
+|---|---|---|---|---|---|---|---|---|
+| 146 | Prizren | Suzi Qelebiu | 2 | 100 | 400 | 12 | [ML-5576571](https://mirlir.com/shpallje/Prizren/Apartamente-Banesameqira/Qira-2-1-Prizren-%7C-400-%E2%82%AC-muaj-%7C-MRE-RKS-209-5576571/) | Fusha e çmimit shkruan "Me marrëveshje"; 400 € në muaj lexohet nga titulli dhe përshkrimi. |
+| 147 | Peja | Lagjja Taphone | 2 | 102 | 350 | 6 | [ML-5578912](https://mirlir.com/shpallje/Peje/Apartamente-Banesameqira/BANESA-ME-QERA-LAGJJA-TAPHONE-PEJE-5578912/) | Fusha e çmimit shkruan "Me marrëveshje"; 350 € në muaj lexohet nga përshkrimi. Fusha "dhoma" është 3 (me sallonin). |
+| 148 | Peja | Ura e Gurit | 1 | 60 | 300 | 4 | [ML-5576556](https://mirlir.com/shpallje/Peje/Apartamente-Banesameqira/BANESA-ME-QERA-AFER-URES-SE-GURIT-5576556/) | Fusha e çmimit shkruan "Me marrëveshje"; 300 € në muaj lexohet nga përshkrimi. Numri i banjove nuk shënohet. Kati 4 pa lift. |
+| 149 | Gjakova | Qendër | 1 | 75 | 250 | 6 | [ML-5533666](https://mirlir.com/shpallje/Gjakove/Apartamente-Banesameqira/Leshoj-banesen-me-qira-5533666/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. |
+| 150 | Gjakova | Qendër | 3 | 115 | 400 | 1 | [ML-5268830](https://mirlir.com/shpallje/Gjakove/Apartamente-Banesameqira/Banes-Me-Qira-5268830/) | Shpallje e vjetër (nëntor 2025); shpallja nuk shkruan "në muaj". Mobilimi nuk shënohet. |
+| 151 | Ferizaj | Rr. Gjon Sereçi | 2 | 87 | 300 | 13 | [GE-2029](https://www.grandestate.co/shpallja/2029) | Çmimi 300 € përfshin 280 € qira dhe 20 € mirëmbajtje. Faqja nuk ka datë publikimi. |
+| 152 | Ferizaj | Rr. Brigada 161 | 3 | 110 | 425 | 15 | [GE-20235](https://www.grandestate.co/shpallja/20235) | Faqja nuk ka datë publikimi. Titulli thotë kati 2, lista e veçorive thotë "kat i ulët". |
+| 153 | Gjilan | Afër Albi Mall | 2 | 98 | 250 | 11 | [ML-5571414](https://mirlir.com/shpallje/Gjilan/Apartamente-Banesameqira/Banese-2-dhomeshe-me-qera-te-Ceni-5571414/) | Çmimi 250 € lexohet nga përshkrimi, pa fjalën "në muaj". Numri i banjove nuk shënohet. |
+| 154 | Gjilan | VIP Residences | 3 | 105 | 400 | 9 | [ML-5533915](https://mirlir.com/shpallje/Gjilan/Apartamente-Banesameqira/Banese-me-qera-tek-VIP-RESIDENCES-5533915/) | - |
+| 155 | Mitrovica | Rr. Ali Zeneli | 3 | 118 | 350 | 9 | [ML-5555798](https://mirlir.com/shpallje/Mitrovice/Apartamente-Banesameqira/Leshohet-Banesa-Me-Qera.-5555798/) | Fusha e çmimit shkruan "Me marrëveshje"; 350 € në muaj lexohet nga përshkrimi. |
+| 156 | Vushtrri | Afër Shkollës Teknike | 2 | 89 | 250 | 9 | [ML-5526257](https://mirlir.com/shpallje/Vushtrri/Apartamente-Banesameqira/Ofrohet-PER-QIRA-Banese-2-1-ne-afersi-te-Shkolles-Teknike-5526257/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. |
+| 157 | Podujeva | Lagjja e Muhaxherëve | 2 | 85 | 400 | 13 | [ML-4979378](https://mirlir.com/shpallje/Podujeve/Apartamente-Banesameqira/Banese-Moderne-me-qira-ne-Lagjen-e-Muhaxhereve-4979378/) | Shpallje e vjetër (prill 2025); nuk shkruan "në muaj". Kati përdhesë. Numri i banjove nuk shënohet. |
+| 158 | Suhareka | Te parku | 2 | 87 | 350 | 8 | [ML-5555526](https://mirlir.com/shpallje/Suhareke/Apartamente-Banesameqira/Banes-me-qera-te-parku-ne-Suhareke-5555526/) | Fusha e çmimit shkruan "Me marrëveshje"; 350 € në muaj lexohet nga përshkrimi. Numri i banjove nuk shënohet. Kontratë minimum 2 vjet. |
+| 159 | Rahovec | Qendër | 1 | 70 | 269 | 7 | [ML-5538273](https://mirlir.com/shpallje/Rahovec/Apartamente-Banesameqira/Banesa-Me-Qera-Rahovec-5538273/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. |
+| 160 | Lipjan | Sheshi Adem Jashari | 2 | 115 | 350 | 10 | [ML-5533086](https://mirlir.com/shpallje/Lipjan/Apartamente-Banesameqira/Ipet-me-qera-banesa-kati-par-sheshi-Adem-Jashri-5533086/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. |
+| 161 | Lipjan | Te Interexi | 2 | 90 | 250 | 6 | [ML-5505454](https://mirlir.com/shpallje/Lipjan/Apartamente-Banesameqira/Banes-me-Qira-3-dhoma-kat-2-me-Lift-te-Interexsi-e-Mobiluar-5505454/) | Numri i banjove nuk shënohet. Fusha "dhoma" është 3.5. |
+| 162 | Malishevë | Rr. Hamdi Berisha | 2 | 72 | 250 | 5 | [ML-5496564](https://mirlir.com/shpallje/Malisheve/Apartamente-Banesameqira/Banese-me-qira-ne-Malisheve-5496564/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. |
+| 163 | Deçan | Qendër | 2 | 70 | 300 | 6 | [ML-5574079](https://mirlir.com/shpallje/Deqan/Apartamente-Banesameqira/Banesa-me-qira-ne-qender-te-Decanit-5574079/) | Shpallja nuk shkruan "në muaj". Numri i banjove nuk shënohet. Një shpallje tjetër (5553367) me të dhëna të ngjashme u la jashtë si dublikatë e mundshme. |
+
+**Sources.** `mirlir.com` (classifieds) and `grandestate.co` (Ferizaj agency). `merrjep.com` was excluded: its robots.txt prohibits listing aggregation and dataset building. No ad from it was imported.
+
+**Photos.** 150 photo addresses are referenced in `apartment_images` for these pending records so an admin can review them; no file was copied. Each address was found on its own listing's source page (150 / 150) and no address is shared between listings. Publishing a listing with these photos needs the owner's permission.
+
+**Not covered.** Kaçanik: no ad on the permitted sources states a price, an area and a number of bedrooms. Where an ad states no bathroom count it is stored as unknown (migration `009`). A second Deçan ad and a second Mitrovica ad were left out as a likely duplicate and as a daily/long-term mix.
+
+**Publishing one of these.** In the admin dashboard open the listing tab, and for that listing set the listing permission to granted, tick "details verified" and "availability confirmed", then approve. Approval publishes it (status approved and available), and its city appears in the search selector.
+
 ## Launch readiness
 
 The platform is not ready for launch. There is no confirmed availability, no photo permission and no written permission from any agency. Set `SHOW_DEMO_LISTINGS=false` before a real launch so the 52 demo listings are not shown as real offers.

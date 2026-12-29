@@ -54,7 +54,7 @@ export default function Home() {
           <form className="search-card" onSubmit={submit} role="search">
             <div><label htmlFor="q">{t('home.searchLabel')}</label><input id="q" className="input" placeholder={t('home.searchPlaceholder')} value={f.q} onChange={set('q')} /></div>
             <div><label htmlFor="city">{t('home.city')}</label>
-              <select id="city" className="input" value={f.city} onChange={set('city')}><option value="">{t('common.all')}</option>{cities.map((c) => <option key={c.id} value={c.name}>{cityName(c.name)}</option>)}</select></div>
+              <select id="city" className="input" value={f.city} onChange={set('city')}><option value="">{t('common.all')}</option>{cities.filter((c) => c.apartment_count > 0).map((c) => <option key={c.id} value={c.name}>{cityName(c.name)}</option>)}</select></div>
             <div><label htmlFor="type">{t('home.type')}</label>
               <select id="type" className="input" value={f.type} onChange={set('type')}><option value="">{t('common.all')}</option>{TYPES.map((k) => <option key={k} value={k}>{typeLabel(k)}</option>)}</select></div>
             <div><label htmlFor="mp">{t('home.maxPrice')}</label><input id="mp" className="input" type="number" min="0" step="50" placeholder={t('home.maxPricePlaceholder')} value={f.maxPrice} onChange={set('maxPrice')} /></div>

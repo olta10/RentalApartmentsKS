@@ -47,7 +47,7 @@ Qiraja e banesave në Kosovë shpesh bëhet përmes njoftimeve të shpërndara (
 | Siguria | Fjalëkalimet nuk ruhen në tekst të qartë; qasja sipas roleve; mbrojtje nga SQL injection | bcrypt (kosto 10), JWT, RBAC, pyetje të parametrizuara — shih 2.6 |
 | Performanca | Kërkimi sipas qytetit dhe çmimit të jetë i shpejtë edhe me qindra mijëra rreshta | Indeks `idx_apt_city_price`: 3–5 ms kundrejt 64–122 ms pa indeks (100 000 rreshta, MySQL 8.0, tri ekzekutime) |
 | Besueshmëria | Dështimi i Kafka-s nuk duhet ta prishë API-n; operacionet e shumëfishta janë atomike | Publikimi i ngjarjeve nuk bllokon përgjigjen (test); Spark shkruan rezultatet në një transaksion; `/api/health` kontrollon bazën |
-| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 112 teste backend + 18 Spark + 17 frontend + 5 suite E2E në shfletues; Docker, CI |
+| Mirëmbajtshmëria | Kod i ndarë në module, i testuar, i riprodhueshëm | Rrugë/shërbime/middleware të ndara; 115 teste backend + 18 Spark + 17 frontend + 5 suite E2E në shfletues; Docker, CI |
 | Përdorshmëria | UI në tri gjuhë (shqip si gjuhë kryesore, anglisht dhe gjermanisht), e përshtatshme për telefon | Faqet kontrolluar në 3 madhësi ekrani; suite `i18n.mjs` kontrollon çdo faqe në të tri gjuhët |
 | Integriteti i të dhënave | Të dhëna të pavlefshme të mos hyjnë në bazë | CHECK, UNIQUE, FK, validim me zod — shih 2.3 |
 
@@ -107,7 +107,7 @@ flowchart LR
 ## 2.3 Modelimi dhe menaxhimi i të dhënave
 
 ### Burimi i të dhënave
-**Dy burime të dhënash.** (1) *Të dhëna sintetike demo*, të gjeneruara nga `database/generate-seed.js` (52 banesa në 14 qytete, 44 rezervime, përdorues demo): nuk janë të dhëna personale reale, janë shënuar `is_demo` dhe fshihen nga faqja publike (`SHOW_DEMO_LISTINGS=false`). (2) *Njoftime reale të hulumtuara* nga faqet e agjencive (`database/research/*.json`, 33 regjistrime të ruajtura në `listing_sources` me URL-në e burimit, datën e kontrollit dhe fushat që burimi nuk i deklaron). Të gjitha hyjnë si `pending` dhe publikohen vetëm kur njoftimi dhe fotografitë janë verifikuar; aktualisht 10 janë publike, me fotografitë e veta. Leja e agjencive për njoftimet dhe fotografitë është regjistruar si `none`, prandaj kjo duhet sqaruar para çdo përdorimi publik. Fjalëkalimi fillestar i llogarive demo në `seed.sql` është `Password123!` (hash bcrypt) dhe duhet ndryshuar me `npm run user:password`; në instalimin aktual ai është ndryshuar.
+**Dy burime të dhënash.** (1) *Të dhëna sintetike demo*, të gjeneruara nga `database/generate-seed.js` (52 banesa në 14 qytete, 44 rezervime, përdorues demo): nuk janë të dhëna personale reale, janë shënuar `is_demo` dhe fshihen nga faqja publike (`SHOW_DEMO_LISTINGS=false`). (2) *Njoftime reale të hulumtuara* nga faqet e agjencive (`database/research/*.json`, 51 regjistrime të ruajtura në `listing_sources` me URL-në e burimit, datën e kontrollit dhe fushat që burimi nuk i deklaron). Të gjitha hyjnë si `pending` dhe publikohen vetëm kur njoftimi dhe fotografitë janë verifikuar; aktualisht 10 janë publike, me fotografitë e veta. Leja e agjencive për njoftimet dhe fotografitë është regjistruar si `none`, prandaj kjo duhet sqaruar para çdo përdorimi publik. Fjalëkalimi fillestar i llogarive demo në `seed.sql` është `Password123!` (hash bcrypt) dhe duhet ndryshuar me `npm run user:password`; në instalimin aktual ai është ndryshuar.
 
 ### Diagrami ER
 ```mermaid
@@ -328,7 +328,7 @@ Strategjia: teste automatike API me bazë reale (`rental_ks_test`, e rindërtuar
 | 33 | 55 hyrje të njëpasnjëshme | 50 × 401, pastaj 5 × 429 | ✔ |
 
 ### Rezultatet e ekzekutimit
-Backend 111 kaluan + 1 i anashkaluar (112 gjithsej; testi i integrimit me Kafka kërkon `KAFKA_INTEGRATION=true` dhe kaloi 4/4 kur u ekzekutua me brokerin real); Spark 18/18; frontend 17/17 (+ build); suite E2E në shfletues: `smoke` 14, `pages` 21, `features` 48, `real-listings` 82, `i18n` 66. Docker Compose u ekzekutua me kodin aktual; Kubernetes u validua me kubeconform (15/15 burime të vlefshme) dhe u vendos realisht në dhjetor 2026, por nuk u vendos përsëri më 26.12.2026.
+Backend 114 kaluan + 1 i anashkaluar (115 gjithsej; testi i integrimit me Kafka kërkon `KAFKA_INTEGRATION=true` dhe kaloi 4/4 kur u ekzekutua me brokerin real); Spark 18/18; frontend 17/17 (+ build); suite E2E në shfletues: `smoke` 14, `pages` 21, `features` 48, `real-listings` 102, `i18n` 66. Docker Compose u ekzekutua me kodin aktual; Kubernetes u validua me kubeconform (15/15 burime të vlefshme) dhe u vendos realisht në dhjetor 2026, por nuk u vendos përsëri më 26.12.2026.
 
 ### Gabimet e gjetura dhe trajtimi
 Lista e plotë është në [TESTING.md](TESTING.md#defects-found-by-testing-and-fixed). Shembuj: telefoni i pronarit i ekspozuar vizitorëve (u rregullua + test regresioni); Spark 4 prishej nga një datë e keqe (u zëvendësua me `try_to_timestamp`); faqja e adminit dilte jashtë ekranit në telefon (u rregullua me grid `minmax(0,1fr)`); backend-i nuk lidhej me MySQL 8 në Docker (u rregullua me `mysql_native_password`, dhe health check u bë që të kontrollojë bazën).

@@ -17,7 +17,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
   const editing = !!apt;
   const [f, setF] = useState(apt ? {
     title: apt.title, description: apt.description, cityId: apt.city_id, neighborhood: apt.neighborhood, address: apt.address || '', latitude: apt.latitude ?? null, longitude: apt.longitude ?? null, priceMonthly: apt.price_monthly,
-    bedrooms: apt.bedrooms, bathrooms: apt.bathrooms, areaM2: apt.area_m2, type: apt.type, furnished: !!apt.furnished, isAvailable: !!apt.is_available,
+    bedrooms: apt.bedrooms, bathrooms: apt.bathrooms ?? '', areaM2: apt.area_m2, type: apt.type, furnished: !!apt.furnished, isAvailable: !!apt.is_available,
   } : BLANK);
   const [images, setImages] = useState(apt?.images || []);
   const [files, setFiles] = useState([]);
@@ -44,7 +44,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault(); setErr(''); setBusy(true);
-    const body = { ...f, cityId: +f.cityId, priceMonthly: +f.priceMonthly, bedrooms: +f.bedrooms, bathrooms: +f.bathrooms, areaM2: +f.areaM2, address: f.address || null };
+    const body = { ...f, cityId: +f.cityId, priceMonthly: +f.priceMonthly, bedrooms: +f.bedrooms, bathrooms: f.bathrooms === '' || f.bathrooms == null ? null : +f.bathrooms, areaM2: +f.areaM2, address: f.address || null };
     if (!editing) delete body.isAvailable;
     try {
       const r = editing ? await api(`/apartments/${apt.id}`, { method: 'PUT', body }) : await api('/apartments', { method: 'POST', body });
@@ -88,7 +88,7 @@ function ListingForm({ apt, cities, onClose, onSaved }) {
           </div>
           <div><label htmlFor="m2">{t('owner.fArea')}</label><input id="m2" className="input" type="number" min="1" required value={f.areaM2} onChange={set('areaM2')} /></div>
           <div><label htmlFor="b">{t('owner.fBedrooms')}</label><input id="b" className="input" type="number" min="0" max="20" required value={f.bedrooms} onChange={set('bedrooms')} /></div>
-          <div><label htmlFor="ba">{t('owner.fBathrooms')}</label><input id="ba" className="input" type="number" min="0" max="10" required value={f.bathrooms} onChange={set('bathrooms')} /></div>
+          <div><label htmlFor="ba">{t('owner.fBathrooms')}</label><input id="ba" className="input" type="number" min="0" max="10" value={f.bathrooms} onChange={set('bathrooms')} /></div>
           <div><label htmlFor="ty">{t('owner.fType')}</label><select id="ty" className="input" value={f.type} onChange={set('type')}>{TYPES.map((k) => <option key={k} value={k}>{typeLabel(k)}</option>)}</select></div>
           <div className="row" style={{ alignItems: 'center', gap: '1.2rem', minHeight: 'var(--tap)' }}>
             <label style={{ margin: 0 }}><input type="checkbox" checked={f.furnished} onChange={set('furnished')} /> {t('owner.fFurnished')}</label>
